@@ -1,38 +1,39 @@
-name: Otomatik Yorum Analizi Cron
+name: Haftalık veri doğrulama
 
 on:
   schedule:
-    # Günde 10 kez otomatik çalışma
-    - cron: '0 0,2,5,7,10,12,15,17,20,22 * * *'
+    - cron: '0 3 * * 1'   # Pazartesi 03:00 UTC (API maliyeti için haftada bir)
   workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: yorum-analizi
+  cancel-in-progress: false
 
 jobs:
   run-scraper:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 15
     steps:
-      - name: Repo Kodu Çek
-        uses: actions/checkout@v3
-
-      - name: Python Kur
-        uses: actions/setup-python@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
-
-      - name: Kütüphaneleri Yükle
-        run: |
-          pip install playwright google-generativeai
-          playwright install --with-deps
-
-      - name: Betiği Çalıştır
+          python-version: '3.12'
+      - name: Verileri güncelle
         env:
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python scraper.py
-
-      - name: Veritabanını Kaydet ve Pushla
+      - name: Doğrula
+        run: python validate.py
+      - name: Kaydet
         run: |
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-          git add reviews_database.db
-          git commit -m "Otomatik veri guncellemesi [Cron Job]" || exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add reviews_database.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Otomatik veri güncellemesi [Cron Job]"
+          git pull --rebase origin main
           git push

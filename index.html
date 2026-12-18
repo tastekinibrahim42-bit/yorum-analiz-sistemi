@@ -12,9 +12,20 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   
   <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.global.js" integrity="sha384-t+qLIxS5zM/KF99/doWY+dxTsavdvgayaZt8A9ntLsUjEkiXzYl5M3Ij8zVFPL9j" crossorigin="anonymous"></script>
   
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-src https://maps.google.com https://www.google.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta property="og:title" content="Yokla — Gitmeden Önce Mekanı Yokla">
+  <meta property="og:description" content="Gitmeden önce işletmenin doğrulanmış Google Haritalar yorum analizini ve gerçek konumunu görün.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M16 6a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z' fill='%23fff'/%3E%3C/svg%3E">
   <style>
+    #currentLocationTitle, #businessesGrid h3, #detailBizName { overflow-wrap: anywhere; }
+    @media (max-width: 640px) {
+      .quick-city { padding: 0.7rem 0.55rem; }
+      header a[aria-label] { padding: 0.65rem; }
+      .cat-tab { min-height: 44px; }
+    }
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background-color: #f8fafc;
@@ -48,6 +59,7 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
     }
+    [hidden] { display: none !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50/60 text-slate-900 antialiased selection:bg-slate-900 selection:text-white">
@@ -74,9 +86,9 @@
       <div class="flex items-center space-x-3">
         <div id="syncBadge" class="hidden sm:flex items-center space-x-2 text-xs font-medium text-slate-600 bg-slate-100/80 px-3 py-1.5 rounded-full border border-slate-200/60">
           <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span id="syncText">Doğrulanmış Canlı Veri</span>
+          <span id="syncText">Doğrulanmış veri seti</span>
         </div>
-        <a href="https://github.com/tastekinibrahim42-bit/yorum-analiz-sistemi" target="_blank" class="text-slate-400 hover:text-slate-800 transition p-1.5" title="GitHub Deposu">
+        <a href="https://github.com/tastekinibrahim42-bit/yorum-analiz-sistemi" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-slate-800 transition p-1.5" title="GitHub Deposu" aria-label="GitHub deposu">
           <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
         </a>
       </div>
@@ -96,7 +108,7 @@
         Gitmeden Önce Yapay Zeka ile Mekanı Yokla
       </h1>
       <p class="text-sm sm:text-base text-slate-500 font-normal leading-relaxed max-w-2xl mx-auto">
-        81 il ve 915 ilçedeki işletmelerin Google Haritalar doğrulanmış yorumlarını, gerçek müşteri deneyimlerini ve risk noktalarını saniyeler içinde analiz edin.
+        81 il ve 915 ilçede arama yapın. <span id="coverageText">Doğrulanmış yorum analizi seçili işletmeler için hazır</span>; diğer aramalar canlı Google Haritalar'a yönlendirilir, hiçbir puan veya yorum uydurulmaz.
       </p>
     </div>
 
@@ -109,7 +121,7 @@
           <div class="absolute left-3 text-slate-400 pointer-events-none">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
           </div>
-          <select id="mainCitySelect" class="w-full pl-9 pr-7 py-2.5 bg-slate-50/80 hover:bg-slate-100/80 rounded-xl text-xs font-semibold text-slate-800 border-0 focus:ring-1 focus:ring-slate-900 cursor-pointer appearance-none transition"></select>
+          <select id="mainCitySelect" aria-label="İl seçin" class="w-full pl-9 pr-7 py-2.5 bg-slate-50/80 hover:bg-slate-100/80 rounded-xl text-xs font-semibold text-slate-800 border-0 focus:ring-1 focus:ring-slate-900 cursor-pointer appearance-none transition"></select>
           <div class="absolute right-3 text-slate-400 pointer-events-none text-xs">▾</div>
         </div>
 
@@ -117,7 +129,7 @@
 
         <!-- District Autocomplete Input -->
         <div class="w-full md:w-44 relative">
-          <input type="text" id="districtInput" list="districtDatalist" placeholder="İlçe seç veya yaz..." class="w-full px-3.5 py-2.5 bg-slate-50/80 hover:bg-slate-100/80 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 border-0 focus:ring-1 focus:ring-slate-900 transition">
+          <input type="text" id="districtInput" aria-label="İlçe seçin veya yazın" list="districtDatalist" placeholder="İlçe seç veya yaz..." class="w-full px-3.5 py-2.5 bg-slate-50/80 hover:bg-slate-100/80 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 border-0 focus:ring-1 focus:ring-slate-900 transition">
           <datalist id="districtDatalist"></datalist>
         </div>
 
@@ -128,7 +140,7 @@
           <div class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
           </div>
-          <input type="text" id="customSearchInput" placeholder="Mekan veya işletme adı (Örn: Cezve Cafe, Makarbox...)" class="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm font-normal text-slate-900 placeholder-slate-400 focus:outline-none bg-transparent">
+          <input type="text" id="customSearchInput" aria-label="Mekan veya işletme adı" role="combobox" aria-expanded="false" aria-controls="suggestionsList" autocomplete="off" maxlength="120" placeholder="Mekan veya işletme adı (Örn: Cezve Cafe, Makarbox...)" class="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm font-normal text-slate-900 placeholder-slate-400 focus:outline-none bg-transparent">
         </div>
 
         <!-- Search Action Button -->
@@ -145,7 +157,7 @@
           <span id="suggestionsHeader" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Önerilen Popüler Mekanlar</span>
           <span class="text-[10px] text-slate-400 font-medium">Doğrulanmış Puanlar</span>
         </div>
-        <div id="suggestionsList" class="space-y-1"></div>
+        <div id="suggestionsList" role="listbox" aria-label="Arama önerileri" class="space-y-1"></div>
       </div>
 
       <!-- Quiet, Subtle Quick Cities Links -->
@@ -238,7 +250,7 @@
       <div class="bg-white p-6 sm:p-8 rounded-3xl diffused-shadow border border-slate-100 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div class="space-y-1.5">
           <div class="flex items-center space-x-2">
-            <span class="text-[10px] font-bold tracking-wider text-slate-500 uppercase bg-slate-100 px-2.5 py-0.5 rounded-md">Yapay Zekâ Analiz Raporu</span>
+            <span class="text-[10px] font-bold tracking-wider text-slate-500 uppercase bg-slate-100 px-2.5 py-0.5 rounded-md">Mekan Doğrulama Raporu</span>
             <span id="detailBadgeDistrict" class="text-[11px] font-semibold text-slate-600">Sorgun, Yozgat</span>
           </div>
           <h3 id="detailBizName" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Cezve Cafe Sorgun</h3>
@@ -259,7 +271,7 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <a id="detailMapBtn" target="_blank" href="#" class="px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-semibold text-xs rounded-xl transition flex items-center space-x-1.5 shadow-sm">
+            <a id="detailMapBtn" target="_blank" rel="noopener noreferrer" href="#" class="px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-semibold text-xs rounded-xl transition flex items-center space-x-1.5 shadow-sm">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
               <span>Haritada Aç</span>
             </a>
@@ -285,12 +297,12 @@
           <span id="detailMapAddressText" class="text-xs text-slate-500 font-medium"></span>
         </div>
         <div class="w-full h-64 sm:h-80 rounded-2xl overflow-hidden border border-slate-200 relative bg-slate-100">
-          <iframe id="detailMapIframe" class="w-full h-full border-0" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" src=""></iframe>
+          <iframe id="detailMapIframe" title="Google Haritalar işletme konumu" class="w-full h-full border-0" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" src=""></iframe>
         </div>
       </div>
 
       <!-- Sentiment Score Gauge -->
-      <div class="bg-white p-6 rounded-3xl diffused-shadow border border-slate-100 space-y-3">
+      <div id="sentimentCard" hidden class="bg-white p-6 rounded-3xl diffused-shadow border border-slate-100 space-y-3">
         <div class="flex items-center justify-between text-xs font-bold text-slate-700">
           <span>Müşteri Memnuniyeti ve Duygu Durumu Skoru</span>
           <span id="sentimentScoreText" class="text-slate-900 font-extrabold">%93 Olumlu Deneyim</span>
@@ -336,7 +348,7 @@
       </div>
 
       <!-- Consumer Tip -->
-      <div class="bg-amber-50/70 border border-amber-200/60 p-5 rounded-2xl flex items-start space-x-3">
+      <div id="tipCard" hidden class="bg-amber-50/70 border border-amber-200/60 p-5 rounded-2xl flex items-start space-x-3">
         <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
         <div>
           <h5 class="text-xs font-bold text-amber-900 uppercase tracking-wider">Tüketici Tavsiyesi</h5>
@@ -345,7 +357,7 @@
       </div>
 
       <!-- Action Plan -->
-      <div class="bg-white p-6 sm:p-7 rounded-3xl diffused-shadow border border-slate-100 space-y-4">
+      <div id="actionCard" hidden class="bg-white p-6 sm:p-7 rounded-3xl diffused-shadow border border-slate-100 space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
           <div class="flex items-center space-x-2">
             <svg class="w-5 h-5 text-slate-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
@@ -376,245 +388,18 @@
     const turkeyDistricts = Object.fromEntries(rawDistrictsData.split('|').map(i => { const p = i.split(':'); return [p[0], p[1].split(',')]; }));
     const cities81 = Object.keys(turkeyDistricts);
 
-    let curatedDatabase = {
-      "Kocaeli": [
-        {
-          id: "koc_zerel1", category: "isletme", categoryName: "Oto Ekspertiz & Muayene", name: "Zerel Oto Ekspertiz (Noter Onaylı)", district: "İzmit", city: "Kocaeli", address: "Sanayi, D130 Karayolu Caddesi, 41040 İzmit/Kocaeli", rating: 4.9, reviews: 1387,
-          highlight: "Noter Onaylı Kaporta & Motor Testi, D130 Üzeri Şeffaf Rapor", sentiment: { positive: 96, neutral: 3, negative: 1 },
-          summary: "Zerel Oto Ekspertiz, Kocaeli İzmit Sanayi D130 Karayolu Caddesi üzerinde 1.387 Google Haritalar doğrulanmış yorumu ve 4.9 puanıyla bölgenin en yüksek değerlendirmeli kurumsal ekspertiz noktasıdır.",
-          tip: "Özellikle araç devir ve noter saatlerinde yoğunluk oluşabildiğinden randevu alarak gitmeniz önerilir.",
-          likes: [
-            { title: "Detaylı ve Güvenilir İnceleme", count: 980, desc: "Kaporta, boya, şasi, motor ve alt takım kontrollerinin titizlikle yapılması." },
-            { title: "Şeffaf ve Tarafsız Raporlama", count: 850, desc: "Alıcı ve satıcıya araç durumunun net ve dürüst şekilde aktarılması." },
-            { title: "Güler Yüzlü ve İlgili Personel", count: 620, desc: "Sorulan tüm sorulara sabırla ve detaylıca cevap verilmesi." }
-          ],
-          complaints: [
-            { title: "Yoğun Saatlerde Sıra", count: 28, desc: "Hafta başı ve cuma günleri randevusuz gelen araçlarda kısa süreli bekleme." }
-          ],
-          actions: [
-            { issue: "Yoğunluk Yönetimi", cause: "Noter saatleri öncesi talep yığılması.", steps: ["Ön rezervasyon sistemini devreye alın.", "Hızlı lif kontrol bandını ayırın."], kpi: "Bekleme süresinde %45 azalma" }
-          ]
-        }
-      ],
-      "Balıkesir": [
-        {
-          id: "bal_asya1", category: "otel", categoryName: "Otel & Konaklama", name: "GRAND ASYA HOTEL", district: "Bandırma", city: "Balıkesir", address: "17 Eylül, Atatürk Caddesi No:86, Bandırma/Balıkesir", rating: 4.4, reviews: 3111,
-          highlight: "Bandırma Liman & Şehir Manzarası, 5 Yıldızlı Konfor", sentiment: { positive: 91, neutral: 6, negative: 3 },
-          summary: "GRAND ASYA HOTEL, Bandırma merkezinde 3.111 doğrulanmış Google Haritalar yorumu ile bölgenin en yüksek değerlendirme sayısına sahip 5 yıldızlı otelidir.",
-          tip: "Deniz ve liman manzaralı üst kat odaları tercih etmeniz, sabah kahvaltı salonuna 08:30 öncesi inmeniz tavsiye edilir.",
-          likes: [
-            { title: "Merkezi Konum ve Liman Manzarası", count: 1420, desc: "Bandırma Limanı'na ve feribot iskelesine yürüme mesafesinde olması." },
-            { title: "Zengin Açık Büfe Kahvaltı ve Taze Ürünler", count: 980, desc: "Açık büfedeki sıcak çeşitlerin bolluğu ve taze kahvaltı servisi." },
-            { title: "Oda Temizliği ve Yatak Konforu", count: 710, desc: "Geniş ve ferah odalar, temiz banyolar ve rahat ortopedik yataklar." }
-          ],
-          complaints: [
-            { title: "Cadde Tarafı Odalarda Trafik Sesi", count: 185, desc: "Ön cephedeki alt kat odalarda cadde araç sesinin zaman zaman duyulabilmesi." },
-            { title: "Yoğun Saatlerde Otopark Alanı", count: 120, desc: "Feribot saatlerinde otel önü otopark alanında yaşanan yoğunluk." }
-          ],
-          actions: [
-            { issue: "Cadde Trafik Sesi ve Akustik Konfor", cause: "Atatürk Caddesi üzerindeki araç ve liman trafiği.", steps: ["Ön cephe odaların pencere fitillerini akustik fitillerle güçlendirin.", "Girişte liman veya arka cephe oda tahsisi yapın."], kpi: "Oda akustik memnuniyet skorunda %45 iyileşme" }
-          ]
-        }
-      ],
-      "Yozgat": [
-        {
-          id: "yoz_cezve1", category: "kafe", categoryName: "Kafe & Kahve", name: "Cezve Cafe Sorgun", district: "Sorgun", city: "Yozgat", address: "Çay Mah., Muzaffer Çetin Cad., Sorgun/Yozgat", rating: 4.8, reviews: 96,
-          highlight: "Közde Türk Kahvesi & Sıcak Samimi Çay Sohbeti", sentiment: { positive: 93, neutral: 5, negative: 2 },
-          summary: "Cezve Cafe Sorgun, Çay Mahallesi Muzaffer Çetin Caddesi üzerinde közde taze Türk kahvesi, çay ikramları ve güler yüzlü hizmetiyle 4.8 puanlı doğrulanmış bir buluşma noktasıdır.",
-          tip: "Akşam saatlerinde arkadaş gruplarının yoğunluğu nedeniyle 19:00 öncesi gitmeniz tavsiye edilir.",
-          likes: [
-            { title: "Güler Yüzlü ve Hızlı Hizmet", count: 74, desc: "Siparişlerin sıcak ve samimi bir personelle masaya getirilmesi." },
-            { title: "Közde Kahve ve Taze Çay", count: 62, desc: "Közde Türk kahvesi ve taze demlenmiş çay kalitesi." },
-            { title: "Nezih ve Sakin Ortam", count: 48, desc: "Çay Mahallesi merkezinde rahat oturma düzeni." }
-          ],
-          complaints: [
-            { title: "Hafta Sonu Akşam Yoğunluğu", count: 12, desc: "Akşam saatlerinde boş masa bulmanın zaman zaman zorlaşabilmesi." }
-          ],
-          actions: [
-            { issue: "Akşam Masa Yoğunluğu", cause: "Bölgedeki popülerlik ve genç nüfus talebi.", steps: ["Masa yerleşim düzenini optimize edin.", "Yoğun saatler için hızlı sipariş sistemini devreye alın."], kpi: "Müşteri bekleme süresinde %40 azalma" }
-          ]
-        },
-        {
-          id: "yoz_roof1", category: "kafe", categoryName: "Kafe & Kahve", name: "Roof Lounge Sorgun", district: "Sorgun", city: "Yozgat", address: "Çay Mah., Sultan Selim Caddesi No:6, Sorgun/Yozgat", rating: 4.7, reviews: 49,
-          highlight: "Halkbank Arkası Manzaralı Teras & Modern Kafe Konsepti", sentiment: { positive: 91, neutral: 6, negative: 3 },
-          summary: "Roof Lounge Sorgun, Çay Mahallesi Sultan Selim Caddesi üzerinde modern teras dizaynı, zengin sıcak-soğuk içecek menüsü ve atıştırmalıklarıyla Sorgun'un en popüler mekanlarındandır.",
-          tip: "Geniş teras alanında gün batımı saatlerinde oturmak için erken saatte yer ayırtmanız önerilir.",
-          likes: [
-            { title: "Modern Teras ve İç Mekan Tasarımı", count: 42, desc: "Sorgun standartlarının üzerinde ferah ve modern oturma alanı." },
-            { title: "Zengin Menü ve İçecek Sunumu", count: 35, desc: "Soğuk içecekler, kahve ve tatlı çeşitlerinin özenli sunumu." }
-          ],
-          complaints: [
-            { title: "Yoğun Saatlerde Servis Süresi", count: 8, desc: "Teras dolu olduğunda siparişlerin masaya gelmesinin zaman alması." }
-          ],
-          actions: [
-            { issue: "Servis Hızı", cause: "Teras katı ile mutfak arasındaki sipariş yoğunluğu.", steps: ["Kat garsonu sayısını yoğun saatlerde artırın."], kpi: "Ortalama servis süresini 10 dakikaya indirme" }
-          ]
-        },
-        {
-          id: "yoz_safa1", category: "otel", categoryName: "Otel & Konaklama", name: "Safa Sorgun Thermal Hotel Wellness & Spa", district: "Sorgun", city: "Yozgat", address: "Yeni, Sivas Bulvarı No:112, Sorgun/Yozgat", rating: 4.1, reviews: 3487,
-          highlight: "Sivas Bulvarı Üzerinde Şifalı Termal Kaplıca & Geniş Spa", sentiment: { positive: 86, neutral: 8, negative: 6 },
-          summary: "Safa Sorgun Thermal Hotel, Yozgat Sorgun Yeni Mahalle Sivas Bulvarı üzerinde 3.487 Google Haritalar yorumu ile İç Anadolu'nun en bilinen termal kaplıca ve spa tesislerindendir.",
-          tip: "Hafta sonu termal havuz yoğunluğundan kaçınmak için sabah 09:00 - 11:30 saatleri arasında kaplıca bölümünü kullanmanız önerilir.",
-          likes: [
-            { title: "Şifalı Termal Su ve Havuzlar", count: 1840, desc: "Doğal mineralli sıcak termal suyun dinlendirici ve tedavi edici etkisi." },
-            { title: "Zengin Açık Büfe Kahvaltı ve Yemekler", count: 1120, desc: "Açık büfede sunulan taze yöresel lezzetler ve çeşitlilik." },
-            { title: "Geniş Aile Odaları ve Konum Kolaylığı", count: 890, desc: "Sivas-Yozgat anayolu üzerinde kolay ulaşım ve geniş oda düzeni." }
-          ],
-          complaints: [
-            { title: "Sömestir ve Hafta Sonu Havuz Yoğunluğu", count: 280, desc: "Tatil dönemlerinde kaplıca havuzlarında yaşanan insan kalabalığı." },
-            { title: "Bina Tesisatında Periyodik Yenileme İhtiyacı", count: 195, desc: "Eski bloklardaki banyo ve oda donanımlarının yenilenmesi beklentisi." }
-          ],
-          actions: [
-            { issue: "Termal Havuz Yoğunluk Yönetimi", cause: "Günübirlik ve konaklayan misafirlerin aynı saatlerde havuza girmesi.", steps: ["Konaklayan misafirler için özel termal saat dilimleri belirleyin.", "Havuz hijyen filtreleme devirdaimini sıklaştırın."], kpi: "Havuz konfor memnuniyet skorunda %40 artış" }
-          ]
-        },
-        {
-          id: "yoz_beyoglu1", category: "restoran", categoryName: "Restoran & Lezzet", name: "Beyoğlu İskender Steak & Seafood", district: "Sorgun", city: "Yozgat", address: "Yeni, Sivas Caddesi No:8/1, 66700 Sorgun/Yozgat", rating: 4.6, reviews: 2090,
-          highlight: "Özel Tereyağlı İskender, Izgara & Aile Salonu", sentiment: { positive: 91, neutral: 6, negative: 3 },
-          summary: "Beyoğlu İskender, Sorgun Yeni Mahalle Sivas Caddesi üzerinde 2.090 doğrulanmış yorum ve 4.6 puanla ilçenin en popüler lezzet duraklarından biridir.",
-          tip: "Tereyağlı İskender ve sıcak ikramları taze tüketmek için öğle 12:30-13:30 piki öncesinde gitmeniz önerilir.",
-          likes: [
-            { title: "Et Kalitesi ve Tereyağlı İskender Lezzeti", count: 1420, desc: "Etin lokum gibi yumuşaklığı, pide sosu ve gerçek tereyağının lezzeti." },
-            { title: "Hızlı Masaya Servis ve Sıcak İkramlar", count: 960, desc: "Yoğunlukta bile siparişlerin beklemeden sıcacık servis edilmesi." },
-            { title: "Ferah ve Temiz Aile Salonu", count: 780, desc: "Geniş oturma alanı ve temiz lavabolar." }
-          ],
-          complaints: [
-            { title: "Akşam Yemek Saatinde Otopark ve Sıra", count: 110, desc: "Anayol üzeri olması sebebiyle akşamları park yeri bulma sıkıntısı." }
-          ],
-          actions: [
-            { issue: "Otopark Yoğunluğu", cause: "Anayol geçiş trafiğindeki yoğun duraklama.", steps: ["Vale ve otopark yönlendirme personeli görevlendirin."], kpi: "Müşteri karşılama memnuniyeti artışı" }
-          ]
-        },
-        {
-          id: "yoz_zafer1", category: "restoran", categoryName: "Restoran & Lezzet", name: "Zafer Türk Mutfağı", district: "Merkez", city: "Yozgat", address: "Şeyh Osman Mah., Adnan Menderes Bulvarı No:5, Yozgat Merkez/Yozgat", rating: 4.4, reviews: 8110,
-          highlight: "Yozgat Testi Kebabı & Geleneksel Türk Mutfağı", sentiment: { positive: 90, neutral: 6, negative: 4 },
-          summary: "Zafer Türk Mutfağı, Yozgat Adnan Menderes Bulvarı üzerinde 8.110 doğrulanmış Google yorumu ile Türkiye genelinde meşhur orijinal testi kebabı durağıdır.",
-          tip: "Geleneksel Testi Kebabı kırma seremonisi için gitmeden en az 1 saat önce telefonla siparişinizi bildirmeniz tavsiye edilir.",
-          likes: [
-            { title: "Orijinal Yozgat Testi Kebabı", count: 4800, desc: "Masada testinin kırılarak sunulması ve etin lezzeti." },
-            { title: "Geleneksel Çorbalar ve Yöresel Mezeler", count: 2900, desc: "Arabaşı çorbası ve zengin meze çeşitliliği." }
-          ],
-          complaints: [
-            { title: "Yaz Aylarında ve Hafta Sonu Sıra", count: 420, desc: "Otobüs turları ve gurbetçi sezonunda bekleme süresi." }
-          ],
-          actions: [
-            { issue: "Tur Yığılması", cause: "Otobüs gruplarının habersiz gelişi.", steps: ["Bireysel misafirler için ayrılmış salon bölümü tahsis edin."], kpi: "Bekleme süresinde %50 azalma" }
-          ]
-        }
-      ],
-      "Aydın": [
-        {
-          id: "ayd_makar1", category: "restoran", categoryName: "Restoran & Hızlı Lezzet", name: "Makarbox Efeler", district: "Efeler", city: "Aydın", address: "Cuma, Doğu Gazi Bulvarı No:80 D:B, Efeler/Aydın", rating: 4.2, reviews: 89,
-          highlight: "Özel Soslu Kutu Penne & Doyurucu Porsiyonlar", sentiment: { positive: 88, neutral: 8, negative: 4 },
-          summary: "Makarbox Efeler, Aydın Efeler Cuma Mahallesi Doğu Gazi Bulvarı üzerinde 89 doğrulanmış değerlendirme ile zengin soslu kutu makarna (Tavuklum, Kokoş Köri, Pesto, Mantarix) konsepti sunan 4.2 puanlı lezzet noktasıdır.",
-          tip: "Sosun sıcaklığı ve tam kıvamı için teslim alır almaz tüketmeniz, öğle siparişlerinizi 12:00 öncesi vermeniz önerilir.",
-          likes: [
-            { title: "Sosların Lezzeti ve Çeşitlilik", count: 68, desc: "Tavuklum, köri soslu ve mantarlı penne makarnaların sos kıvamı çok beğeniliyor." },
-            { title: "Doyurucu Kutu Porsiyon ve Fiyat Uygunluğu", count: 52, desc: "Öğrenciler ve çalışanlar için ekonomik ve doyurucu bir alternatif." },
-            { title: "Hızlı Hazırlık ve Pratik Servis", count: 39, desc: "Siparişlerin sıcak ve pratik kutu ambalajında dökülmeden servis edilmesi." }
-          ],
-          complaints: [
-            { title: "Akşam Saatlerinde Paket Teslim Süresi", count: 18, desc: "18:30-20:00 arası siparişlerde teslimatın bazen 40 dakikayı bulması." },
-            { title: "İçeride Oturma Alanı Kısıtlılığı", count: 12, desc: "Mekanın daha çok paket ve al-götür odaklı olması." }
-          ],
-          actions: [
-            { issue: "Akşam Sipariş Teslimat Süresi", cause: "Akşam yoğunluğunda sipariş hazırlama ve kurye yığılması.", steps: ["En çok satan 3 makarna sosunun ön hazırlığını tamamlayın.", "Paketleme bandını ayırarak kurye çıkışını hızlandırın."], kpi: "Ortalama teslimat süresini 25 dakikaya düşürme" }
-          ]
-        }
-      ],
-      "Antalya": [
-        {
-          id: "ant_akra1", category: "otel", categoryName: "Otel & Konaklama", name: "Akra Hotel", district: "Muratpaşa", city: "Antalya", address: "Şirinyalı, Lara Caddesi No:24, Muratpaşa/Antalya", rating: 4.7, reviews: 11362,
-          highlight: "Falezler Üzerinde Beydağları Manzarası & 5 Yıldızlı Konfor", sentiment: { positive: 94, neutral: 4, negative: 2 },
-          summary: "Akra Hotel, Antalya Muratpaşa Şirinyalı Mahallesi Lara Caddesi üzerinde falezler ve Akdeniz manzarasıyla 11.362 Google doğrulanmış yorumuna sahip 4.7 puanlı 5 yıldızlı seçkin oteldir.",
-          tip: "Gün batımında falez manzaralı terası tercih etmeniz tavsiye edilir.",
-          likes: [
-            { title: "Eşsiz Akdeniz ve Beydağları Manzarası", count: 5200, desc: "Falezlerin hemen üstünden panoramik deniz görüntüsü." },
-            { title: "Geniş Spa, Havuz ve Hijyen", count: 4100, desc: "Tertemiz odalar ve yüksek hizmet standartları." }
-          ],
-          complaints: [
-            { title: "Yaz Sezonunda Havuz Yoğunluğu", count: 280, desc: "Yaz aylarında açık havuzda yaşanan yoğunluk." }
-          ],
-          actions: [
-            { issue: "Havuz Yoğunluğu", cause: "Yaz sezonu misafir artışı.", steps: ["Yetişkin ve aile havuz alanlarını ayırın."], kpi: "Misafir memnuniyet artışı" }
-          ]
-        },
-        {
-          id: "ant_7mehmet1", category: "restoran", categoryName: "Restoran & Lezzet", name: "7 Mehmet Restoran", district: "Muratpaşa", city: "Antalya", address: "Meltem Mahallesi, Atatürk Kültür Parkı, Dumlupınar Bulvarı No:201, Muratpaşa/Antalya", rating: 4.1, reviews: 11248,
-          highlight: "Geleneksel Antalya Mutfağı & Meşhur İç Pilavlı Kuzu Tandır", sentiment: { positive: 92, neutral: 5, negative: 3 },
-          summary: "7 Mehmet, Antalya Atatürk Kültür Parkı yanında köklü tarihi ve 11.248 doğrulanmış Google değerlendirmesiyle Akdeniz mutfağının en bilinen gastronomik simgesidir.",
-          tip: "Kuzu tandır ve kabak tatlısını mutlaka denemeniz tavsiye edilir.",
-          likes: [
-            { title: "Efsanevi Kuzu Tandır ve İç Pilav", count: 4800, desc: "Kokusuz, yumuşacık tandır eti ve bademli pilav." },
-            { title: "Yüksek Servis Kalitesi ve Nezaket", count: 3200, desc: "Profesyonel garson kadrosu ve kusursuz servis." }
-          ],
-          complaints: [
-            { title: "Üst Segment Fiyat Seviyesi", count: 450, desc: "Fiyatların ortalamanın üzerinde olması." }
-          ],
-          actions: [
-            { issue: "Fiyat Algısı", cause: "Üst segment gastronomi konumlandırması.", steps: ["Porsiyon ve ikram dengesini koruyun."], kpi: "Müşteri sadakat artışı" }
-          ]
-        },
-        {
-          id: "ant_bigman1", category: "kafe", categoryName: "Kafe & Kahve", name: "The Big Man (Atatürk Parkı)", district: "Muratpaşa", city: "Antalya", address: "Muratpaşa, Konyaaltı Caddesi Atatürk Parkı İçi, Antalya", rating: 4.1, reviews: 2714,
-          highlight: "Atatürk Parkı Deniz Manzaralı Kahve & Bistro", sentiment: { positive: 90, neutral: 7, negative: 3 },
-          summary: "The Big Man, Muratpaşa Konyaaltı Caddesi Atatürk Parkı içerisinde 2.714 Google yorumu ile deniz manzarası eşliğinde kahve ve dünya mutfağı sunan popüler bir mekandır.",
-          tip: "Özellikle hafta sonu kahvaltı saatlerinde deniz kenarı masalar için erken gitmeniz önerilir.",
-          likes: [
-            { title: "Park İçi Deniz Manzarası", count: 1200, desc: "Deniz kıyısında ferah açık hava oturumu." },
-            { title: "Kahve ve Kahvaltı Çeşitliliği", count: 850, desc: "Kaliteli kahve sunumu ve zengin kahvaltı tabağı." }
-          ],
-          complaints: [
-            { title: "Hafta Sonu Masa Bekleme", count: 140, desc: "Pazar günleri kahvaltıda masa bekleme süresi." }
-          ],
-          actions: [
-            { issue: "Kahvaltı Sırası", cause: "Hafta sonu yoğunluğu.", steps: ["Rezervasyon sistemini devreye alın."], kpi: "Masa bekleme süresinde azalma" }
-          ]
-        }
-      ],
-      "Konya": [
-        {
-          id: "kn_havzan1", category: "restoran", categoryName: "Restoran & Lezzet", name: "Havzan Etliekmek", district: "Meram", city: "Konya", address: "Armağan Mah., Yeni Meram Cad., Gönül Sokak No:1, Meram/Konya", rating: 4.0, reviews: 7954,
-          highlight: "Yeni Meram Caddesinde 2 Metrelik İnce Çıtır Etliekmek", sentiment: { positive: 89, neutral: 7, negative: 4 },
-          summary: "Havzan Etliekmek, Konya Meram Armağan Mahallesi Yeni Meram Caddesi üzerinde 7.954 doğrulanmış Google değerlendirmesi ile Konya'nın en yüksek yorum hacimli etliekmek restoranıdır.",
-          tip: "Cuma namazı çıkışı ve pazar öğle saatlerinde yoğun sıra olmaması için 11:45 öncesinde masanızı almanız tavsiye edilir.",
-          likes: [
-            { title: "Çıtır İnce Hamur ve Zırh Kıyması", count: 4100, desc: "Masaya tek parça kâğıt üzerinde gelen uzun, ince ve çıtır etliekmek hamuru." },
-            { title: "Geleneksel Bamya Çorbası ve Sacarası", count: 2400, desc: "Ekşi bamya çorbasının kıvamı ve tatlıların sıcak sunumu." }
-          ],
-          complaints: [
-            { title: "Pazar ve Cuma Saatlerindeki Masa Bekleme", count: 380, desc: "Öğle pik saatlerinde kapıda oluşan kısa süreli sıra." }
-          ],
-          actions: [
-            { issue: "Pik Saat Bekleme Süresi", cause: "Öğle yemeği talep yığılması.", steps: ["Ön sipariş ve paket sırasını ayrı kapıdan organize edin."], kpi: "Kasa bekleme süresinde %50 azalma" }
-          ]
-        },
-        {
-          id: "kn_mithat1", category: "restoran", categoryName: "Restoran & Lezzet", name: "Tarihi Mithat Tirit", district: "Karatay", city: "Konya", address: "Aziziye Mah., Aziziye Cd., Yusufağa Sokak No:21/A, Karatay/Konya", rating: 4.4, reviews: 6613,
-          highlight: "Mevlana Civarı Güveçte Kuzu Etli Geleneksel Tirit", sentiment: { positive: 93, neutral: 5, negative: 2 },
-          summary: "Tarihi Mithat Tirit, Konya Aziziye Mahallesi Yusufağa Sokak üzerinde 6.613 Google doğrulanmış yorumu ve 4.4 puanı ile Konya tiridinin yaşayan efsanesidir.",
-          tip: "Sadece öğle servisinde çalıştıkları ve erken bittiği için 12:00 - 14:00 saatleri arasında gitmeniz gerekir.",
-          likes: [
-            { title: "Yumuşacık Kuzu Eti ve Yoğurtlu Pide Uyumu", count: 3800, desc: "Özel kemik suyuyla ıslatılmış pide ve lokum kıvamındaki kuzu eti." },
-            { title: "Hızlı ve Güler Yüzlü Esnaf Servisi", count: 2100, desc: "Siparişlerin sıcak güveç tabaklarında seri şekilde masaya gelmesi." }
-          ],
-          complaints: [
-            { title: "15:00 Sonrası Tirit Kalmaması", count: 210, desc: "Günlük taze et bittiğinde erken kapanması." }
-          ],
-          actions: [
-            { issue: "Erken Kapanma", cause: "Günlük sınırlı taze kuzu eti pişirimi.", steps: ["Canlı stok sayısını giriş kapısına dijital göstergeyle yansıtın."], kpi: "Misafir memnuniyet artışı" }
-          ]
-        }
-      ]
-    };
+    // İşletme verisi koda gömülmez: tek kaynak reviews_database.json (scraper.py).
+    let curatedDatabase = {};
+
 
     let currentCity = "Yozgat";
-    let currentDistrict = "Sorgun";
+    let currentDistrict = "";
     let currentCategory = "all";
     let customSearchResults = null;
     let selectedBusinessObj = null;
 
     // Category mapping & modern icons
+
     const categoryInfo = {
       otel: { name: "Otel & Konaklama", icon: '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>' },
       kafe: { name: "Kafe & Kahve", icon: '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3"/></svg>' },
@@ -625,6 +410,52 @@
       eczane: { name: "Eczane", icon: '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-3-3v6m-7 4h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>' },
       isletme: { name: "İşletme & Hizmet", icon: '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>' }
     };
+
+    // Türkçe harf duyarsız karşılaştırma (I/ı/İ/i, ş/s, ğ/g...). Uzunluğu korur.
+    const norm = s => String(s ?? '').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const clip = (s, n = 80) => { s = String(s ?? ''); return s.length > n ? s.slice(0, n) + '…' : s; };
+
+    // Dış kaynaktan (JSON) gelen kayıt yalnızca açık adresi, puanı ve yorum sayısı varsa "doğrulanmış" sayılır.
+    function sanitizeBiz(b, cityName) {
+      if (!b || typeof b !== 'object') return null;
+      const str = v => typeof v === 'string' ? v.trim() : '';
+      const id = str(b.id), name = str(b.name), district = str(b.district), address = str(b.address);
+      const rating = Number(b.rating), reviews = Number(b.reviews);
+      if (!/^[A-Za-z0-9_-]{1,64}$/.test(id) || !name || !district || !address) return null;
+      if (!(rating >= 1 && rating <= 5) || !(Number.isInteger(reviews) && reviews >= 1)) return null;
+      if (!str(b.maps_url).startsWith('https://www.google.com/maps') || !str(b.last_updated)) return null;
+      const list = a => Array.isArray(a) ? a.filter(x => x && typeof x === 'object') : [];
+      return { ...b, id, name, district, address, rating, reviews, city: str(b.city) || cityName,
+        category: str(b.category) || 'isletme', categoryName: str(b.categoryName) || 'İşletme', highlight: str(b.highlight),
+        likes: list(b.likes), complaints: list(b.complaints),
+        actions: list(b.actions).map(a => ({ ...a, steps: Array.isArray(a.steps) ? a.steps.map(String) : [] })) };
+    }
+
+    // Yazım hatası için YALNIZCA doğrulanmış veri setinden benzer ad önerir (veri üretmez).
+    function lev(a, b) {
+      const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+      for (let j = 1; j <= b.length; j++) d[0][j] = j;
+      for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      return d[a.length][b.length];
+    }
+    function similarBusinesses(q) {
+      const qt = norm(q).split(/\s+/).filter(t => t.length >= 3);
+      if (!qt.length) return [];
+      const out = [];
+      Object.entries(curatedDatabase).forEach(([c, l]) => l.forEach(b => {
+        const words = norm(`${b.name} ${b.district} ${c}`).split(/[^a-z0-9]+/).filter(Boolean);
+        let total = 0;
+        for (const t of qt) {
+          const best = Math.min(...words.map(w => lev(t, w)));
+          if (best > (t.length >= 5 ? 2 : 1)) return;
+          total += best;
+        }
+        out.push({ b: { ...b, city: c }, total });
+      }));
+      return out.sort((x, y) => x.total - y.total).slice(0, 3).map(x => x.b);
+    }
 
     function getCategoryMeta(cat) {
       return categoryInfo[cat] || { name: "İşletme", icon: categoryInfo.isletme.icon };
@@ -641,37 +472,43 @@
     }
 
     // Check & Sync GitHub Data if available
+    function updateCoverageText() {
+      const all = Object.values(curatedDatabase).flat();
+      const cEl = document.getElementById('coverageText');
+      if (cEl) cEl.innerText = `Şu an ${Object.keys(curatedDatabase).filter(k => curatedDatabase[k].length).length} ilde ${all.length} işletmenin doğrulanmış puan ve adres bilgisi var`;
+      const tEl = document.getElementById('syncText');
+      if (tEl && !tEl.dataset.live) tEl.innerText = `Doğrulanmış veri seti · ${all.length} işletme`;
+    }
+
+    // Dinamik veri: yalnızca ./reviews_database.json okunur. Geçersiz/bozuk/eksik adresli kayıtlar atılır,
+    // aynı id yerel doğrulanmış kaydı ezmez. Rozet yalnızca en az bir geçerli kayıt eklenirse değişir.
     async function checkGithubData() {
-      const endpoints = [
-        './reviews_database.json',
-        './data.json',
-        'https://raw.githubusercontent.com/tastekinibrahim42-bit/yorum-analiz-sistemi/main/reviews_database.json'
-      ];
-      for (const url of endpoints) {
-        try {
-          const res = await fetch(url, { cache: 'no-store' });
-          if (res.ok) {
-            const data = await res.json();
-            if (data && typeof data === 'object') {
-              Object.keys(data).forEach(city => {
-                if (curatedDatabase[city]) {
-                  curatedDatabase[city] = [...curatedDatabase[city], ...data[city]];
-                } else {
-                  curatedDatabase[city] = data[city];
-                }
-              });
-              const badge = document.getElementById('syncBadge');
-              const text = document.getElementById('syncText');
-              const dot = document.getElementById('syncDot');
-              if (text) text.innerText = "Canlı GitHub Senkronizasyonu Aktif";
-              if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
-              renderDisplay();
-              return;
-            }
-          }
-        } catch (e) {
-          // Silent fallback to curated database
+      try {
+        const res = await fetch('./reviews_database.json', { cache: 'no-cache' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || typeof data !== 'object' || Array.isArray(data)) return;
+        const known = new Set(Object.values(curatedDatabase).flat().map(b => b.id));
+        let added = 0;
+        Object.keys(data).forEach(cityName => {
+          if (!Array.isArray(data[cityName]) || !turkeyDistricts[cityName]) return;
+          data[cityName].forEach(raw => {
+            const biz = sanitizeBiz(raw, cityName);
+            if (!biz || known.has(biz.id)) return;
+            known.add(biz.id);
+            (curatedDatabase[cityName] = curatedDatabase[cityName] || []).push(biz);
+            added++;
+          });
+        });
+        if (added > 0) {
+          const text = document.getElementById('syncText'), dot = document.getElementById('syncDot');
+          if (text) { text.dataset.live = '1'; text.innerText = `Doğrulanmış veri seti · ${added} işletme`; }
+          if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+          updateCoverageText();
+          renderDisplay();
         }
+      } catch (e) {
+        // JSON yok/bozuk: yerel doğrulanmış veri seti ile devam edilir.
       }
     }
 
@@ -702,25 +539,25 @@
       let detectedCity = currentCity;
       let detectedDistrict = currentDistrict;
       let cleanName = q;
-      const qLower = q.toLowerCase();
+      const qLower = norm(q);
 
       for (const [cName, dList] of Object.entries(turkeyDistricts)) {
-        const exactD = dList.find(d => d.toLowerCase() === qLower);
+        const exactD = dList.find(d => norm(d) === qLower);
         if (exactD) {
           return { isOnlyDistrict: true, city: cName, district: exactD, name: "" };
         }
       }
 
-      if (currentDistrict && qLower.startsWith(currentDistrict.toLowerCase())) {
+      if (currentDistrict && qLower.startsWith(norm(currentDistrict))) {
         cleanName = q.slice(currentDistrict.length).trim().replace(/^[-–—:,/]\s*/, '').trim();
-      } else if (currentCity && qLower.startsWith(currentCity.toLowerCase())) {
+      } else if (currentCity && qLower.startsWith(norm(currentCity))) {
         cleanName = q.slice(currentCity.length).trim().replace(/^[-–—:,/]\s*/, '').trim();
       }
 
       if (cleanName === q) {
         for (const [cName, dList] of Object.entries(turkeyDistricts)) {
           for (const d of dList) {
-            if (qLower.startsWith(d.toLowerCase() + " ")) {
+            if (qLower.startsWith(norm(d) + " ")) {
               detectedDistrict = d;
               detectedCity = cName;
               cleanName = q.slice(d.length).trim().replace(/^[-–—:,/]\s*/, '').trim();
@@ -728,7 +565,7 @@
             }
           }
           if (cleanName !== q) break;
-          if (qLower.startsWith(cName.toLowerCase() + " ")) {
+          if (qLower.startsWith(norm(cName) + " ")) {
             detectedCity = cName;
             cleanName = q.slice(cName.length).trim().replace(/^[-–—:,/]\s*/, '').trim();
             break;
@@ -744,12 +581,25 @@
     function getCityBusinesses(city, districtFilter = "") {
       let baseList = curatedDatabase[city] ? [...curatedDatabase[city]] : [];
       if (districtFilter) {
-        return baseList.filter(b => b.district.toLowerCase() === districtFilter.toLowerCase());
+        return baseList.filter(b => norm(b.district) === norm(districtFilter));
       }
       return baseList;
     }
 
     // Update Auto-Suggestions box
+    function hideSuggestions() {
+      const box = document.getElementById('searchSuggestionsBox');
+      if (box) box.classList.add('hidden');
+      const inp = document.getElementById('customSearchInput');
+      if (inp) inp.setAttribute('aria-expanded', 'false');
+    }
+    function showSuggestions() {
+      const box = document.getElementById('searchSuggestionsBox');
+      if (box) box.classList.remove('hidden');
+      const inp = document.getElementById('customSearchInput');
+      if (inp) inp.setAttribute('aria-expanded', 'true');
+    }
+
     function updateSuggestions() {
       const box = document.getElementById('searchSuggestionsBox');
       const list = document.getElementById('suggestionsList');
@@ -758,30 +608,30 @@
 
       const candidates = getCityBusinesses(currentCity, currentDistrict);
       if (candidates.length === 0) {
-        box.classList.add('hidden');
+        hideSuggestions();
         return;
       }
 
-      header.innerText = `${currentCity} ${currentDistrict ? '— ' + currentDistrict : ''} En İyi Önerilenler`;
+      header.innerText = `${currentCity}${currentDistrict ? ' — ' + currentDistrict : ''} · Önerilenler`;
       list.innerHTML = candidates.slice(0, 4).map(b => `
-        <div onclick="selectBusiness('${b.id}'); document.getElementById('searchSuggestionsBox').classList.add('hidden');" class="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer group">
+        <div data-biz="${esc(b.id)}" role="option" tabindex="0" class="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer group">
           <div class="flex items-center space-x-3">
             <div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600 group-hover:bg-slate-900 group-hover:text-white transition">
               ${getCategoryMeta(b.category).icon}
             </div>
             <div>
-              <h4 class="text-xs font-bold text-slate-900">${b.name}</h4>
-              <p class="text-[11px] text-slate-400 font-medium">${b.district}, ${b.city} • ${getCategoryMeta(b.category).name}</p>
+              <h4 class="text-xs font-bold text-slate-900">${esc(b.name)}</h4>
+              <p class="text-[11px] text-slate-400 font-medium">${esc(b.district)}, ${esc(b.city)} • ${esc(getCategoryMeta(b.category).name)}</p>
             </div>
           </div>
           <div class="text-right">
-            <span class="text-xs font-black text-slate-900 block">${b.rating} ★</span>
-            <span class="text-[10px] text-slate-400">${b.reviews} Yorum</span>
+            <span class="text-xs font-black text-slate-900 block">${esc(b.rating)} ★</span>
+            <span class="text-[10px] text-slate-400">${esc(b.reviews)} Yorum</span>
           </div>
         </div>
       `).join('');
 
-      box.classList.remove('hidden');
+      showSuggestions();
     }
 
     function renderDisplay() {
@@ -794,19 +644,20 @@
 
       if (customSearchResults) {
         list = customSearchResults;
-        title.innerText = `"${document.getElementById('customSearchInput').value.trim()}" Arama Sonuçları`;
+        title.innerText = `"${clip(document.getElementById('customSearchInput').value.trim())}" Arama Sonuçları`;
         sub.innerText = "Doğrulanmış Google Haritalar mekan değerlendirmeleri";
       } else {
         const allBiz = getCityBusinesses(currentCity, currentDistrict);
         list = currentCategory === "all" ? allBiz : allBiz.filter(b => b.category === currentCategory);
-        title.innerText = `${currentCity} ${currentDistrict ? '— ' + currentDistrict : ''} İşletmeleri`;
-        sub.innerText = "Google Haritalar puanı ve doğrulanmış yorum sayısına göre sıralandı";
+        title.innerText = `${currentCity}${currentDistrict ? ' — ' + currentDistrict : ''} İşletmeleri`;
+        sub.innerText = "Google Haritalar'dan doğrulanan puan, yorum sayısı ve adres";
       }
 
       count.innerText = `${list.length} İşletme`;
 
       if (list.length === 0) {
-        const searchVal = document.getElementById('customSearchInput').value.trim();
+        const searchVal = clip(document.getElementById('customSearchInput').value.trim());
+        const similar = customSearchResults !== null && searchVal.length > 0 ? similarBusinesses(searchVal) : [];
         const isCustomEmpty = customSearchResults !== null && searchVal.length > 0;
         const catName = currentCategory === 'all' ? 'Tüm Mekanlar' : getCategoryMeta(currentCategory).name;
         const mapSearchQuery = isCustomEmpty
@@ -821,22 +672,29 @@
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
             </div>
             <div class="space-y-1.5">
-              <h3 class="text-base font-bold text-slate-900">${isCustomEmpty ? `"${searchVal}" — Doğrulanmış Veri Bulunamadı` : `${currentCity} ${currentDistrict ? '— ' + currentDistrict : ''} (${catName})`}</h3>
+              <h3 class="text-base font-bold text-slate-900">${isCustomEmpty ? `"${esc(searchVal)}" — Doğrulanmış Veri Bulunamadı` : `${esc(currentCity)}${currentDistrict ? ' — ' + esc(currentDistrict) : ''} (${esc(catName)})`}</h3>
               <p class="text-xs text-slate-500 max-w-lg mx-auto leading-relaxed">
                 ${isCustomEmpty
                   ? 'Bu işletme için henüz kazınmış/doğrulanmış bir Google Haritalar yorum veri seti bulunmuyor (hiç yorumu olmayan veya sisteme henüz eklenmemiş işletmeler için yapay puan ve sahte yorum üretilmez). Gerçek konumu ve güncel durumu doğrudan Google Haritalar üzerinden kontrol edebilirsiniz.'
                   : 'Bu bölgede henüz doğrulanmamış işletmeler için hayali veri üretilmez. Bölgedeki tüm gerçek işletmeleri ve güncel yorumları doğrudan Google Haritalar üzerinde inceleyebilirsiniz.'}
               </p>
             </div>
+            ${similar.length ? `
+            <div class="pt-1 space-y-2">
+              <p class="text-xs font-semibold text-slate-600">Bunu mu demek istediniz?</p>
+              <div class="flex flex-wrap justify-center gap-2">
+                ${similar.map(x => `<button type="button" data-biz="${esc(x.id)}" data-city="${esc(x.city)}" class="px-3.5 py-2 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-semibold rounded-xl border border-slate-200/70 transition">${esc(x.name)} <span class="text-slate-400 font-normal">· ${esc(x.district)}, ${esc(x.city)}</span></button>`).join('')}
+              </div>
+            </div>` : ''}
             <div class="pt-1">
-              <a href="${liveMapUrl}" target="_blank" class="inline-flex items-center space-x-2 px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-xl shadow-sm transition">
+              <a href="${liveMapUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center space-x-2 px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-xl shadow-sm transition">
                 <span>Google Haritalar'da Canlı Gör</span>
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
               </a>
             </div>
             ${isCustomEmpty ? `
             <div class="w-full h-64 rounded-2xl overflow-hidden border border-slate-100 mt-4">
-              <iframe src="${liveMapEmbedUrl}" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+              <iframe src="${liveMapEmbedUrl}" title="Google Haritalar arama sonucu" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
             </div>` : ''}
           </div>
         `;
@@ -850,7 +708,7 @@
         const mapsUrl = getGoogleMapsUrl(b);
         const meta = getCategoryMeta(b.category);
         return `
-        <div onclick="selectBusiness('${b.id}')" class="bg-white p-6 rounded-3xl diffused-shadow border border-slate-100 card-hover flex flex-col justify-between space-y-4 cursor-pointer group">
+        <div data-biz="${esc(b.id)}" class="bg-white p-6 rounded-3xl diffused-shadow border border-slate-100 card-hover flex flex-col justify-between space-y-4 cursor-pointer group">
           <div>
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center space-x-1.5 text-xs text-slate-500 font-medium">
@@ -859,30 +717,30 @@
               </div>
               <div class="flex items-center space-x-1 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100">
                 <span class="text-amber-500 text-xs">★</span>
-                <span class="text-xs font-bold text-slate-900">${b.rating}</span>
+                <span class="text-xs font-bold text-slate-900">${esc(b.rating)}</span>
               </div>
             </div>
 
             <h3 class="font-extrabold text-slate-900 text-base mt-2.5 group-hover:text-slate-700 transition flex items-center justify-between">
-              <span>${b.name}</span>
+              <span>${esc(b.name)}</span>
             </h3>
 
             <p class="text-xs text-slate-400 mt-1 flex items-center space-x-1.5">
-              <span>${b.district}, ${b.city || currentCity}</span>
+              <span>${esc(b.district)}, ${esc(b.city || currentCity)}</span>
               <span>•</span>
-              <span class="font-medium text-slate-600">${b.reviews} Yorum</span>
+              <span class="font-medium text-slate-600">${esc(b.reviews)} Yorum</span>
             </p>
 
             <div class="mt-3 p-3 bg-slate-50 rounded-xl text-xs text-slate-600 font-normal leading-relaxed border border-slate-100/80">
-              ${b.highlight}
+              ${esc(b.highlight || b.address)}
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
-            <button onclick="event.stopPropagation(); selectBusiness('${b.id}')" class="py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-xs transition flex items-center justify-center space-x-1.5 cursor-pointer">
+            <button type="button" data-biz="${esc(b.id)}" class="py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-xs transition flex items-center justify-center space-x-1.5 cursor-pointer">
               <span>Raporu Aç</span>
             </button>
-            <a href="${mapsUrl}" target="_blank" onclick="event.stopPropagation();" class="py-2.5 px-3 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold rounded-xl text-xs transition flex items-center justify-center space-x-1.5 border border-slate-200/80 cursor-pointer">
+            <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold rounded-xl text-xs transition flex items-center justify-center space-x-1.5 border border-slate-200/80 cursor-pointer">
               <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
               <span>Harita</span>
             </a>
@@ -891,6 +749,19 @@
       }).join('');
 
       if (list.length > 0) selectBusiness(list[0].id, false);
+    }
+
+    function loadDetailMap() {
+      const f = document.getElementById('detailMapIframe');
+      if (f && f.dataset.pendingSrc) { f.src = f.dataset.pendingSrc; delete f.dataset.pendingSrc; }
+    }
+    let detailMapObserver = null;
+    function observeDetailMap() {
+      if (detailMapObserver) return;
+      detailMapObserver = new IntersectionObserver(es => {
+        if (es.some(e => e.isIntersecting)) { loadDetailMap(); detailMapObserver.disconnect(); detailMapObserver = null; }
+      }, { rootMargin: '300px' });
+      detailMapObserver.observe(document.getElementById('aiDetailSection'));
     }
 
     function selectBusiness(bizId, shouldScroll = true) {
@@ -905,54 +776,61 @@
 
       document.getElementById('detailBizName').innerText = biz.name;
       document.getElementById('detailBadgeDistrict').innerText = `${biz.district}, ${biz.city || currentCity}`;
-      document.getElementById('detailBizMeta').innerText = `${biz.city || currentCity} / ${biz.district} • ${getCategoryMeta(biz.category).name} • Google Haritalar Doğrulanmış Müşteri İtibar Analizi`;
+      document.getElementById('detailBizMeta').innerText = `${biz.city || currentCity} / ${biz.district} • ${getCategoryMeta(biz.category).name} • Kaynak: Google Haritalar · Son doğrulama tarihi: ${biz.verifiedAt ? biz.verifiedAt : 'kayıtlı değil'}`;
       document.getElementById('detailReviews').innerText = biz.reviews;
       document.getElementById('detailRating').innerText = biz.rating + " ★";
 
-      const sent = biz.sentiment || { positive: 90, neutral: 7, negative: 3 };
-      document.getElementById('sentimentScoreText').innerText = `%${sent.positive} Olumlu Deneyim`;
-      document.getElementById('sentimentPositiveBar').style.width = `${sent.positive}%`;
-      document.getElementById('sentimentNeutralBar').style.width = `${sent.neutral}%`;
-      document.getElementById('sentimentNegativeBar').style.width = `${sent.negative}%`;
-      document.getElementById('positiveRatio').innerText = `${sent.positive}% Olumlu`;
-      document.getElementById('neutralRatio').innerText = `${sent.neutral}% Nötr`;
-      document.getElementById('negativeRatio').innerText = `${sent.negative}% Geliştirilebilir`;
+      const sent = biz.sentiment;
+      document.getElementById('sentimentCard').hidden = !sent;
+      if (sent) {
+        document.getElementById('sentimentScoreText').innerText = `%${sent.positive} Olumlu Deneyim`;
+        ['positive', 'neutral', 'negative'].forEach(k => {
+          const cap = k[0].toUpperCase() + k.slice(1);
+          document.getElementById(`sentiment${cap}Bar`).style.width = `${Number(sent[k]) || 0}%`;
+        });
+        document.getElementById('positiveRatio').innerText = `${sent.positive}% Olumlu`;
+        document.getElementById('neutralRatio').innerText = `${sent.neutral}% Nötr`;
+        document.getElementById('negativeRatio').innerText = `${sent.negative}% Geliştirilebilir`;
+      }
 
-      document.getElementById('detailExecutiveSummary').innerText = biz.summary || `${biz.name}, ${biz.city || currentCity} ${biz.district} bölgesinde müşteri memnuniyet oranı en yüksek işletmelerdendir.`;
-      document.getElementById('detailConsumerTip').innerText = biz.tip || "Yoğun saatlerde bekleme yaşamamak adına erken gitmeniz tavsiye edilir.";
+      document.getElementById('detailExecutiveSummary').innerText = biz.summary || 'Bu işletme için yorum metni analizi henüz yapılmadı. Puan, yorum sayısı ve adres Google Haritalar\'dan alınmıştır.';
+      document.getElementById('tipCard').hidden = !biz.tip;
+      document.getElementById('detailConsumerTip').innerText = biz.tip || '';
+      document.getElementById('actionCard').hidden = !(biz.actions || []).length;
+      const noAnalysis = '<p class="text-xs text-slate-400">Analiz edilmiş yorum metni yok.</p>';
 
       document.getElementById('detailLikes').innerHTML = (biz.likes || []).map((item, idx) => `
         <div class="p-3.5 bg-emerald-50/50 rounded-xl border border-emerald-100/70">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-emerald-950 text-xs">${item.title}</span>
-            <span class="text-[10px] bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded-full">${item.count} Bahsetme</span>
+            <span class="font-bold text-emerald-950 text-xs">${esc(item.title)}</span>
+            <span class="text-[10px] bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded-full">${esc(item.count)} Bahsetme</span>
           </div>
-          <p class="text-xs text-emerald-800 mt-1 leading-relaxed">${item.desc}</p>
+          <p class="text-xs text-emerald-800 mt-1 leading-relaxed">${esc(item.desc)}</p>
         </div>
-      `).join('');
+      `).join('') || noAnalysis;
 
       document.getElementById('detailComplaints').innerHTML = (biz.complaints || []).map((item, idx) => `
         <div class="p-3.5 bg-rose-50/50 rounded-xl border border-rose-100/70">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-rose-950 text-xs">${item.title}</span>
-            <span class="text-[10px] bg-rose-100 text-rose-800 font-semibold px-2 py-0.5 rounded-full">${item.count} Bahsetme</span>
+            <span class="font-bold text-rose-950 text-xs">${esc(item.title)}</span>
+            <span class="text-[10px] bg-rose-100 text-rose-800 font-semibold px-2 py-0.5 rounded-full">${esc(item.count)} Bahsetme</span>
           </div>
-          <p class="text-xs text-rose-800 mt-1 leading-relaxed">${item.desc}</p>
+          <p class="text-xs text-rose-800 mt-1 leading-relaxed">${esc(item.desc)}</p>
         </div>
-      `).join('');
+      `).join('') || noAnalysis;
 
       document.getElementById('detailActions').innerHTML = (biz.actions || []).map(act => `
         <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200/70 space-y-2">
           <div class="flex items-center space-x-2">
             <span class="w-2 h-2 rounded-full bg-slate-800"></span>
-            <h5 class="text-slate-900 font-bold text-xs">Tespit Edilen Nokta: ${act.issue}</h5>
+            <h5 class="text-slate-900 font-bold text-xs">Tespit Edilen Nokta: ${esc(act.issue)}</h5>
           </div>
-          <p class="text-xs text-slate-500 pl-4"><strong>Kök Neden:</strong> ${act.cause}</p>
+          <p class="text-xs text-slate-500 pl-4"><strong>Kök Neden:</strong> ${esc(act.cause)}</p>
           <div class="mt-2 ml-4 p-3 bg-white rounded-xl border border-slate-200/60">
             <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Aksiyon Önerisi:</span>
-            <ul class="text-xs text-slate-700 space-y-1 list-disc list-inside">${act.steps.map(s => `<li>${s}</li>`).join('')}</ul>
+            <ul class="text-xs text-slate-700 space-y-1 list-disc list-inside">${(act.steps || []).map(s => `<li>${esc(s)}</li>`).join('')}</ul>
             <div class="mt-2 pt-2 border-t border-slate-100 text-[10px] text-slate-500 flex items-center justify-between">
-              <span><strong>Takip Göstergesi (KPI):</strong> ${act.kpi}</span>
+              <span><strong>Takip Göstergesi (KPI):</strong> ${esc(act.kpi)}</span>
               <span>14 Gün</span>
             </div>
           </div>
@@ -965,64 +843,55 @@
       const mapSub = document.getElementById('detailMapAddressText');
       if (mapSub) mapSub.innerText = biz.address ? `${biz.name} • ${biz.address}` : `${biz.name} • ${biz.district}, ${biz.city || currentCity}`;
       const mapIframe = document.getElementById('detailMapIframe');
-      if (mapIframe) mapIframe.src = getGoogleMapsEmbedUrl(biz);
+      if (mapIframe) {
+        mapIframe.dataset.pendingSrc = getGoogleMapsEmbedUrl(biz);
+        const r = document.getElementById('aiDetailSection').getBoundingClientRect();
+        if (shouldScroll || (r.top < window.innerHeight && r.bottom > 0) || !('IntersectionObserver' in window)) loadDetailMap();
+        else observeDetailMap();   // harita ağır: ekrana yaklaşınca yüklenir
+      }
 
       if (shouldScroll) document.getElementById('aiDetailSection').scrollIntoView({ behavior: 'smooth' });
     }
 
     function executeCustomSearch() {
+      hideSuggestions();
       const rawQ = document.getElementById('customSearchInput').value.trim();
-      if (!rawQ) { customSearchResults = null; renderDisplay(); return; }
+      if (rawQ.length < 2) { customSearchResults = null; renderDisplay(); return; }
 
       const parsed = parseSearchQuery(rawQ);
-      if (parsed.isOnlyDistrict) {
-        currentCity = parsed.city;
-        citySelect.value = parsed.city;
-        currentDistrict = parsed.district;
-        document.getElementById('districtInput').value = currentDistrict;
+      const syncPlace = (c, d) => {
+        currentCity = c; citySelect.value = c;
+        currentDistrict = d;
+        document.getElementById('districtInput').value = d;
         updateDistrictDatalist();
+      };
+      if (parsed.isOnlyDistrict) {
+        syncPlace(parsed.city, parsed.district);
         customSearchResults = null;
         renderDisplay();
         return;
       }
 
-      currentCity = parsed.city;
-      citySelect.value = parsed.city;
-      currentDistrict = parsed.district;
-      document.getElementById('districtInput').value = currentDistrict;
-      updateDistrictDatalist();
-
-      const qLower = rawQ.toLowerCase();
-      let matches = [];
-
-      if (qLower.includes("zerel") || qLower.includes("noter onaylı") || qLower.includes("noter onayli") || (qLower.includes("ekspertiz") && (qLower.includes("izmit") || qLower.includes("kocaeli") || qLower.includes("3000")))) {
-        matches = [curatedDatabase["Kocaeli"][0]];
-        currentCity = "Kocaeli"; currentDistrict = "İzmit"; citySelect.value = "Kocaeli";
-        document.getElementById('districtInput').value = "İzmit";
-        updateDistrictDatalist(); customSearchResults = matches; renderDisplay(); return;
-      }
-      if (qLower.includes("makarbox") || qLower.includes("makar box") || qLower.includes("makarna efeler")) {
-        matches = [curatedDatabase["Aydın"][0]];
-        currentCity = "Aydın"; currentDistrict = "Efeler"; citySelect.value = "Aydın";
-        updateDistrictDatalist(); customSearchResults = matches; renderDisplay(); return;
-      }
-      if (qLower.includes("grand asya") || qLower.includes("asya hotel") || qLower.includes("asya otel")) {
-        matches = [curatedDatabase["Balıkesir"][0]];
-        currentCity = "Balıkesir"; currentDistrict = "Bandırma"; citySelect.value = "Balıkesir";
-        updateDistrictDatalist(); customSearchResults = matches; renderDisplay(); return;
-      }
-
+      // Her arama sözcüğü; ad, ilçe, il veya kategori içinde geçmeli (Türkçe harf duyarsız).
+      const tokens = norm(rawQ).split(/\s+/).filter(Boolean);
+      const matches = [];
       Object.keys(curatedDatabase).forEach(cName => {
         curatedDatabase[cName].forEach(biz => {
-          if (biz.name.toLowerCase().includes(qLower) || biz.highlight.toLowerCase().includes(qLower) || biz.district.toLowerCase().includes(qLower)) {
-            matches.push({...biz, city: cName});
-          }
+          const hay = norm(`${biz.name} ${biz.district} ${cName} ${biz.categoryName || ''}`);
+          if (tokens.every(t => hay.includes(t))) matches.push({ ...biz, city: cName });
         });
       });
 
-      // Doğrulanmamış işletmeler için asla yapay puan veya sahte yorum üretilmez.
-      // matches.length === 0 ise customSearchResults = [] olarak kalır ve Google Haritalar bağlantısı gösterilir.
+      if (matches.length) {
+        const sameDistrict = matches.every(m => m.city === matches[0].city && norm(m.district) === norm(matches[0].district));
+        const sameCity = matches.every(m => m.city === matches[0].city);
+        syncPlace(sameCity ? matches[0].city : currentCity, sameDistrict ? matches[0].district : '');
+      } else {
+        syncPlace(parsed.city, parsed.district);
+      }
 
+      // Doğrulanmamış işletmeler için asla yapay puan veya sahte yorum üretilmez.
+      // matches boşsa boş durum + (varsa) benzer doğrulanmış adlar + canlı Google Haritalar gösterilir.
       customSearchResults = matches;
       renderDisplay();
     }
@@ -1030,7 +899,7 @@
     function copyReportToClipboard() {
       if (!selectedBusinessObj) return;
       const b = selectedBusinessObj;
-      const reportText = `=== YOKLA AI MEKAN YORUM RAPORU ===\nİşletme: ${b.name}\nKategori: ${getCategoryMeta(b.category).name}\nKonum: ${b.district}, ${b.city || currentCity}\nPuan: ${b.rating} / 5 (${b.reviews} Yorum)\nMemnuniyet: %${b.sentiment ? b.sentiment.positive : 90} Olumlu\n\nÖZET:\n${b.summary || b.highlight}\n\nTAVSİYE:\n${b.tip}\n\nYokla © 2026 - Gitmeden Önce Yokla\n`;
+      const reportText = `=== YOKLA AI MEKAN YORUM RAPORU ===\nİşletme: ${b.name}\nKategori: ${getCategoryMeta(b.category).name}\nKonum: ${b.district}, ${b.city || currentCity}\nPuan: ${b.rating} / 5 (${b.reviews} Yorum)\nAdres: ${b.address}\nSon doğrulama: ${b.verifiedAt || b.last_updated}${b.summary ? `\n\nÖZET:\n${b.summary}` : ''}\n\nYokla © 2026 - Gitmeden Önce Yokla\n`;
       navigator.clipboard.writeText(reportText).then(() => {
         const btnText = document.getElementById('copyBtnText');
         btnText.innerText = "Kopyalandı";
@@ -1041,6 +910,7 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      updateCoverageText();
       checkGithubData();
 
       // Quick cities
@@ -1048,46 +918,52 @@
         btn.addEventListener("click", () => {
           currentCity = btn.getAttribute("data-city");
           citySelect.value = currentCity;
-          const dists = turkeyDistricts[currentCity] || [];
-          currentDistrict = dists[0] || "Merkez";
-          document.getElementById('districtInput').value = currentDistrict;
+          currentDistrict = "";
+          document.getElementById('districtInput').value = "";
           updateDistrictDatalist();
           customSearchResults = null;
+          hideSuggestions();
           renderDisplay();
-          updateSuggestions();
         });
       });
 
       citySelect.addEventListener("change", (e) => {
         currentCity = e.target.value;
-        const dists = turkeyDistricts[currentCity] || [];
-        currentDistrict = dists[0] || "Merkez";
-        document.getElementById('districtInput').value = currentDistrict;
+        currentDistrict = "";
+        document.getElementById('districtInput').value = "";
         updateDistrictDatalist();
         customSearchResults = null;
+        hideSuggestions();
         renderDisplay();
-        updateSuggestions();
       });
 
       const distInput = document.getElementById('districtInput');
       distInput.addEventListener("input", (e) => {
         const val = e.target.value.trim();
-        if (!val) { currentDistrict = ""; renderDisplay(); updateSuggestions(); return; }
+        if (!val) { currentDistrict = ""; customSearchResults = null; renderDisplay(); return; }
         const currentDistList = turkeyDistricts[currentCity] || [];
-        const exact = currentDistList.find(d => d.toLowerCase() === val.toLowerCase());
+        const exact = currentDistList.find(d => norm(d) === norm(val));
         if (exact) {
           currentDistrict = exact;
           customSearchResults = null;
+          hideSuggestions();
           renderDisplay();
-          updateSuggestions();
         }
       });
       distInput.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
-          currentDistrict = distInput.value.trim();
+          const val = distInput.value.trim();
+          const exact = (turkeyDistricts[currentCity] || []).find(d => norm(d) === norm(val));
+          if (val && !exact) {
+            distInput.setAttribute('aria-invalid', 'true');
+            distInput.title = `"${clip(val, 30)}" ${currentCity} ilinin ilçesi değil`;
+            return;
+          }
+          distInput.removeAttribute('aria-invalid'); distInput.title = '';
+          currentDistrict = exact || "";
           customSearchResults = null;
+          hideSuggestions();
           renderDisplay();
-          updateSuggestions();
         }
       });
 
@@ -1098,18 +974,24 @@
       customInput.addEventListener("input", (e) => {
         const val = e.target.value.trim();
         if (val.length >= 2) {
-          const allBiz = getCityBusinesses(currentCity, currentDistrict);
-          const matched = allBiz.filter(b => b.name.toLowerCase().includes(val.toLowerCase()));
+          const toks = norm(val).split(/\s+/).filter(Boolean);
+          const matched = Object.entries(curatedDatabase)
+            .flatMap(([c, l]) => l.map(b => ({ ...b, city: c })))
+            .filter(b => { const h = norm(`${b.name} ${b.district} ${b.city}`); return toks.every(t => h.includes(t)); })
+            .sort((a, b) => (b.city === currentCity) - (a.city === currentCity))
+            .slice(0, 6);
           const box = document.getElementById('searchSuggestionsBox');
           const list = document.getElementById('suggestionsList');
           if (matched.length > 0 && box && list) {
             list.innerHTML = matched.map(b => `
-              <div onclick="selectBusiness('${b.id}'); document.getElementById('searchSuggestionsBox').classList.add('hidden');" class="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 transition cursor-pointer">
-                <span class="text-xs font-bold text-slate-900">${b.name}</span>
-                <span class="text-xs font-bold text-slate-600">${b.rating} ★</span>
+              <div data-biz="${esc(b.id)}" role="option" tabindex="0" class="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 transition cursor-pointer">
+                <span class="text-xs font-bold text-slate-900">${esc(b.name)} <span class="font-normal text-slate-400">· ${esc(b.district)}, ${esc(b.city)}</span></span>
+                <span class="text-xs font-bold text-slate-600">${esc(b.rating)} ★</span>
               </div>
             `).join('');
-            box.classList.remove('hidden');
+            showSuggestions();
+          } else {
+            hideSuggestions();
           }
         } else {
           updateSuggestions();
@@ -1118,9 +1000,37 @@
 
       document.addEventListener("click", (e) => {
         const box = document.getElementById('searchSuggestionsBox');
-        if (box && !box.contains(e.target) && e.target !== customInput) {
-          box.classList.add('hidden');
+        if (box && !box.contains(e.target) && e.target !== customInput) hideSuggestions();
+        if (e.target.closest('a')) return;               // Harita bağlantısı kartı açmasın
+        const el = e.target.closest('[data-biz]');
+        if (!el) return;
+        // Seçilen işletme mevcut listede değilse (başka il/ilçe/öneri) önce o ile geç.
+        const inView = (customSearchResults || getCityBusinesses(currentCity, currentDistrict)).some(b => b.id === el.dataset.biz);
+        if (!inView) {
+          for (const [c, l] of Object.entries(curatedDatabase)) {
+            const t = l.find(b => b.id === el.dataset.biz);
+            if (t) {
+              currentCity = c; citySelect.value = c; currentDistrict = '';
+              document.getElementById('districtInput').value = '';
+              updateDistrictDatalist();
+              document.querySelector('.cat-tab[data-cat="all"]').click();   // sekme + liste sıfırlanır
+              break;
+            }
+          }
         }
+        selectBusiness(el.dataset.biz);
+        hideSuggestions();
+      });
+      document.addEventListener("keydown", (e) => {
+        const box = document.getElementById('searchSuggestionsBox');
+        const open = box && !box.classList.contains('hidden');
+        if (e.key === "Escape" && open) { hideSuggestions(); customInput.focus(); return; }
+        if (!open) return;
+        const rows = [...box.querySelectorAll('[data-biz]')];
+        const i = rows.indexOf(document.activeElement);
+        if (e.key === "ArrowDown") { e.preventDefault(); (rows[i + 1] || rows[0])?.focus(); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); (i > 0 ? rows[i - 1] : customInput).focus(); }
+        else if ((e.key === "Enter" || e.key === " ") && i >= 0) { e.preventDefault(); rows[i].click(); }
       });
 
       // Category Tabs
@@ -1134,6 +1044,7 @@
           tab.classList.remove("border-transparent", "text-slate-500", "font-medium");
           currentCategory = tab.getAttribute("data-cat");
           customSearchResults = null;
+          hideSuggestions();
           renderDisplay();
         });
       });

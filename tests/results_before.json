@@ -1,0 +1,695 @@
+[
+ {
+  "no": 1,
+  "area": "İlk izlenim",
+  "name": "Sayfa başlığı ve slogan",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "no": 2,
+  "area": "Performans",
+  "name": "load olayı süresi (ms)",
+  "ok": true,
+  "detail": "2565 ms"
+ },
+ {
+  "no": 3,
+  "area": "Performans",
+  "name": "index.html boyutu",
+  "ok": true,
+  "detail": "150118 karakter; Tailwind CDN runtime derlemesi kullanılıyor"
+ },
+ {
+  "no": 4,
+  "area": "İlk izlenim",
+  "name": "Ana başlık / açıklama görünür",
+  "ok": true,
+  "detail": "{\"h1\":\"Gitmeden Önce Yapay Zeka ile Mekanı Yokla\",\"sub\":\"81 il ve 915 ilçedeki işletmelerin Google Haritalar doğrulanmış yorumlarını, gerçek müşteri deneyimlerini ve risk noktalarını saniyeler içinde analiz edin.\"}"
+ },
+ {
+  "no": 5,
+  "area": "Güvenilirlik",
+  "name": "Rozet, senkron yokken \"canlı\" iddiası taşımıyor",
+  "ok": false,
+  "detail": "Doğrulanmış Canlı Veri"
+ },
+ {
+  "no": 6,
+  "area": "Konsol",
+  "name": "Açılışta JS hatası",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "no": 7,
+  "area": "Ağ",
+  "name": "Açılışta 4xx/5xx istek",
+  "ok": false,
+  "detail": "404 https://tastekinibrahim42-bit.github.io/yorum-analiz-sistemi/reviews_database.json ; 404 https://tastekinibrahim42-bit.github.io/yorum-analiz-sistemi/data.json ; 404 https://raw.githubusercontent.com/tastekinibrahim42-bit/yorum-analiz-sistemi/main/reviews_database.json"
+ },
+ {
+  "no": 8,
+  "area": "İlk izlenim",
+  "name": "Varsayılan görünüm sonuç gösteriyor",
+  "ok": true,
+  "detail": "{\"title\":\"Yozgat — Sorgun İşletmeleri\",\"count\":\"4 İşletme\",\"cards\":4,\"h3\":\"Cezve Cafe Sorgun\",\"detail\":\"block\",\"iframe\":null,\"names\":[\"Cezve Cafe Sorgun\",\"Roof Lounge Sorgun\",\"Safa Sorgun Thermal Hotel Wellness & Spa\",\"Beyoğlu İskender Steak & Seafood\"]}"
+ },
+ {
+  "no": 9,
+  "area": "Senaryo Aydın",
+  "name": "Aydın seçilince Makarbox listelenir",
+  "ok": true,
+  "detail": "{\"title\":\"Aydın — Efeler İşletmeleri\",\"count\":\"1 İşletme\",\"cards\":1,\"h3\":\"Makarbox Efeler\",\"detail\":\"block\",\"iframe\":null,\"names\":[\"Makarbox Efeler\"]}"
+ },
+ {
+  "no": 10,
+  "area": "Kullanılabilirlik",
+  "name": "Tıklama engellendi: .cat-tab[data-cat=\"restoran\"]",
+  "ok": false,
+  "detail": "engelleyen: öneri kutusu açık"
+ },
+ {
+  "no": 11,
+  "area": "Senaryo Aydın",
+  "name": "Restoran sekmesi Aydın sonuçlarını filtreler",
+  "ok": true,
+  "detail": "{\"title\":\"Aydın — Efeler İşletmeleri\",\"count\":\"1 İşletme\",\"cards\":1,\"h3\":\"Makarbox Efeler\",\"detail\":\"block\",\"iframe\":null,\"names\":[\"Makarbox Efeler\"]}"
+ },
+ {
+  "no": 12,
+  "area": "Senaryo Aydın",
+  "name": "Kafe sekmesinde sahte kart üretilmez",
+  "ok": true,
+  "detail": "{\"title\":\"Aydın — Efeler İşletmeleri\",\"count\":\"0 İşletme\",\"cards\":1,\"h3\":\"Aydın — Efeler (Kafe & Kahve)\",\"detail\":\"none\",\"iframe\":null,\"names\":[\"Aydın — Efeler (Kafe & Kahve)\"]}"
+ },
+ {
+  "no": 13,
+  "area": "Senaryo İstanbul",
+  "name": "İstanbul: veri yoksa dürüst uyarı",
+  "ok": true,
+  "detail": "{\"title\":\"İstanbul — Kadıköy İşletmeleri\",\"count\":\"0 İşletme\",\"cards\":1,\"h3\":\"İstanbul — Kadıköy (Tüm Mekanlar)\",\"detail\":\"none\",\"iframe\":null,\"names\":[\"İstanbul — Kadıköy (Tüm Mekanlar)\"]}"
+ },
+ {
+  "no": 14,
+  "area": "Senaryo İstanbul",
+  "name": "Otel sekmesi İstanbul için yönlendirme/harita sunar",
+  "ok": true,
+  "detail": "İstanbul — Kadıköy (Otel & Konaklama)  Bu bölgede henüz doğrulanmamış işletmeler için hayali veri üretilmez. Bölgedeki tüm gerçek işletmeleri ve güncel yorumlar"
+ },
+ {
+  "no": 15,
+  "area": "Harita",
+  "name": "Boş durum Google Haritalar linki il+kategori içerir",
+  "ok": true,
+  "detail": "https://www.google.com/maps/search/?api=1&query=İstanbul Kadıköy otel"
+ },
+ {
+  "no": 16,
+  "area": "Senaryo Konya",
+  "name": "Konya iki işletme",
+  "ok": false,
+  "detail": "{\"title\":\"Konya — Selçuklu İşletmeleri\",\"count\":\"0 İşletme\",\"cards\":1,\"h3\":\"Konya — Selçuklu (Tüm Mekanlar)\",\"detail\":\"none\",\"iframe\":null,\"names\":[\"Konya — Selçuklu (Tüm Mekanlar)\"]}"
+ },
+ {
+  "no": 17,
+  "area": "İlçe filtresi",
+  "name": "Konya + Meram -> Havzan Etliekmek",
+  "ok": true,
+  "detail": "{\"title\":\"Konya — Meram İşletmeleri\",\"count\":\"1 İşletme\",\"cards\":1,\"h3\":\"Havzan Etliekmek\",\"detail\":\"block\",\"iframe\":null,\"names\":[\"Havzan Etliekmek\"]}"
+ },
+ {
+  "no": 18,
+  "area": "İlçe filtresi",
+  "name": "küçük harf \"meram\" eşleşir",
+  "ok": true,
+  "detail": "{\"title\":\"Konya — Meram İşletmeleri\",\"count\":\"1 İşletme\",\"cards\":1,\"h3\":\"Havzan Etliekmek\",\"detail\":\"block\",\"iframe\":null,\"names\":[\"Havzan Etliekmek\"]}"
+ },
+ {
+  "no": 19,
+  "area": "İlçe filtresi",
+  "name": "BÜYÜK harf \"MERAM\" eşleşir",
+  "ok": true,
+  "detail": "{\"title\":\"Konya — Meram İşletmeleri\",\"count\":\"1 İşletme\",\"cards\":1,\"h3\":\"Havzan Etliekmek\",\"detail\":\"block\",\"iframe\":null,\"names\":[\"Havzan Etliekmek\"]}"
+ },
+ {
+  "no": 20,
+  "area": "İlçe filtresi",
+  "name": "Şehir ile uyuşmayan ilçe (Konya+İzmit) uyarılır (aria-invalid) ve liste yanıltılmaz",
+  "ok": false,
+  "detail": "{\"title\":\"Konya — İzmit İşletmeleri\",\"count\":\"0 İşletme\",\"cards\":1,\"h3\":\"Konya — İzmit (Tüm Mekanlar)\",\"detail\":\"none\",\"iframe\":null,\"names\":[\"Konya — İzmit (Tüm Mekanlar)\"]}"
+ },
+ {
+  "no": 21,
+  "area": "Arama",
+  "name": "Tam ad: Havzan",
+  "ok": true,
+  "detail": "{\"title\":\"\\\"Havzan\\\" Arama Sonuçları\",\"count\":\"1 İşletme\",\"cards\":1,\"h3\":\"Havzan Etliekmek\",\"detail\":\"block\",\"iframe\":null,\"names\":[\"Havzan Etliekmek\"]}"
+ },
+ {
+  "no": 22,
+  "area": "Arama",
+  "name": "Küçük harf çok kelime",
+  "ok": true,
+  "detail": "{\"title\":\"\\\"havzan etliekmek\\\" Arama Sonuçları\",\"count\":\"1 İşletme\",\"cards\":1,\"h3\":\"Havzan Etliekmek\",\"detail\":\"block\",\"iframe\":null,\"names\":[\"Havzan Etliekmek\"]}"
+ },
+ {
+  "no": 23,
+  "area": "Arama",
+  "name": "BÜYÜK harf",
+  "ok": true,
+  "detail": "{\"title\":\"\\\"HAVZAN\\\" Arama Sonuçları\",\"count\":\"1 İşletme\",\"cards\":1,\"h3\":\"Havzan Etliekmek\",\"detail\":\"block\",\"iframe\":null,\"names\":[\"Havzan Etliekmek\"]}"
+ },
+ {
+  "no": 24,
+  "area": "Arama",
+  "name": "Yazım hatası: bulunamaz ama yönlendirir",
+  "ok": true,
+  "detail": "\"Havzn Etlkmek\" — Doğrulanmış Veri Bulunamadı"
+ },
+ {
+  "no": 25,
+  "area": "Arama",
+  "name": "Yazım hatası \"Zerl Ekspertis\" -> öneri ya da dürüst boş durum",
+  "ok": true,
+  "detail": "{\"title\":\"\\\"Zerl Ekspertis\\\" Arama Sonuçları\",\"count\":\"0 İşletme\",\"cards\":1,\"h3\":\"\\\"Zerl Ekspertis\\\" — Doğrulanmış Veri Bulunamadı\",\"detail\":\"none\",\"iframe\":\"https://maps.google.com/maps?q=Zerl%20Ekspertis%2C%20Sel%C3%A7uklu%2C%20Konya&t=&z=14&ie=UTF8&iwloc=&output=embed\",\"names\":[\"\\\"Zerl Ekspertis\\\" — Doğrulanmış Veri Bulunamadı\"]}"
+ },
+ {
+  "no": 26,
+  "area": "Arama",
+  "name": "Büyük İ/İ: \"İZMİT\" ilçe olarak tanınır",
+  "ok": false,
+  "detail": "{\"title\":\"\\\"İZMİT\\\" Arama Sonuçları\",\"count\":\"0 İşletme\",\"cards\":1,\"h3\":\"\\\"İZMİT\\\" — Doğrulanmış Veri Bulunamadı\",\"detail\":\"none\",\"iframe\":\"https://maps.google.com/maps?q=%C4%B0ZM%C4%B0T%2C%20Sel%C3%A7uklu%2C%20Konya&t=&z=14&ie=UTF8&iwloc=&output=embed\",\"names\":[\"\\\"İZMİT\\\" — Doğrulanmış Veri Bulunamadı\"]}"
+ },
+ {
+  "no": 27,
+  "area": "Arama",
+  "name": "Küçük i: \"izmit\" ilçe olarak tanınır (Türkçe i/İ)",
+  "ok": false,
+  "detail": "{\"title\":\"\\\"izmit\\\" Arama Sonuçları\",\"count\":\"0 İşletme\",\"cards\":1,\"h3\":\"\\\"izmit\\\" — Doğrulanmış Veri Bulunamadı\",\"detail\":\"none\",\"iframe\":\"https://maps.google.com/maps?q=izmit%2C%20Sel%C3%A7uklu%2C%20Konya&t=&z=14&ie=UTF8&iwloc=&output=embed\",\"names\":[\"\\\"izmit\\\" — Doğrulanmış Veri Bulunamadı\"]}"
+ },
+ {
+  "no": 28,
+  "area": "Arama",
+  "name": "\"ISPARTA\" (I/ı) il olarak tanınır",
+  "ok": true,
+  "detail": "{\"title\":\"\\\"ISPARTA\\\" Arama Sonuçları\",\"count\":\"0 İşletme\",\"cards\":1,\"h3\":\"\\\"ISPARTA\\\" — Doğrulanmış Veri Bulunamadı\",\"detail\":\"none\",\"iframe\":\"https://maps.google.com/maps?q=ISPARTA%2C%20Sel%C3%A7uklu%2C%20Konya&t=&z=14&ie=UTF8&iwloc=&output=embed\",\"names\":[\"\\\"ISPARTA\\\" — Doğrulanmış Veri Bulunamadı\"]}"
+ },
+ {
+  "no": 29,
+  "area": "Arama",
+  "name": "Olmayan işletme: \"Doğrulanmış Veri Bulunamadı\"",
+  "ok": true,
+  "detail": "{\"title\":\"\\\"Mehmet Usta Kebap\\\" Arama Sonuçları\",\"count\":\"0 İşletme\",\"cards\":1,\"h3\":\"\\\"Mehmet Usta Kebap\\\" — Doğrulanmış Veri Bulunamadı\",\"detail\":\"none\",\"iframe\":\"https://maps.google.com/maps?q=Mehmet%20Usta%20Kebap%2C%20Sel%C3%A7uklu%2C%20Konya&t=&z=14&ie=UTF8&iwloc=&output=embed\",\"names\":[\"\\\"Mehmet Usta Kebap\\\" — Doğrulanmış Veri Bulunamadı\"]}"
+ },
+ {
+  "no": 30,
+  "area": "Harita",
+  "name": "Olmayan işletme canlı harita embed gösterir",
+  "ok": true,
+  "detail": "https://maps.google.com/maps?q=Mehmet Usta Kebap, Selçuklu, Konya&t=&z=14&ie=UTF8&iwloc=&output=embed"
+ },
+ {
+  "no": 31,
+  "area": "Veri bütünlüğü",
+  "name": "Olmayan işletme için puan/yorum üretilmiyor",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "no": 32,
+  "area": "Arama",
+  "name": "Boş arama çökmez, liste döner",
+  "ok": true,
+  "detail": "{\"title\":\"Konya — Selçuklu İşletmeleri\",\"count\":\"0 İşletme\",\"cards\":1,\"h3\":\"Konya — Selçuklu (Tüm Mekanlar)\",\"detail\":\"none\",\"iframe\":null,\"names\":[\"Konya — Selçuklu (Tüm Mekanlar)\"]}"
+ },
+ {
+  "no": 33,
+  "area": "Arama",
+  "name": "Sadece boşluk",
+  "ok": true,
+  "detail": "{\"title\":\"Konya — Selçuklu İşletmeleri\",\"count\":\"0 İşletme\",\"cards\":1,\"h3\":\"Konya — Selçuklu (Tüm Mekanlar)\",\"detail\":\"none\",\"iframe\":null,\"names\":[\"Konya — Selçuklu (Tüm Mekanlar)\"]}"
+ },
+ {
+  "no": 34,
+  "area": "Arama",
+  "name": "Tek harf \"a\" aşırı geniş eşleşme yapmaz",
+  "ok": false,
+  "detail": "{\"title\":\"\\\"a\\\" Arama Sonuçları\",\"count\":\"13 İşletme\",\"cards\":13,\"h3\":\"Zerel Oto Ekspertiz (Noter Onaylı)\",\"detail\":\"block\",\"iframe\":null,\"names\":[\"Zerel Oto Ekspertiz (Noter Onaylı)\",\"GRAND ASYA HOTEL\",\"Cezve Cafe Sorgun\",\"Roof Lounge Sorgun\",\"Safa Sorgun Thermal Hotel Wellness & Spa\",\"Beyoğlu İskender Steak & Seafood\"]}"
+ },
+ {
+  "no": 35,
+  "area": "Arama",
+  "name": "Şehir seçili değilken (Antalya dışı) \"Akra\" bulunur",
+  "ok": true,
+  "detail": "{\"title\":\"\\\"Akra\\\" Arama Sonuçları\",\"count\":\"1 İşletme\",\"cards\":1,\"h3\":\"Akra Hotel\",\"detail\":\"block\",\"iframe\":null,\"names\":[\"Akra Hotel\"]}"
+ },
+ {
+  "no": 36,
+  "area": "Arama",
+  "name": "İlçe adıyla arama (Sorgun)",
+  "ok": true,
+  "detail": "{\"title\":\"Yozgat — Sorgun İşletmeleri\",\"count\":\"4 İşletme\",\"cards\":4,\"h3\":\"Cezve Cafe Sorgun\",\"detail\":\"block\",\"iframe\":null,\"names\":[\"Cezve Cafe Sorgun\",\"Roof Lounge Sorgun\",\"Safa Sorgun Thermal Hotel Wellness & Spa\",\"Beyoğlu İskender Steak & Seafood\"]}"
+ },
+ {
+  "no": 37,
+  "area": "Arama",
+  "name": "İl + işletme (Yozgat Cezve)",
+  "ok": true,
+  "detail": "{\"title\":\"\\\"Yozgat Cezve\\\" Arama Sonuçları\",\"count\":\"0 İşletme\",\"cards\":1,\"h3\":\"\\\"Yozgat Cezve\\\" — Doğrulanmış Veri Bulunamadı\",\"detail\":\"none\",\"iframe\":\"https://maps.google.com/maps?q=Yozgat%20Cezve%2C%20Sorgun%2C%20Yozgat&t=&z=14&ie=UTF8&iwloc=&output=embed\",\"names\":[\"\\\"Yozgat Cezve\\\" — Doğrulanmış Veri Bulunamadı\"]}"
+ },
+ {
+  "no": 38,
+  "area": "Arama",
+  "name": "İl + ilçe + işletme",
+  "ok": true,
+  "detail": "{\"title\":\"\\\"Antalya Muratpaşa Akra\\\" Arama Sonuçları\",\"count\":\"0 İşletme\",\"cards\":1,\"h3\":\"\\\"Antalya Muratpaşa Akra\\\" — Doğrulanmış Veri Bulunamadı\",\"detail\":\"none\",\"iframe\":\"https://maps.google.com/maps?q=Antalya%20Muratpa%C5%9Fa%20Akra%2C%20Sorgun%2C%20Antalya&t=&z=14&ie=UTF8&iwloc=&output=embed\",\"names\":[\"\\\"Antalya Muratpaşa Akra\\\" — Doğrulanmış Veri Bulunamadı\"]}"
+ },
+ {
+  "no": 39,
+  "area": "Arama",
+  "name": "500 karakterlik girdi sayfayı bozmaz",
+  "ok": false,
+  "detail": ""
+ },
+ {
+  "no": 40,
+  "area": "Güvenlik",
+  "name": "XSS yükü #1 çalışmamalı",
+  "ok": false,
+  "detail": "<img src=x onerror=\"window.__x1=1\">"
+ },
+ {
+  "no": 41,
+  "area": "Güvenlik",
+  "name": "XSS yükü #2 çalışmamalı",
+  "ok": true,
+  "detail": "<svg/onload=window.__x2=1>"
+ },
+ {
+  "no": 42,
+  "area": "Güvenlik",
+  "name": "XSS yükü #3 çalışmamalı",
+  "ok": true,
+  "detail": "\"><script>window.__x3=1</script>"
+ },
+ {
+  "no": 43,
+  "area": "Güvenlik",
+  "name": "XSS yükü #4 çalışmamalı",
+  "ok": true,
+  "detail": "'-window.__x4=1-'"
+ },
+ {
+  "no": 44,
+  "area": "Öneriler",
+  "name": "Odaklanınca öneri kutusu açılır",
+  "ok": false,
+  "detail": "{\"hidden\":true,\"txt\":\"\\n        \\n          \\n            \\n              \\n            \\n            \\n              Cezve Cafe \"}"
+ },
+ {
+  "no": 45,
+  "area": "Öneriler",
+  "name": "\"asy\" yazınca GRAND ASYA önerilir",
+  "ok": false,
+  "detail": "{\"hidden\":true,\"txt\":\"\\n        \\n          \\n            \\n              \\n            \\n            \\n              Cezve Cafe \"}"
+ },
+ {
+  "no": 46,
+  "area": "Öneriler",
+  "name": "Eşleşme yokken öneri kutusu gizli (yanıltıcı sonuç göstermez)",
+  "ok": true,
+  "detail": "\n        \n          \n            \n              \n           "
+ },
+ {
+  "no": 47,
+  "area": "Öneriler",
+  "name": "Öneriye tıklayınca detay açılır",
+  "ok": false,
+  "detail": "{\"title\":\"\\\"'-window.__x4=1-'\\\" Arama Sonuçları\",\"count\":\"0 İşletme\",\"cards\":1,\"h3\":\"\\\"'-window.__x4=1-'\\\" — Doğrulanmış Veri Bulunamadı\",\"detail\":\"none\",\"iframe\":\"https://maps.google.com/maps?q=%27-window.__x4%3D1-%27%2C%20Sorgun%2C%20Antalya&t=&z=14&ie=UTF8&iwloc=&output=embed\",\"names\":[\"\\\"'-window.__x4=1-'\\\" — Doğrulanmış Veri Bulunamadı\"]}"
+ },
+ {
+  "no": 48,
+  "area": "Erişilebilirlik",
+  "name": "Öneri kutusu klavye (ok tuşu/Escape) desteği var mı",
+  "ok": false,
+  "detail": "kaynakta ArrowDown işleme aranıyor"
+ },
+ {
+  "no": 49,
+  "area": "Erişilebilirlik",
+  "name": "Tüm input/select etiketli",
+  "ok": false,
+  "detail": "etiketsiz: mainCitySelect,districtInput,customSearchInput"
+ },
+ {
+  "no": 50,
+  "area": "Erişilebilirlik",
+  "name": "Adsız buton/link yok",
+  "ok": false,
+  "detail": "1 adet"
+ },
+ {
+  "no": 51,
+  "area": "Erişilebilirlik",
+  "name": "iframe title var",
+  "ok": false,
+  "detail": "2 adet"
+ },
+ {
+  "no": 52,
+  "area": "SEO/Meta",
+  "name": "meta description + og:title + favicon",
+  "ok": false,
+  "detail": "{\"inputsNoLabel\":[\"mainCitySelect\",\"districtInput\",\"customSearchInput\"],\"btnNoName\":1,\"imgNoAlt\":0,\"iframeNoTitle\":2,\"main\":true,\"lang\":\"tr\",\"viewport\":true,\"desc\":true,\"og\":false,\"favicon\":false}"
+ },
+ {
+  "no": 53,
+  "area": "Erişilebilirlik",
+  "name": "Tab ile odak ilerler",
+  "ok": true,
+  "detail": "A#"
+ },
+ {
+  "no": 54,
+  "area": "Güvenlik",
+  "name": "Kaynakta API anahtarı örüntüsü yok",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "no": 55,
+  "area": "Güvenlik",
+  "name": "Harici script SRI/pin (Tailwind CDN @4 sürüm kilidi yok)",
+  "ok": false,
+  "detail": "cdn.jsdelivr.net/npm/@tailwindcss/browser@4 - integrity yok"
+ },
+ {
+  "no": 56,
+  "area": "Güvenlik",
+  "name": "target=_blank linklerde rel=noopener",
+  "ok": false,
+  "detail": ""
+ },
+ {
+  "no": 57,
+  "area": "Güvenlik",
+  "name": "Content-Security-Policy meta",
+  "ok": false,
+  "detail": ""
+ },
+ {
+  "no": 58,
+  "area": "Şehir seçimi",
+  "name": "Kocaeli seçilince 1 işletme görünür",
+  "ok": true,
+  "detail": "0 İşletme / kart 1"
+ },
+ {
+  "no": 59,
+  "area": "Şehir seçimi",
+  "name": "Balıkesir seçilince 1 işletme görünür",
+  "ok": true,
+  "detail": "0 İşletme / kart 1"
+ },
+ {
+  "no": 60,
+  "area": "Şehir seçimi",
+  "name": "Konya seçilince 2 işletme görünür",
+  "ok": false,
+  "detail": "0 İşletme / kart 1"
+ },
+ {
+  "no": 61,
+  "area": "Şehir seçimi",
+  "name": "Yozgat seçilince 5 işletme görünür",
+  "ok": false,
+  "detail": "1 İşletme / kart 1"
+ },
+ {
+  "no": 62,
+  "area": "Şehir seçimi",
+  "name": "Aydın seçilince 1 işletme görünür",
+  "ok": true,
+  "detail": "1 İşletme / kart 1"
+ },
+ {
+  "no": 63,
+  "area": "Şehir seçimi",
+  "name": "Antalya seçilince 3 işletme görünür",
+  "ok": true,
+  "detail": "3 İşletme / kart 3"
+ },
+ {
+  "no": 64,
+  "area": "Arama",
+  "name": "Yazım hatasında doğrulanmış ada benzer öneri sunulur",
+  "ok": false,
+  "detail": "[]"
+ },
+ {
+  "no": 65,
+  "area": "Veri bütünlüğü",
+  "name": "Alakasız ad için benzer-öneri uydurulmaz",
+  "ok": true,
+  "detail": "\"Qwxzy Lokantasi\" — Doğrulanmış Veri Bulunamadı"
+ },
+ {
+  "no": 66,
+  "area": "Öneriler",
+  "name": "Başka ilin işletmesi de önerilir (Konya seçiliyken \"asya\")",
+  "ok": false,
+  "detail": " Akra Hotel Muratpaşa, Antalya • Otel & Konaklama 4.7 ★ 11362 Yorum 7 Mehmet Res"
+ },
+ {
+  "no": 67,
+  "area": "Erişilebilirlik",
+  "name": "ArrowDown öneriye odaklanır",
+  "ok": false,
+  "detail": ""
+ },
+ {
+  "no": 68,
+  "area": "Öneriler",
+  "name": "Klavye Enter ile Balıkesir işletmesi açılır ve il değişir",
+  "ok": false,
+  "detail": "Konya"
+ },
+ {
+  "no": 69,
+  "area": "Erişilebilirlik",
+  "name": "Escape öneri kutusunu kapatır",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "no": 70,
+  "area": "Güvenlik",
+  "name": "CSP ihlali konsol hatası yok",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "no": 71,
+  "area": "JSON",
+  "name": "Bozuk JSON: site çalışır, 13 işletme",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "no": 72,
+  "area": "JSON",
+  "name": "Dizi/geçersiz şema (\"[]\") güvenli",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "no": 73,
+  "area": "JSON",
+  "name": "Şema bozuk ({\"Kocaeli\":\"xyz\"}) çökertmez",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "no": 74,
+  "area": "JSON",
+  "name": "Aynı id tekrar gelirse tekilleştirilir",
+  "ok": false,
+  "detail": "Kocaeli kayıt sayısı: 2"
+ },
+ {
+  "no": 75,
+  "area": "JSON",
+  "name": "Geçerli kayıt birleşir, adresi/puanı geçersiz kayıtlar atılır",
+  "ok": false,
+  "detail": "Kocaeli: 4"
+ },
+ {
+  "no": 76,
+  "area": "JSON",
+  "name": "Geçerli senkronda rozet güncellenir",
+  "ok": true,
+  "detail": "Canlı GitHub Senkronizasyonu Aktif"
+ },
+ {
+  "no": 77,
+  "area": "Güvenlik",
+  "name": "JSON alanındaki HTML etiketi metin olarak görünür (kaçışlı)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "no": 78,
+  "area": "Güvenlik",
+  "name": "JSON içinden gelen HTML (XSS) çalışmamalı",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "no": 79,
+  "area": "Veri bütünlüğü",
+  "name": "Eksik alanlı (adres/doğrulama yok) dış veri doğrulanmış gibi gösterilmiyor",
+  "ok": true,
+  "detail": "doğrulanmamış kayıt arayüze girdi mi?"
+ },
+ {
+  "no": 80,
+  "area": "Ağ",
+  "name": "Tüm JSON istekleri ağ hatasıyla düşse de site çalışır",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "no": 81,
+  "area": "Ağ",
+  "name": "Çevrimdışıyken arama ve kartlar çalışır (harita iframe hariç)",
+  "ok": true,
+  "detail": "{\"title\":\"\\\"Akra\\\" Arama Sonuçları\",\"count\":\"1 İşletme\",\"cards\":1,\"h3\":\"Akra Hotel\",\"detail\":\"block\",\"iframe\":null,\"names\":[\"Akra Hotel\"]}"
+ },
+ {
+  "no": 82,
+  "area": "Responsive",
+  "name": "375px: yatay taşma yok",
+  "ok": true,
+  "detail": "taşma 0px"
+ },
+ {
+  "no": 83,
+  "area": "Responsive",
+  "name": "375px: dokunma hedefi <36px olan öğe sayısı",
+  "ok": false,
+  "detail": "9 adet; en küçük yazı 10px"
+ },
+ {
+  "no": 84,
+  "area": "Konsol",
+  "name": "375px: JS hatası yok",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "no": 85,
+  "area": "Responsive",
+  "name": "390px: yatay taşma yok",
+  "ok": true,
+  "detail": "taşma 0px"
+ },
+ {
+  "no": 86,
+  "area": "Responsive",
+  "name": "390px: dokunma hedefi <36px olan öğe sayısı",
+  "ok": false,
+  "detail": "9 adet; en küçük yazı 10px"
+ },
+ {
+  "no": 87,
+  "area": "Konsol",
+  "name": "390px: JS hatası yok",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "no": 88,
+  "area": "Responsive",
+  "name": "768px: yatay taşma yok",
+  "ok": true,
+  "detail": "taşma 0px"
+ },
+ {
+  "no": 89,
+  "area": "Responsive",
+  "name": "768px: dokunma hedefi <36px olan öğe sayısı",
+  "ok": true,
+  "detail": "9 adet; en küçük yazı 10px"
+ },
+ {
+  "no": 90,
+  "area": "Konsol",
+  "name": "768px: JS hatası yok",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "no": 91,
+  "area": "Responsive",
+  "name": "1024px: yatay taşma yok",
+  "ok": true,
+  "detail": "taşma 0px"
+ },
+ {
+  "no": 92,
+  "area": "Responsive",
+  "name": "1024px: dokunma hedefi <36px olan öğe sayısı",
+  "ok": true,
+  "detail": "9 adet; en küçük yazı 10px"
+ },
+ {
+  "no": 93,
+  "area": "Konsol",
+  "name": "1024px: JS hatası yok",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "no": 94,
+  "area": "Responsive",
+  "name": "1440px: yatay taşma yok",
+  "ok": true,
+  "detail": "taşma 0px"
+ },
+ {
+  "no": 95,
+  "area": "Responsive",
+  "name": "1440px: dokunma hedefi <36px olan öğe sayısı",
+  "ok": true,
+  "detail": "9 adet; en küçük yazı 10px"
+ },
+ {
+  "no": 96,
+  "area": "Konsol",
+  "name": "1440px: JS hatası yok",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "no": 97,
+  "area": "Responsive",
+  "name": "1920px: yatay taşma yok",
+  "ok": true,
+  "detail": "taşma 0px"
+ },
+ {
+  "no": 98,
+  "area": "Responsive",
+  "name": "1920px: dokunma hedefi <36px olan öğe sayısı",
+  "ok": true,
+  "detail": "9 adet; en küçük yazı 10px"
+ },
+ {
+  "no": 99,
+  "area": "Konsol",
+  "name": "1920px: JS hatası yok",
+  "ok": true,
+  "detail": ""
+ }
+]
