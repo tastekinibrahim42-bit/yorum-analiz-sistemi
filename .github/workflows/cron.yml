@@ -1,39 +1,66 @@
-name: Haftalık veri doğrulama
+name: Haftalık veri hattı
 
 on:
   schedule:
-    - cron: '0 3 * * 1'   # Pazartesi 03:00 UTC (API maliyeti için haftada bir)
+    - cron: '0 3 * * 1'   # Pazartesi 03:00 UTC
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Doğrulanan veriyi siteye yayınla (kullanıcı onayı)'
+        type: boolean
+        default: false
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: yorum-analizi
+  group: veri-hatti
   cancel-in-progress: false
 
 jobs:
-  run-scraper:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: Verileri güncelle
-        env:
-          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python scraper.py
-      - name: Doğrula
-        run: python validate.py
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - run: pip install -r pipeline/requirements.txt
+      - name: Birim testleri
+        run: python -m unittest tests.test_pipeline tests.test_scraper -v
+      - name: İşletme keşfi + yorum güncelleme + doğrulama
+        run: python -m pipeline.run discover update --report rapor.md
+      - name: Rapor
+        if: always()
+        run: test -f rapor.md && cat rapor.md >> "$GITHUB_STEP_SUMMARY" || echo "Rapor üretilemedi" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yokla-data
+          path: data/
+          retention-days: 14
+
+  publish:
+    # Zamanlanmış çalıştırma YAYINLAMAZ; yalnız elle başlatılıp "publish" işaretlenirse çalışır.
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: yokla-data
+          path: data/
       - name: Kaydet
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add reviews_database.json
+          git add data
           git diff --cached --quiet && exit 0
-          git commit -m "Otomatik veri güncellemesi [Cron Job]"
-          git pull --rebase origin main
+          git commit -m "Veri güncellemesi (onaylı yayın)"
           git push

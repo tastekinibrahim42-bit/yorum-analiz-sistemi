@@ -19,7 +19,12 @@ Yeni oturumda ÖNCE `docs/PROJECT_STATUS.md`, `docs/BUG_TRACKER.md` ve `CHANGELO
 - Yerel sunucu: `python3 -m http.server <boş_port> --bind 127.0.0.1` (8765 portu başka bir uygulamaya aittir, kullanma).
 - Her hata `docs/BUG_TRACKER.md`'ye YK-NNN ile yazılır; düzeltme `docs/IMPROVEMENT_LOG.md` ve `CHANGELOG.md`'ye işlenir.
 
-## Bilinen açık konular (2026-12-16)
-- Tek veri kaynağı `reviews_database.json`; `python3 validate.py` geçmeden yayınlanmaz.
-- `scraper.py` Places API kullanır (GOOGLE_PLACES_API_KEY henüz yok). 13 kayıt 2026-12-16'da Google Haritalar'da tarayıcıdan okundu; yorum metni analizi yok.
-- Push onay bekliyor.
+## Durum (2026-12-22, v4.0)
+- Veri kaynağı: OpenStreetMap (Geofabrik PBF, ODbL) → `pipeline/` → yerel SQLite `data_local/yokla.db` → yayın verisi `data/` (il/ilçe bölümlü). Biçim: `docs/DATA_CONTRACT.md`. Atıf zorunlu: "© OpenStreetMap katkıcıları (ODbL)".
+- Çalıştırma: `.venv/bin/python -m pipeline.run discover update` (PBF yalnız değiştiyse iner). Yayından önce `python3 validate.py` geçmeli.
+- Yorum: yalnız Mangrove Reviews (CC BY 4.0). Google/Yelp/TripAdvisor yorumları SAKLANMAZ (koşulları yasaklıyor). Analiz: yerel Ollama `gemma3:4b` (8 GB bellek sınırı); `ollama serve` açık değilse analiz atlanır.
+- Yönetim paneli: `python3 admin/server.py` (127.0.0.1:8790).
+- Testler: `.venv/bin/python -m unittest tests.test_pipeline tests.test_scraper tests.test_admin`; `node tests/validate.mjs`; `.venv/bin/python -m tests.perf_scale`.
+- Kullanıcı 2026-12-22'de bu proje için commit/push/yayın onayı verdi; şart: başarılı test + yedek.
+- `index.html` tek dosya: aynı anda yalnız bir ajan düzenler.
+- Açık karar: 13 eski kayıttaki Google puan/yorum sayısı (Google koşulları saklamayı yasaklıyor) — kullanıcı kararı bekliyor, silinmedi.

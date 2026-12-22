@@ -1,0 +1,44 @@
+[
+ {
+  "n": 100,
+  "yineleme_sn": 0.0,
+  "aktarma_sn": 0.02,
+  "dogrulama_sn": 0.0,
+  "toplam_sn": 0.02,
+  "isletme_sn": 4276,
+  "yayinlanan": 100,
+  "dogrulama_hatasi": 0,
+  "basari_orani": 1.0,
+  "disk_mb": 0.07,
+  "db_mb": 0.07,
+  "tepe_ram_mb": 24
+ },
+ {
+  "n": 1000,
+  "yineleme_sn": 0.0,
+  "aktarma_sn": 0.05,
+  "dogrulama_sn": 0.01,
+  "toplam_sn": 0.07,
+  "isletme_sn": 15055,
+  "yayinlanan": 1000,
+  "dogrulama_hatasi": 0,
+  "basari_orani": 1.0,
+  "disk_mb": 0.37,
+  "db_mb": 0.39,
+  "tepe_ram_mb": 26
+ },
+ {
+  "n": 10000,
+  "yineleme_sn": 0.05,
+  "aktarma_sn": 0.23,
+  "dogrulama_sn": 0.06,
+  "toplam_sn": 0.34,
+  "isletme_sn": 29430,
+  "yayinlanan": 9993,
+  "dogrulama_hatasi": 0,
+  "basari_orani": 1.0,
+  "disk_mb": 2.66,
+  "db_mb": 3.33,
+  "tepe_ram_mb": 37
+ }
+]

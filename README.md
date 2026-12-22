@@ -27,3 +27,9 @@ Derleme yoktur; `index.html` Tailwind'i CDN'den (sürüm sabit + SRI) kullanır.
 python3 -m unittest tests.test_pipeline
 cd tests && node audit.mjs http://127.0.0.1:18765/index.html ../docs/screenshots/after sonuc.json
 ```
+
+## Veri kaynakları ve lisans (v4.0)
+- İşletme verileri: © OpenStreetMap katkıcıları — [ODbL 1.0](https://www.openstreetmap.org/copyright). `data/` klasörü OSM'den türetilmiş veritabanıdır ve ODbL ile sunulur.
+- Yorumlar: [Mangrove Reviews](https://mangrove.reviews) — CC BY 4.0; her yorum kaynağına bağlantıyla gösterilir.
+- Yorum analizi bilgisayarda yerel açık model ile yapılır; yalnız gerçekten erişilmiş yorumlara dayanır ve örneklem büyüklüğü gösterilir.
+- Veri hattı: `pip install -r pipeline/requirements.txt` → `python -m pipeline.run discover update`.

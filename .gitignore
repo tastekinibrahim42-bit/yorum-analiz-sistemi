@@ -4,3 +4,8 @@ __pycache__/
 *.pyc
 node_modules/
 .DS_Store
+.cache/
+.venv/
+data_local/
+admin/
+tests/test_admin.py

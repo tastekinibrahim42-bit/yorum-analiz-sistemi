@@ -1,0 +1,11 @@
+{
+ "_aciklama": "validate.py (Python) ve tests/validate.mjs (JavaScript) AYNI kuralları bu dosyadan okur.",
+ "bbox": {"lat": [35.5, 42.5], "lon": [25.5, 45.0]},
+ "rating": [1.0, 5.0],
+ "sources": ["osm", "google-manuel", "overture"],
+ "reliability": ["dogrulandi", "kaynak", "supheli"],
+ "url_pattern": "^https?://[^\\s<>\"']+$",
+ "id_pattern": "^[A-Za-z0-9_-]{1,64}$",
+ "date_pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+ "max_name": 300
+}

@@ -1,0 +1,772 @@
+{
+ "url": "http://127.0.0.1:8937/",
+ "tarih": "2026-12-22T13:38:16.795Z",
+ "toplam": 101,
+ "gecti": 87,
+ "kaldi": 14,
+ "olcumler": {
+  "acilis": {
+   "istek_toplam": 8,
+   "istek_kendi": 4,
+   "istek_harici": 4,
+   "bayt_kendi": 217032,
+   "bayt_harici": 346526,
+   "kendi": [
+    "index.html 200 152022B",
+    "data/metadata/manifest.json 200 2508B",
+    "data/indexes/provinces.json 200 54717B",
+    "reviews_database.json 200 7785B"
+   ],
+   "harici": [
+    "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.glo 200 287414B",
+    "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;40 200 10152B",
+    "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4 200 21688B",
+    "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4 200 27272B"
+   ],
+   "hazir_ms": 555
+  },
+  "il_secimi_ms": {
+   "medyan": 37,
+   "en_yavas": 785
+  },
+  "tarama_81_il": {
+   "ilce_dosyasi_istegi": 388,
+   "toplam_ilce_dosyasi": 998,
+   "indirilen_MB": 92.82
+  },
+  "istanbul_arama": {
+   "satir": 129956,
+   "suz_çiçek": 4,
+   "suz_şişli": 5,
+   "suz_eczane": 5.7,
+   "suz_a": 0.6,
+   "suz_kadıköy kahve": 4.7,
+   "uctan_uca_ms": [
+    16.1,
+    21.1,
+    302.5
+   ],
+   "yazim_ilk_ms": 140.4,
+   "yazim_sonraki_ms": 6.3,
+   "dizin_kurma_ms": 253.1,
+   "olcek_satir": 454845,
+   "olcek_dizin_kurma_ms": 718.8,
+   "olcek_suz_ms": 14.9,
+   "olcek_yazim_ilk_ms": 301.5
+  },
+  "analiz_dosyasi": 35,
+  "konsol": {
+   "beklenmeyen": 50,
+   "beklenen_ag_hatasi": 6
+  }
+ },
+ "sonuclar": [
+  {
+   "no": 1,
+   "area": "Açılış",
+   "name": "Yalnız manifest + il dizini indirilir (il/ilçe dosyası yok)",
+   "ok": true,
+   "detail": "data/metadata/manifest.json, data/indexes/provinces.json"
+  },
+  {
+   "no": 2,
+   "area": "Açılış",
+   "name": "Tüm kendi istekleri 200",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "no": 3,
+   "area": "Açılış",
+   "name": "Ölçüm: istek sayısı ve bayt (yerel sunucu, sıkıştırmasız)",
+   "ok": true,
+   "detail": "toplam 8 istek; kendi 4 istek 211.9 KB; harici 4 istek 338.4 KB; hazır 555 ms"
+  },
+  {
+   "no": 4,
+   "area": "Açılış",
+   "name": "Varsayılan görünüm: 13 eski doğrulanmış kayıt, kopyasız, puan uydurulmadan",
+   "ok": true,
+   "detail": "Türkiye geneli — elle doğrulanmış işletmeler / 13 İşletme"
+  },
+  {
+   "no": 5,
+   "area": "Eski akış",
+   "name": "reviews_database.json akışı: puanı null kayıtlar atılmaz (curatedDatabase)",
+   "ok": true,
+   "detail": "13 kayıt"
+  },
+  {
+   "no": 6,
+   "area": "İl seçimi",
+   "name": "Seçim kutusunda 81 il var (dizinden)",
+   "ok": true,
+   "detail": "81 seçenek"
+  },
+  {
+   "no": 7,
+   "area": "Kategori",
+   "name": "Sekmeler manifest'teki kategorilerden dolar",
+   "ok": true,
+   "detail": "31 sekme / manifest 30"
+  },
+  {
+   "no": 8,
+   "area": "Atıf",
+   "name": "Alt bilgide \"İşletme verileri © OpenStreetMap katkıcıları (ODbL)\" + telif bağlantısı",
+   "ok": true,
+   "detail": "https://www.openstreetmap.org/copyright"
+  },
+  {
+   "no": 9,
+   "area": "Atıf",
+   "name": "Alt bilgide manifest'teki toplam, veri tarihi ve tüm kaynak atıfları",
+   "ok": true,
+   "detail": "Yokla | © 2026 Gitmeden Önce Yokla | İşletme verileri © OpenStreetMap katkıcıları (ODbL) | Yorum metinleri Mangrove Reviews (CC BY 4.0) | © Overture Maps Foundation (overturemaps.org); Meta, Foursquare, Microsoft, AllThePlaces ve diğer katkıcılar (CDLA-Permissive-2.0 / Apache-2.0 / CC0-1.0 (kaynağa "
+  },
+  {
+   "no": 10,
+   "area": "Atıf",
+   "name": "Toplam işletme sayısı koda sabit yazılmamış",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "no": 11,
+   "area": "Güvenlik",
+   "name": "CSP korunuyor (connect-src 'self'), yeni CDN/harici istek kaynağı yok",
+   "ok": true,
+   "detail": "https://fonts.googleapis.com https://fonts.gstatic.com https://cdn.jsdelivr.net https://maps.google.com https://www.google.com http://www.w3.org https://github.com https://mangrove.reviews https://www.openstreetmap.org"
+  },
+  {
+   "no": 12,
+   "area": "Güvenlik",
+   "name": "target=_blank bağlantılarında rel=noopener",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "no": 13,
+   "area": "İl seçimi",
+   "name": "81 ilin tamamı: dizin isteği 200, liste > 0, sayı dizinle aynı",
+   "ok": true,
+   "detail": "81/81 geçti"
+  },
+  {
+   "no": 14,
+   "area": "Veri yükleme",
+   "name": "Her il için yalnız ilk sayfanın gerektirdiği sınırlı ilçe dosyası (tümü indirilmez)",
+   "ok": true,
+   "detail": "{\"ilce_dosyasi_istegi\":388,\"toplam_ilce_dosyasi\":998,\"indirilen_MB\":92.82}; il seçimi medyan 37 ms, en yavaş 785 ms"
+  },
+  {
+   "no": 15,
+   "area": "İlçe filtresi",
+   "name": "İstanbul / Şişli: sayı dizinle aynı, tüm kartlar o ilçede, ilçe listesi sayılı, yalnız o ilçenin dosyası",
+   "ok": true,
+   "detail": "6.157 İşletme (dizin 6157); ilçe seçeneği 40; indirilen: istanbul/sisli.json"
+  },
+  {
+   "no": 16,
+   "area": "İlçe filtresi",
+   "name": "Ankara / Çankaya: sayı dizinle aynı, tüm kartlar o ilçede, ilçe listesi sayılı, yalnız o ilçenin dosyası",
+   "ok": true,
+   "detail": "13.540 İşletme (dizin 13540); ilçe seçeneği 25; indirilen: önbellekten"
+  },
+  {
+   "no": 17,
+   "area": "İlçe filtresi",
+   "name": "İzmir / Konak: sayı dizinle aynı, tüm kartlar o ilçede, ilçe listesi sayılı, yalnız o ilçenin dosyası",
+   "ok": true,
+   "detail": "6.153 İşletme (dizin 6153); ilçe seçeneği 31; indirilen: izmir/konak.json"
+  },
+  {
+   "no": 18,
+   "area": "İlçe filtresi",
+   "name": "Antalya / Muratpaşa: sayı dizinle aynı, tüm kartlar o ilçede, ilçe listesi sayılı, yalnız o ilçenin dosyası",
+   "ok": true,
+   "detail": "8.460 İşletme (dizin 8460); ilçe seçeneği 20; indirilen: önbellekten"
+  },
+  {
+   "no": 19,
+   "area": "İlçe filtresi",
+   "name": "Konya / Meram: sayı dizinle aynı, tüm kartlar o ilçede, ilçe listesi sayılı, yalnız o ilçenin dosyası",
+   "ok": true,
+   "detail": "1.875 İşletme (dizin 1875); ilçe seçeneği 31; indirilen: konya/meram.json"
+  },
+  {
+   "no": 20,
+   "area": "İlçe filtresi",
+   "name": "Yozgat / Sorgun: sayı dizinle aynı, tüm kartlar o ilçede, ilçe listesi sayılı, yalnız o ilçenin dosyası",
+   "ok": true,
+   "detail": "186 İşletme (dizin 186); ilçe seçeneği 15; indirilen: önbellekten"
+  },
+  {
+   "no": 21,
+   "area": "İlçe filtresi",
+   "name": "küçük harf \"sorgun\" eşleşir",
+   "ok": true,
+   "detail": "Yozgat — Sorgun İşletmeleri"
+  },
+  {
+   "no": 22,
+   "area": "İlçe filtresi",
+   "name": "İle ait olmayan ilçe (Yozgat + Kadıköy) uyarılır, liste değişmez",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "no": 23,
+   "area": "Eski akış",
+   "name": "Yozgat: eski doğrulanmış kayıtlar listede birer kez (kopya yok), \"Önerilen\" sırada önde",
+   "ok": true,
+   "detail": "yoz_beyoglu1,yoz_cezve1,yoz_roof1,yoz_safa1,yoz_zafer1,ovt-6028e598-53fd-458c-aa31-546272b4b3a4"
+  },
+  {
+   "no": 24,
+   "area": "Sıralama",
+   "name": "\"puan\" sıralaması null puanlarla çalışır (gerçek veri: puan yok → ada göre + açık not, yıldız yok)",
+   "ok": true,
+   "detail": "Bu listede puan verisi olan işletme yok; işletmeler ada göre sıralandı. Puan uydurulmaz."
+  },
+  {
+   "no": 25,
+   "area": "Sıralama",
+   "name": "\"yorum\" sıralaması null puanlarla çalışır (gerçek veri: puan yok → ada göre + açık not, yıldız yok)",
+   "ok": true,
+   "detail": "Bu listede puan verisi olan işletme yok; işletmeler ada göre sıralandı. Puan uydurulmaz."
+  },
+  {
+   "no": 26,
+   "area": "Sıralama",
+   "name": "Ada göre: katlanmış Türkçe adla artan",
+   "ok": true,
+   "detail": "1001 Cafe | 1979 Bizim Köy Mandıra | 66 Kebab | 75. Yıl Cumhuriyet İlkokulu | A101"
+  },
+  {
+   "no": 27,
+   "area": "Arama",
+   "name": "İstanbul \"çiçek\": sonuç var; \"cicek\" ve \"ÇİÇEK\" aynı; ilk sonuçlar adda içerir",
+   "ok": true,
+   "detail": "508 İşletme; Çiçek | Çiçek | Çiçek Acıbadem Eczanesi"
+  },
+  {
+   "no": 28,
+   "area": "Arama",
+   "name": "ı/I katlama: \"ışık\" = \"ISIK\"; ö/ğ: \"öğrenci yurdu\" = \"ogrenci yurdu\"; ş/İ: \"şişli eczanesi\" = \"SISLI ECZANESI\"",
+   "ok": true,
+   "detail": "ışık 292 İşletme / öğrenci yurdu 127 İşletme / şişli eczanesi 171 İşletme"
+  },
+  {
+   "no": 29,
+   "area": "Arama",
+   "name": "İstanbul \"şişli\" / \"sisli\" / \"ŞİŞLİ\": ilçe adı tanınır, Şişli işletmeleri listelenir",
+   "ok": true,
+   "detail": "6.157 İşletme / 6.157 İşletme / 6.157 İşletme (dizin 6157)"
+  },
+  {
+   "no": 30,
+   "area": "Yanlış yazım",
+   "name": "\"eczhane\": boş durum + \"Bunu mu demek istediniz?\" içinde \"eczane\"",
+   "ok": true,
+   "detail": "öneriler: eczane, ezcane, bozhane; işletme önerisi 6"
+  },
+  {
+   "no": 31,
+   "area": "Yanlış yazım",
+   "name": "Öneriye tıklanınca \"eczane\" sonuçları gelir",
+   "ok": true,
+   "detail": "5.145 İşletme"
+  },
+  {
+   "no": 32,
+   "area": "Yanlış yazım",
+   "name": "\"restorn\" için düzeltme önerisi",
+   "ok": true,
+   "detail": "sonuç 0 İşletme; öneri: restoran, restorant, western"
+  },
+  {
+   "no": 33,
+   "area": "Yanlış yazım",
+   "name": "\"kuaför salnu\" için düzeltme önerisi",
+   "ok": true,
+   "detail": "sonuç 0 İşletme; öneri: kuafor salonu, kuafor sanu"
+  },
+  {
+   "no": 34,
+   "area": "Yanlış yazım",
+   "name": "\"starbuks\" için düzeltme önerisi",
+   "ok": true,
+   "detail": "sonuç 1 İşletme; öneri: starbucks, tarbus, starks"
+  },
+  {
+   "no": 35,
+   "area": "Boş durum",
+   "name": "Olmayan ad: \"Doğrulanmış Veri Bulunamadı\", uydurma öneri/puan yok",
+   "ok": true,
+   "detail": "\"qqzzxxyy\" — Doğrulanmış Veri Bulunamadı  İstanbul içinde bu adla eşleşen kayıt yok. Siste"
+  },
+  {
+   "no": 36,
+   "area": "Kategori",
+   "name": "İstanbul + Eczane: sayı sekmedeki sayıyla aynı, tüm kartlar Eczane",
+   "ok": true,
+   "detail": "5.142 İşletme / sekme 5.142"
+  },
+  {
+   "no": 37,
+   "area": "Kategori",
+   "name": "Kategori + ilçe birlikte süzülür (Kadıköy eczaneleri)",
+   "ok": true,
+   "detail": "498 İşletme"
+  },
+  {
+   "no": 38,
+   "area": "Boş durum",
+   "name": "Kaydı olmayan il+kategori (Adana / isletme): açık mesaj",
+   "ok": true,
+   "detail": "Adana (Diğer İşletme) — Doğrulanmış Veri Bulunamadı  Bu il / ilçe / kategori içi"
+  },
+  {
+   "no": 39,
+   "area": "Aynı ad",
+   "name": "\"A101\": aynı adlı çok kayıt, her biri ayrı kimlikle",
+   "ok": true,
+   "detail": "880 İşletme; ilk sayfada 30 adet \"A101\""
+  },
+  {
+   "no": 40,
+   "area": "Aynı ad",
+   "name": "Aynı adlı iki kayıt farklı detay açar (kimlik, konum)",
+   "ok": true,
+   "detail": "#/il/istanbul/adalar/osm-n4040300214?q=A101&filtre=tum | #/il/istanbul/adalar/osm-n9994973776?q=A101&filtre=tum"
+  },
+  {
+   "no": 41,
+   "area": "Sayfalama",
+   "name": "30'ar: \"Daha fazla göster\" 60 karta çıkarır, kopya yok",
+   "ok": true,
+   "detail": "30 -> 60"
+  },
+  {
+   "no": 42,
+   "area": "Performans",
+   "name": "Ölçek denemesi (dizin bellekte ~2,5 kat): süzme < 50 ms, dizin kurma < 1000 ms",
+   "ok": true,
+   "detail": "satır 454845; süzme 14.9 ms; dizin kurma 718.8 ms; yazım düzeltme ilk 301.5 ms"
+  },
+  {
+   "no": 43,
+   "area": "Performans",
+   "name": "İstanbul araması (süzme medyanı < 50 ms, uçtan uca < 200 ms)",
+   "ok": false,
+   "detail": "{\"satir\":129956,\"suz_çiçek\":4,\"suz_şişli\":5,\"suz_eczane\":5.7,\"suz_a\":0.6,\"suz_kadıköy kahve\":4.7,\"uctan_uca_ms\":[16.1,21.1,302.5],\"yazim_ilk_ms\":140.4,\"yazim_sonraki_ms\":6.3,\"dizin_kurma_ms\":253.1,\"olcek_satir\":454845,\"olcek_dizin_kurma_ms\":718.8,\"olcek_suz_ms\":14.9,\"olcek_yazim_ilk_ms\":301.5}"
+  },
+  {
+   "no": 44,
+   "area": "Detay",
+   "name": "OSM kaydı: ad, adres, mahalle, kategori, ham çalışma saati",
+   "ok": true,
+   "detail": "6:45 Public House | 11:00- 02:00"
+  },
+  {
+   "no": 45,
+   "area": "Detay",
+   "name": "Puan yoksa \"Puan verisi yok\" (uydurma puan/yorum yok)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "no": 46,
+   "area": "Detay",
+   "name": "Analiz yoksa \"Bu işletme için analiz edilmiş yorum bulunmuyor\"; yorum kartı gizli",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "no": 47,
+   "area": "Detay",
+   "name": "Telefon bağlantısı tel: + yalnız rakam/+",
+   "ok": true,
+   "detail": "tel:+902163267723"
+  },
+  {
+   "no": 48,
+   "area": "Detay",
+   "name": "Web sitesi yalnız http/https, rel=\"noopener noreferrer\"",
+   "ok": true,
+   "detail": "https://share.google/3VUDXyxaeNER9Mvs8 rel=noopener noreferrer nofollow"
+  },
+  {
+   "no": 49,
+   "area": "Detay",
+   "name": "\"OpenStreetMap'te gör\" bağlantısı (n → /node/)",
+   "ok": true,
+   "detail": "https://www.openstreetmap.org/node/14063421242"
+  },
+  {
+   "no": 50,
+   "area": "Detay",
+   "name": "Harita bağlantısı ve gömülü harita koordinatla",
+   "ok": true,
+   "detail": "https://www.google.com/maps/search/?api=1&query=41.010329,29.04096"
+  },
+  {
+   "no": 51,
+   "area": "Detay",
+   "name": "Kaynak adı (manifest'ten), kaynak güncelleme tarihi, doğrulama tarihi, güvenilirlik",
+   "ok": true,
+   "detail": "İstanbul / Kadıköy • Eğlence & Gece Hayatı • Kaynak: OpenStreetMap (Geofabrik Türkiye özeti) · Kaynak güncelleme tarihi: 27.08.2026 · Son doğrulama tarihi: kayıtlı değil"
+  },
+  {
+   "no": 52,
+   "area": "Detay",
+   "name": "OSM yol kaydı (w → /way/)",
+   "ok": true,
+   "detail": "https://www.openstreetmap.org/way/874170009"
+  },
+  {
+   "no": 53,
+   "area": "Detay",
+   "name": "Şeması http/https olmayan web değeri",
+   "ok": true,
+   "detail": "Kadıköy dosyasında böyle kayıt yok; XSS maddesinde javascript: ile sınanıyor"
+  },
+  {
+   "no": 54,
+   "area": "Detay",
+   "name": "Puanı kaldırılmış eski kayıt: çökmeden \"Puan verisi yok\", ad ve adres yerinde",
+   "ok": true,
+   "detail": "Cezve Cafe: Puan verisi yok"
+  },
+  {
+   "no": 55,
+   "area": "Detay",
+   "name": "Eski kayıtta Google Haritalar bağlantısı (maps_url) var; harita ad + adresle; OSM bağlantısı yok",
+   "ok": true,
+   "detail": "https://www.google.com/maps?cid=13197221029563170284"
+  },
+  {
+   "no": 56,
+   "area": "Yorum analizi",
+   "name": "Gerçek analiz dosyası gösterilir: \"N yorumdan M tanesi analiz edildi\" (ankara/osm-n13527373901)",
+   "ok": true,
+   "detail": "1 yorumdan 1 tanesi analiz edildi"
+  },
+  {
+   "no": 57,
+   "area": "Yorum analizi",
+   "name": "Yorum metni değiştirilmeden, yazar + tarih + \"Mangrove'da gör\" (yalnız https, noopener)",
+   "ok": true,
+   "detail": "https://mangrove.reviews/list?signature=4DNkpefo3iiu-YI5b-dk"
+  },
+  {
+   "no": 58,
+   "area": "Yorum analizi",
+   "name": "Beğenilen/şikâyet başlığı alıntısıyla + \"Kaynak: Mangrove Reviews (CC BY 4.0)\"; işletme puanı uydurulmaz",
+   "ok": true,
+   "detail": "Kaynak: Mangrove Reviews (CC BY 4.0) · Başlıklar yerel model (gemma3:4b) ile yor"
+  },
+  {
+   "no": 59,
+   "area": "Yorum analizi",
+   "name": "Tüm analiz dosyaları sunucudan 200 döner",
+   "ok": true,
+   "detail": "35/35 "
+  },
+  {
+   "no": 60,
+   "area": "Paylaşım",
+   "name": "Bağlantı yeni sekmede aynı işletmeyi ve ili açar",
+   "ok": true,
+   "detail": "#/il/yozgat/sorgun/yoz_cezve1?filtre=tum"
+  },
+  {
+   "no": 61,
+   "area": "Paylaşım",
+   "name": "Arama + kategori + sıralama + işletme içeren bağlantı geri yüklenir",
+   "ok": true,
+   "detail": "\"çiçek\" Arama Sonuçları 15 İşletme"
+  },
+  {
+   "no": 62,
+   "area": "Paylaşım",
+   "name": "Geri/ileri tuşu durumu geri yükler",
+   "ok": true,
+   "detail": "geri: Ankara — Çankaya İşletmeleri (#/il/ankara/cankaya); ileri: İzmir İşletmeleri"
+  },
+  {
+   "no": 63,
+   "area": "Boş durum",
+   "name": "Geçersiz il bağlantısı: açık \"Doğrulanmış Veri Bulunamadı\" mesajı",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "no": 64,
+   "area": "Boş durum",
+   "name": "Veride olmayan işletme kimliği: \"Doğrulanmış Veri Bulunamadı\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "no": 65,
+   "area": "Karşılaştırma",
+   "name": "3 işletme yan yana: ad, kategori, ilçe, puan, yorum sayısı, telefon, saat",
+   "ok": true,
+   "detail": "AD | +852 Hong Kong | 01 Adana Cadde Kebap | 15 Temmuz Sehitleri Konferans ve Spor Salonu"
+  },
+  {
+   "no": 66,
+   "area": "Karşılaştırma",
+   "name": "Hücreler gerçek veriyle aynı; eksikler \"—\" (puan/yorum uydurulmaz)",
+   "ok": true,
+   "detail": "[[\"—\",\"—\",\"—\"],[\"—\",\"—\",\"+902165865735\"],[\"—\",\"—\",\"—\"]]"
+  },
+  {
+   "no": 67,
+   "area": "Karşılaştırma",
+   "name": "4. işletme eklenmez, uyarı gösterilir",
+   "ok": true,
+   "detail": "En çok 3 işletme karşılaştırılabilir. Yenisini eklemek için birini çıkarın."
+  },
+  {
+   "no": 68,
+   "area": "Karşılaştırma",
+   "name": "Çıkar düğmesi sütunu kaldırır",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "no": 69,
+   "area": "Yazdırma",
+   "name": "@media print: yalnız rapor + atıf; liste/başlık/düğmeler gizli; \"Yazdır\" düğmesi var",
+   "ok": true,
+   "detail": "{\"detail\":true,\"name\":true,\"grid\":false,\"header\":false,\"buttons\":false,\"source\":true,\"foot\":true}"
+  },
+  {
+   "no": 70,
+   "area": "Harita",
+   "name": "Sayfadaki işletmeler: koordinatlı harita bağlantıları + konum krokisi (kütüphanesiz)",
+   "ok": true,
+   "detail": "{\"hidden\":false,\"pts\":30,\"coordLinks\":30,\"cards\":30}"
+  },
+  {
+   "no": 71,
+   "area": "Erişilebilirlik",
+   "name": "Klavye: kart düğmesi Enter ile raporu açar; sekmeler aria-pressed taşır",
+   "ok": true,
+   "detail": "Roof Lounge"
+  },
+  {
+   "no": 72,
+   "area": "Erişilebilirlik",
+   "name": "Öneri kutusu: yazınca açılır, ok tuşu odaklar, Escape kapatır",
+   "ok": true,
+   "detail": "Cezve Cafe  Sorgun, Yozgat • Kafe & Kahve"
+  },
+  {
+   "no": 73,
+   "area": "Erişilebilirlik",
+   "name": "Etiketsiz giriş, adsız düğme/bağlantı, başlıksız iframe yok",
+   "ok": true,
+   "detail": "{\"inputsNoLabel\":[],\"btnNoName\":0,\"iframeNoTitle\":0}"
+  },
+  {
+   "no": 74,
+   "area": "Proje Hakkında",
+   "name": "#/hakkinda görünümü: 11 başlık + SVG mimari şeması; liste gizlenir",
+   "ok": true,
+   "detail": "Amaç | Çözdüğü problem | Kullanılan teknolojiler | Sistem mimarisi | Veri toplama yöntemi | Yapay zekâ analiz yöntemi | Türkiye kapsamı | Ölçülmüş performans | Veri kaynakları ve lisanslar | Sınırlamalar | Gelecek geliştirmeler"
+  },
+  {
+   "no": 75,
+   "area": "Proje Hakkında",
+   "name": "Sayılar manifest'ten okunur (toplam, il, ilçe, kategori, kaynak dağılımı)",
+   "ok": true,
+   "detail": "520.037 İŞLETME KAYDI 81 İL 998 İLÇE 29 KATEGORİ 35 YORUMU OLAN İŞLETME 35 ERİŞİLEN YORUM 32 ANALİZ EDİLEN YORUM 22.12.2026 VERİ TARİHİ"
+  },
+  {
+   "no": 76,
+   "area": "Proje Hakkında",
+   "name": "Üst menüden Keşfet ile listeye dönülür",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "no": 77,
+   "area": "Sıralama",
+   "name": "Puana göre (sentetik, bellekte): puan azalan, puanı olmayanlar ada göre sonda",
+   "ok": true,
+   "detail": "TEST C,TEST E,TEST B,TEST A,TEST D"
+  },
+  {
+   "no": 78,
+   "area": "Sıralama",
+   "name": "Yorum sayısına göre (sentetik, bellekte): azalan, yorum sayısı olmayanlar sonda",
+   "ok": true,
+   "detail": "TEST B,TEST C,TEST A,TEST D,TEST E"
+  },
+  {
+   "no": 79,
+   "area": "Kaynak",
+   "name": "Bilinmeyen src anahtarı (sentetik) arayüzü bozmaz: detay açılır, anahtar metin olarak gösterilir, OSM bağlantısı yok",
+   "ok": false,
+   "detail": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED|Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+  },
+  {
+   "no": 80,
+   "area": "Güvenlik",
+   "name": "XSS: ad/adres/telefon/web/saat/kaynak alanlarındaki HTML çalışmaz, öğe oluşmaz",
+   "ok": true,
+   "detail": "__xss=undefined; enjekte öğe 0; ad metin olarak: <img src=x onerror=\"window.__x"
+  },
+  {
+   "no": 81,
+   "area": "Güvenlik",
+   "name": "XSS: javascript: web adresi bağlantı olmaz; tel: yalnız rakam; bozuk OSM kimliği bağlantı olmaz",
+   "ok": true,
+   "detail": "javascript: bağlantı 0; tel tel:+9055531112233; osm gizli true"
+  },
+  {
+   "no": 82,
+   "area": "Güvenlik",
+   "name": "XSS: yorum analizi dosyasındaki HTML metin olarak gösterilir; https olmayan yorum/kaynak bağlantısı oluşmaz",
+   "ok": true,
+   "detail": "yorum kartı true; bağlantı 0"
+  },
+  {
+   "no": 83,
+   "area": "Güvenlik",
+   "name": "XSS: URL (hash) ve arama/ilçe kutusundaki yükler çalışmaz",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "no": 84,
+   "area": "Ağ hatası",
+   "name": "İl dizini alınamazsa anlaşılır hata + \"Yeniden dene\", sahte kart yok",
+   "ok": true,
+   "detail": "Sivas il dizini yüklenemedi  Veri dosyası alınamadı (ağ hatası ya da geçici eriş"
+  },
+  {
+   "no": 85,
+   "area": "Ağ hatası",
+   "name": "\"Yeniden dene\" sonrası liste yüklenir",
+   "ok": true,
+   "detail": "2.595 İşletme"
+  },
+  {
+   "no": 86,
+   "area": "Ağ hatası",
+   "name": "Açılışta il dizini alınamazsa hata + yeniden dene",
+   "ok": true,
+   "detail": "Veri dizini yüklenemedi  İl ve kategori listesi alınamadı. İ"
+  },
+  {
+   "no": 87,
+   "area": "Ağ hatası",
+   "name": "Açılış hatasında \"Yeniden dene\" 81 ili yükler",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "no": 88,
+   "area": "Eski akış",
+   "name": "reviews_database.json bozuksa site çalışır; eski kayıtlar ilçe dosyasından yine listelenir",
+   "ok": false,
+   "detail": "969 İşletme Failed to load resource: net::ERR_INTERNET_DISCONNECTED|Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+  },
+  {
+   "no": 89,
+   "area": "Mobil",
+   "name": "375px: yatay taşma yok (açılış, İstanbul listesi, boş durum + öneri, karşılaştırma (3), detay açık, detay (telefon/web dolu), detay (yorum analizi), Proje Hakkında)",
+   "ok": false,
+   "detail": "açılış: 20px; İstanbul listesi: 20px; boş durum + öneri: 20px; karşılaştırma (3): 20px; detay açık: 20px; detay (telefon/web dolu): 20px; detay (yorum analizi): 20px; Proje Hakkında: 393px"
+  },
+  {
+   "no": 90,
+   "area": "Mobil",
+   "name": "375px: dokunma hedefleri ≥ 44 px",
+   "ok": false,
+   "detail": "2 öğe küçük: A#navHome.Keşfet 46x18 ; A#navAbout.HakkındaProje Hakk 176x18"
+  },
+  {
+   "no": 91,
+   "area": "Mobil",
+   "name": "375px: kategori sekmeleri kendi içinde yatay kayar",
+   "ok": false,
+   "detail": "{\"sw\":359,\"cw\":359}"
+  },
+  {
+   "no": 92,
+   "area": "Konsol",
+   "name": "375px: konsol/JS hatası yok",
+   "ok": false,
+   "detail": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+  },
+  {
+   "no": 93,
+   "area": "Mobil",
+   "name": "390px: yatay taşma yok (açılış, İstanbul listesi, boş durum + öneri, karşılaştırma (3), detay açık, detay (telefon/web dolu), detay (yorum analizi), Proje Hakkında)",
+   "ok": false,
+   "detail": "açılış: 20px; İstanbul listesi: 20px; boş durum + öneri: 20px; karşılaştırma (3): 20px; detay açık: 20px; detay (telefon/web dolu): 20px; detay (yorum analizi): 20px; Proje Hakkında: 378px"
+  },
+  {
+   "no": 94,
+   "area": "Mobil",
+   "name": "390px: dokunma hedefleri ≥ 44 px",
+   "ok": false,
+   "detail": "2 öğe küçük: A#navHome.Keşfet 46x18 ; A#navAbout.HakkındaProje Hakk 176x18"
+  },
+  {
+   "no": 95,
+   "area": "Mobil",
+   "name": "390px: kategori sekmeleri kendi içinde yatay kayar",
+   "ok": false,
+   "detail": "{\"sw\":374,\"cw\":374}"
+  },
+  {
+   "no": 96,
+   "area": "Konsol",
+   "name": "390px: konsol/JS hatası yok",
+   "ok": false,
+   "detail": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+  },
+  {
+   "no": 97,
+   "area": "Duyarlı",
+   "name": "768px: yatay taşma yok (açılış, İstanbul listesi, boş durum + öneri, karşılaştırma (3), detay açık, detay (telefon/web dolu), detay (yorum analizi), Proje Hakkında)",
+   "ok": true,
+   "detail": "taşma 0 px (8 ekran)"
+  },
+  {
+   "no": 98,
+   "area": "Konsol",
+   "name": "768px: konsol/JS hatası yok",
+   "ok": false,
+   "detail": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+  },
+  {
+   "no": 99,
+   "area": "Duyarlı",
+   "name": "1440px: yatay taşma yok (açılış, İstanbul listesi, boş durum + öneri, karşılaştırma (3), detay açık, detay (telefon/web dolu), detay (yorum analizi), Proje Hakkında)",
+   "ok": true,
+   "detail": "taşma 0 px (8 ekran)"
+  },
+  {
+   "no": 100,
+   "area": "Konsol",
+   "name": "1440px: konsol/JS hatası yok",
+   "ok": false,
+   "detail": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+  },
+  {
+   "no": 101,
+   "area": "Konsol",
+   "name": "Tüm senaryolarda konsol/JS hatası yok (bilerek kesilen ağ istekleri hariç)",
+   "ok": false,
+   "detail": "[bağlantı] console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED @ https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap || [bağlantı] console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED @ https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.global.js || [bağlantı] console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED @ https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap || [bağlantı] console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED @ "
+  }
+ ]
+}

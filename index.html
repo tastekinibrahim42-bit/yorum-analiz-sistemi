@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Yokla — Gitmeden Önce Mekanı Yokla</title>
-  <meta name="description" content="Google Haritalar doğrulanmış yorumları ile Türkiye genelindeki işletmelerin yapay zekâ destekli gerçek müşteri itibar ve deneyim analizi.">
+  <meta name="description" content="Türkiye genelinde 81 ilde işletme arama: OpenStreetMap açık verisi, doğrulanmış puanlar ve gerçek yorumlara dayalı analiz. Hiçbir puan veya yorum uydurulmaz.">
   
   <!-- Modern Font: Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,10 +21,35 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M16 6a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z' fill='%23fff'/%3E%3C/svg%3E">
   <style>
     #currentLocationTitle, #businessesGrid h3, #detailBizName { overflow-wrap: anywhere; }
+    #businessesGrid h4, #suggestionsList h4 { overflow-wrap: anywhere; }
     @media (max-width: 640px) {
-      .quick-city { padding: 0.7rem 0.55rem; }
-      header a[aria-label] { padding: 0.65rem; }
-      .cat-tab { min-height: 44px; }
+      .quick-city { min-height: 44px; min-width: 44px; padding: 0 0.55rem; }
+      header a { min-height: 44px; }
+      header a[aria-label] { padding: 0.875rem; }
+      main button, main select, main input[type="text"], main summary, main a.tap, footer a, .cat-tab { min-height: 44px; }
+      main a.tap, footer a { display: inline-flex; align-items: center; }
+      main button, main a.tap { min-width: 44px; }
+    }
+    #catTabs { scrollbar-width: thin; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+    #catTabs .cat-tab { scroll-snap-align: start; }
+    .print-only { display: none; }
+    @media (min-width: 641px) { .nav-link { min-height: 36px; } }
+    .nav-link[aria-current="page"] { color: #0f172a; background: #f1f5f9; }
+    .about-mode .view-explore, .about-mode #aiDetailSection, .about-mode #compareSection { display: none !important; }
+    #aboutSection h3 { font-size: 1rem; font-weight: 800; color: #0f172a; letter-spacing: -0.01em; }
+    #aboutSection p, #aboutSection li { font-size: 0.875rem; line-height: 1.65; color: #475569; }
+    #aboutSection ul { list-style: disc; padding-left: 1.15rem; }
+    #aboutSection li + li { margin-top: 0.3rem; }
+    @media print {
+      header, .no-print, #detailStatus { display: none !important; }
+      body { background: #fff !important; }
+      main { padding: 0 !important; max-width: none !important; }
+      #aiDetailSection { border: 0 !important; padding-top: 0 !important; }
+      #aiDetailSection .diffused-shadow { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+      #summaryCard { background: #fff !important; }
+      #summaryCard, #summaryCard p, #summaryCard span { color: #0f172a !important; }
+      .print-only { display: block !important; }
+      footer { margin-top: 1rem !important; }
     }
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -65,7 +90,7 @@
 <body class="min-h-screen flex flex-col bg-slate-50/60 text-slate-900 antialiased selection:bg-slate-900 selection:text-white">
 
   <!-- Minimalist Header -->
-  <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-200/60">
+  <header class="no-print sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-200/60">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
       
       <!-- Brand & Uploaded Logo -->
@@ -76,19 +101,23 @@
         <div>
           <div class="flex items-center space-x-1.5">
             <span class="font-extrabold text-lg tracking-tight text-slate-900">Yokla</span>
-            <span class="text-[10px] font-semibold text-slate-400 border border-slate-200 rounded px-1.5 py-0.2">v3.0</span>
+            <span class="text-[10px] font-semibold text-slate-400 border border-slate-200 rounded px-1.5 py-0.2">v4.0</span>
           </div>
           <p class="text-[11px] font-medium text-slate-500 leading-none">Gitmeden Önce Yokla</p>
         </div>
       </a>
 
       <!-- GitHub Data Sync Status Indicator -->
-      <div class="flex items-center space-x-3">
-        <div id="syncBadge" class="hidden sm:flex items-center space-x-2 text-xs font-medium text-slate-600 bg-slate-100/80 px-3 py-1.5 rounded-full border border-slate-200/60">
+      <div class="flex items-center space-x-1 sm:space-x-3">
+        <nav aria-label="Ana menü" class="flex items-center text-xs font-semibold">
+          <a id="navHome" href="#/" class="nav-link px-2.5 sm:px-3 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">Keşfet</a>
+          <a id="navAbout" href="#/hakkinda" class="nav-link px-2.5 sm:px-3 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition"><span class="sm:hidden">Hakkında</span><span class="hidden sm:inline">Proje Hakkında</span></a>
+        </nav>
+        <div id="syncBadge" class="hidden lg:flex items-center space-x-2 text-xs font-medium text-slate-600 bg-slate-100/80 px-3 py-1.5 rounded-full border border-slate-200/60">
           <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
           <span id="syncText">Doğrulanmış veri seti</span>
         </div>
-        <a href="https://github.com/tastekinibrahim42-bit/yorum-analiz-sistemi" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-slate-800 transition p-1.5" title="GitHub Deposu" aria-label="GitHub deposu">
+        <a href="https://github.com/tastekinibrahim42-bit/yorum-analiz-sistemi" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex text-slate-400 hover:text-slate-800 transition p-1.5" title="GitHub Deposu" aria-label="GitHub deposu">
           <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
         </a>
       </div>
@@ -100,7 +129,7 @@
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-10 pb-16 space-y-10">
 
     <!-- Header Typography -->
-    <div class="text-center max-w-3xl mx-auto space-y-3">
+    <div class="view-explore no-print text-center max-w-3xl mx-auto space-y-3">
       <span class="inline-block text-[11px] font-bold tracking-widest text-slate-400 uppercase">
         Yapay Zekâ Destekli Mekan İtibar Analizi
       </span>
@@ -108,12 +137,12 @@
         Gitmeden Önce Yapay Zeka ile Mekanı Yokla
       </h1>
       <p class="text-sm sm:text-base text-slate-500 font-normal leading-relaxed max-w-2xl mx-auto">
-        81 il ve 915 ilçede arama yapın. <span id="coverageText">Doğrulanmış yorum analizi seçili işletmeler için hazır</span>; diğer aramalar canlı Google Haritalar'a yönlendirilir, hiçbir puan veya yorum uydurulmaz.
+        <span id="coverageText">İl seçerek işletmeleri arayın</span>; kayıtlı olmayan işletmeler için canlı Google Haritalar'a yönlendirilir, hiçbir puan veya yorum uydurulmaz.
       </p>
     </div>
 
     <!-- Minimalist Google-Style Floating Search Bar -->
-    <div class="max-w-3xl mx-auto relative">
+    <div class="view-explore no-print max-w-3xl mx-auto relative">
       <div class="bg-white rounded-2xl diffused-shadow-lg p-2 sm:p-2.5 flex flex-col md:flex-row items-center gap-2 border border-slate-100">
         
         <!-- City Select Button / Dropdown -->
@@ -140,7 +169,7 @@
           <div class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
           </div>
-          <input type="text" id="customSearchInput" aria-label="Mekan veya işletme adı" role="combobox" aria-expanded="false" aria-controls="suggestionsList" autocomplete="off" maxlength="120" placeholder="Mekan veya işletme adı (Örn: Cezve Cafe, Makarbox...)" class="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm font-normal text-slate-900 placeholder-slate-400 focus:outline-none bg-transparent">
+          <input type="text" id="customSearchInput" aria-label="Mekan veya işletme adı" role="combobox" aria-expanded="false" aria-controls="suggestionsList" autocomplete="off" maxlength="120" placeholder="Seçili ilde işletme adı (Örn: eczane, Cezve Cafe...)" class="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm font-normal text-slate-900 placeholder-slate-400 focus:outline-none bg-transparent">
         </div>
 
         <!-- Search Action Button -->
@@ -155,7 +184,7 @@
       <div id="searchSuggestionsBox" class="hidden absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl diffused-shadow-lg border border-slate-100 p-3 z-30 space-y-2">
         <div class="flex items-center justify-between px-2 pt-1">
           <span id="suggestionsHeader" class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Önerilen Popüler Mekanlar</span>
-          <span class="text-[10px] text-slate-400 font-medium">Doğrulanmış Puanlar</span>
+          <span class="text-[10px] text-slate-400 font-medium">Puan yalnız doğrulanmış kayıtta</span>
         </div>
         <div id="suggestionsList" role="listbox" aria-label="Arama önerileri" class="space-y-1"></div>
       </div>
@@ -182,96 +211,90 @@
 
     </div>
 
-    <!-- Minimalist Category Tabs (No emojis, no pills) -->
-    <div class="border-b border-slate-200">
-      <div class="flex items-center space-x-1 sm:space-x-4 overflow-x-auto pb-px no-scrollbar">
-        
-        <button type="button" data-cat="all" class="cat-tab active py-3 px-3 text-xs sm:text-sm font-semibold border-b-2 border-slate-900 text-slate-900 whitespace-nowrap transition cursor-pointer flex items-center space-x-1.5">
-          <svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"/></svg>
-          <span>Tüm Mekanlar</span>
-        </button>
-
-        <button type="button" data-cat="otel" class="cat-tab py-3 px-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-900 whitespace-nowrap transition cursor-pointer flex items-center space-x-1.5">
-          <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-          <span>Otel & Konaklama</span>
-        </button>
-
-        <button type="button" data-cat="kafe" class="cat-tab py-3 px-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-900 whitespace-nowrap transition cursor-pointer flex items-center space-x-1.5">
-          <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3"/></svg>
-          <span>Kafe & Kahve</span>
-        </button>
-
-        <button type="button" data-cat="restoran" class="cat-tab py-3 px-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-900 whitespace-nowrap transition cursor-pointer flex items-center space-x-1.5">
-          <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-          <span>Restoran & Lezzet</span>
-        </button>
-
-        <button type="button" data-cat="hastane" class="cat-tab py-3 px-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-900 whitespace-nowrap transition cursor-pointer flex items-center space-x-1.5">
-          <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
-          <span>Sağlık & Hastane</span>
-        </button>
-
-        <button type="button" data-cat="kasap" class="cat-tab py-3 px-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-900 whitespace-nowrap transition cursor-pointer flex items-center space-x-1.5">
-          <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-          <span>Kasap & Şarküteri</span>
-        </button>
-
-        <button type="button" data-cat="fırın" class="cat-tab py-3 px-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-900 whitespace-nowrap transition cursor-pointer flex items-center space-x-1.5">
-          <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-          <span>Fırın & Ekmek</span>
-        </button>
-
-        <button type="button" data-cat="eczane" class="cat-tab py-3 px-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-900 whitespace-nowrap transition cursor-pointer flex items-center space-x-1.5">
-          <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-3-3v6m-7 4h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-          <span>Eczaneler</span>
-        </button>
-
-      </div>
+    <!-- Kategori sekmeleri: manifest'ten dolar, yatay kaydırılır -->
+    <div class="view-explore no-print border-b border-slate-200 min-w-0">
+      <div id="catTabs" role="group" aria-label="Kategori filtresi" class="flex items-center space-x-1 sm:space-x-3 overflow-x-auto pb-px"></div>
     </div>
 
     <!-- Business Section Listing -->
-    <div class="space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 id="currentLocationTitle" class="text-xl font-bold text-slate-900 tracking-tight">Yozgat - Sorgun İşletmeleri</h2>
-          <p id="currentLocationSub" class="text-xs text-slate-500 font-normal mt-0.5">Google Haritalar doğrulanmış yorum verileri</p>
+    <div id="listSection" class="view-explore no-print space-y-4 min-w-0">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div class="min-w-0">
+          <h2 id="currentLocationTitle" class="text-xl font-bold text-slate-900 tracking-tight">İşletmeler</h2>
+          <p id="currentLocationSub" class="text-xs text-slate-500 font-normal mt-0.5"></p>
         </div>
-        <span id="bizCountDisplay" class="text-xs font-semibold text-slate-500 bg-white px-3 py-1.5 rounded-lg border border-slate-200/80">3 İşletme</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="compareJump" type="button" hidden class="px-3 py-1.5 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition cursor-pointer">Karşılaştırma (0)</button>
+          <label class="flex items-center gap-2 text-xs font-medium text-slate-500">
+            <span>Sırala</span>
+            <select id="sortSelect" class="py-1.5 pl-2.5 pr-7 bg-white rounded-lg border border-slate-200/80 text-xs font-semibold text-slate-800 cursor-pointer"></select>
+          </label>
+          <span id="bizCountDisplay" aria-live="polite" class="text-xs font-semibold text-slate-500 bg-white px-3 py-1.5 rounded-lg border border-slate-200/80">Yükleniyor…</span>
+        </div>
       </div>
+      <p id="listNote" class="text-xs text-slate-500 empty:hidden"></p>
 
       <!-- Business Cards Grid -->
       <div id="businessesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+      <div id="loadMoreWrap" hidden class="flex flex-col items-center gap-2 pt-2">
+        <span id="listShown" class="text-xs text-slate-500"></span>
+        <button id="loadMoreBtn" type="button" class="px-6 py-2.5 bg-white hover:bg-slate-100 text-slate-800 text-xs font-semibold rounded-xl border border-slate-200/80 diffused-shadow transition cursor-pointer">Daha fazla göster</button>
+      </div>
+
+      <details id="pageMapWrap" hidden class="bg-white rounded-3xl diffused-shadow border border-slate-100">
+        <summary class="px-5 py-3 text-xs sm:text-sm font-bold text-slate-900 cursor-pointer flex items-center">Bu sayfadaki işletmelerin konum krokisi</summary>
+        <div class="px-5 pb-5 space-y-2">
+          <div id="pageMap"></div>
+          <p id="pageMapNote" class="text-xs text-slate-500 leading-relaxed"></p>
+        </div>
+      </details>
     </div>
 
+    <!-- Karşılaştırma (en çok 3 işletme) -->
+    <section id="compareSection" hidden aria-labelledby="compareTitle" class="no-print bg-white p-5 sm:p-6 rounded-3xl diffused-shadow border border-slate-100 space-y-3 min-w-0">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="compareTitle" class="text-sm font-bold text-slate-900">İşletme Karşılaştırma <span id="compareCount" class="text-slate-400 font-semibold"></span></h2>
+        <button type="button" data-act="cmp-clear" class="px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer">Temizle</button>
+      </div>
+      <p id="compareMsg" aria-live="polite" class="text-xs font-medium text-amber-700 empty:hidden"></p>
+      <p id="compareHint" hidden class="text-xs text-slate-500">Yan yana görmek için en az bir işletme daha seçin (en çok 3).</p>
+      <div class="overflow-x-auto"><table id="compareTable" class="w-full border-collapse"></table></div>
+      <p class="text-[11px] text-slate-400">Eksik veriler "—" ile gösterilir; hiçbir değer tahmin edilmez.</p>
+    </section>
+
     <!-- AI Detailed Analysis Section -->
-    <div id="aiDetailSection" class="pt-8 border-t border-slate-200 space-y-6">
-      
+    <div id="aiDetailSection" class="pt-8 border-t border-slate-200 space-y-6" style="display:none">
+      <div id="detailStatus" hidden class="bg-white p-6 sm:p-8 rounded-3xl diffused-shadow border border-slate-100"></div>
+      <div id="detailBody" class="space-y-6">
+
       <!-- Report Header Card -->
       <div class="bg-white p-6 sm:p-8 rounded-3xl diffused-shadow border border-slate-100 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div class="space-y-1.5">
-          <div class="flex items-center space-x-2">
+        <div class="space-y-1.5 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
             <span class="text-[10px] font-bold tracking-wider text-slate-500 uppercase bg-slate-100 px-2.5 py-0.5 rounded-md">Mekan Doğrulama Raporu</span>
-            <span id="detailBadgeDistrict" class="text-[11px] font-semibold text-slate-600">Sorgun, Yozgat</span>
+            <span id="detailBadgeDistrict" class="text-[11px] font-semibold text-slate-600"></span>
           </div>
-          <h3 id="detailBizName" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Cezve Cafe Sorgun</h3>
-          <p id="detailBizMeta" class="text-xs text-slate-500">Google Haritalar Doğrulanmış Müşteri İtibar ve Deneyim Raporu</p>
+          <h3 id="detailBizName" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight"></h3>
+          <p id="detailBizMeta" class="text-xs text-slate-500" style="overflow-wrap:anywhere"></p>
         </div>
 
         <div class="flex flex-wrap items-center gap-3">
-          <div class="flex items-center space-x-4 bg-slate-50 px-4 py-2.5 rounded-2xl border border-slate-100">
+          <div id="detailNoRating" hidden class="bg-slate-50 px-4 py-2.5 rounded-2xl border border-slate-100 text-xs font-semibold text-slate-500">Puan verisi yok</div>
+          <div id="ratingBox" class="flex items-center space-x-4 bg-slate-50 px-4 py-2.5 rounded-2xl border border-slate-100">
             <div class="text-center">
-              <span id="detailRating" class="block text-lg font-black text-slate-900">4.8 ★</span>
+              <span id="detailRating" class="block text-lg font-black text-slate-900"></span>
               <span class="text-[10px] text-slate-400 font-medium">Puan</span>
             </div>
             <div class="w-px h-6 bg-slate-200"></div>
             <div class="text-center">
-              <span id="detailReviews" class="block text-lg font-black text-slate-900">96</span>
+              <span id="detailReviews" class="block text-lg font-black text-slate-900"></span>
               <span class="text-[10px] text-slate-400 font-medium">Yorum</span>
             </div>
           </div>
 
-          <div class="flex items-center gap-2">
-            <a id="detailMapBtn" target="_blank" rel="noopener noreferrer" href="#" class="px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-semibold text-xs rounded-xl transition flex items-center space-x-1.5 shadow-sm">
+          <div class="no-print flex flex-wrap items-center gap-2">
+            <a id="detailMapBtn" target="_blank" rel="noopener noreferrer" href="#" class="tap px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-semibold text-xs rounded-xl transition flex items-center space-x-1.5 shadow-sm">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
               <span>Haritada Aç</span>
             </a>
@@ -283,18 +306,29 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
               <span>Yazdır</span>
             </button>
+            <a id="detailOsmLink" hidden target="_blank" rel="noopener noreferrer" class="tap px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 active:scale-98 text-slate-700 font-semibold text-xs rounded-xl transition flex items-center space-x-1.5 cursor-pointer"><span>OpenStreetMap'te gör</span></a>
+            <button id="shareLinkBtn" type="button" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 active:scale-98 text-slate-700 font-semibold text-xs rounded-xl transition flex items-center space-x-1.5 cursor-pointer"><span id="shareBtnText">Bağlantıyı kopyala</span></button>
+            <button id="detailCompareBtn" type="button" data-act="cmp" aria-pressed="false" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 active:scale-98 text-slate-700 font-semibold text-xs rounded-xl transition flex items-center space-x-1.5 cursor-pointer"><span>Karşılaştırmaya ekle</span></button>
+            <button id="detailCloseBtn" type="button" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 active:scale-98 text-slate-700 font-semibold text-xs rounded-xl transition flex items-center space-x-1.5 cursor-pointer"><span>Raporu kapat</span></button>
           </div>
         </div>
       </div>
 
+      <!-- İşletme bilgileri (kaynak verisi; eksik alan "Veri yok") -->
+      <div class="bg-white p-6 sm:p-7 rounded-3xl diffused-shadow border border-slate-100 space-y-2">
+        <h4 class="text-sm font-bold text-slate-900">İşletme Bilgileri</h4>
+        <dl id="detailInfo"></dl>
+        <p id="printSource" class="print-only text-[11px] text-slate-500" style="overflow-wrap:anywhere"></p>
+      </div>
+
       <!-- Live Google Map Embed Card -->
-      <div class="bg-white p-5 rounded-3xl diffused-shadow border border-slate-100 space-y-3">
-        <div class="flex items-center justify-between px-1">
+      <div class="no-print bg-white p-5 rounded-3xl diffused-shadow border border-slate-100 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
           <div class="flex items-center space-x-2">
             <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
             <h4 class="text-xs sm:text-sm font-bold text-slate-900">Google Haritalar Canlı Konum ve Yol Tarifi</h4>
           </div>
-          <span id="detailMapAddressText" class="text-xs text-slate-500 font-medium"></span>
+          <span id="detailMapAddressText" class="text-xs text-slate-500 font-medium min-w-0" style="overflow-wrap:anywhere"></span>
         </div>
         <div class="w-full h-64 sm:h-80 rounded-2xl overflow-hidden border border-slate-200 relative bg-slate-100">
           <iframe id="detailMapIframe" title="Google Haritalar işletme konumu" class="w-full h-full border-0" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" src=""></iframe>
@@ -317,10 +351,11 @@
           <span id="neutralRatio" class="text-amber-700 font-semibold">7% Nötr</span>
           <span id="negativeRatio" class="text-rose-700 font-semibold">3% Geliştirilebilir</span>
         </div>
+        <p id="sentimentSample" class="text-[11px] text-slate-500 empty:hidden"></p>
       </div>
 
       <!-- Executive Summary -->
-      <div class="bg-slate-900 text-white p-6 sm:p-7 rounded-3xl diffused-shadow space-y-2">
+      <div id="summaryCard" class="bg-slate-900 text-white p-6 sm:p-7 rounded-3xl diffused-shadow space-y-2">
         <div class="flex items-center space-x-2 text-slate-400 text-xs font-semibold">
           <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           <span>Gitmeden Önce Bilinmesi Gerekenler</span>
@@ -329,7 +364,7 @@
       </div>
 
       <!-- Likes and Complaints (2-col grid) -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div id="analysisGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div class="bg-white p-6 rounded-3xl diffused-shadow border border-slate-100 space-y-3">
           <div class="flex items-center space-x-2 text-emerald-700 font-bold text-xs uppercase tracking-wider">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/></svg>
@@ -345,6 +380,16 @@
           </div>
           <div id="detailComplaints" class="space-y-2.5"></div>
         </div>
+      </div>
+
+      <!-- Gerçek yorum metinleri (yalnız lisansı uygun kaynak) -->
+      <div id="reviewsCard" hidden class="bg-white p-6 sm:p-7 rounded-3xl diffused-shadow border border-slate-100 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="text-sm font-bold text-slate-900">Yorum Metinleri</h4>
+          <span id="reviewsSample" class="text-xs font-semibold text-slate-600"></span>
+        </div>
+        <div id="reviewsList" class="space-y-3"></div>
+        <p id="reviewsSource" class="text-xs text-slate-500"></p>
       </div>
 
       <!-- Consumer Tip -->
@@ -368,62 +413,239 @@
         <div id="detailActions" class="space-y-3"></div>
       </div>
 
+      </div>
     </div>
+
+    <!-- Proje Hakkında (akademik sunum). Sayılar çalışma anında manifest.json'dan okunur. -->
+    <section id="aboutSection" hidden aria-labelledby="aboutTitle" class="space-y-6 min-w-0">
+      <div class="max-w-3xl space-y-3">
+        <span class="inline-block text-[11px] font-bold tracking-widest text-slate-400 uppercase">Proje Hakkında</span>
+        <h2 id="aboutTitle" class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">YOKLA: açık veriyle Türkiye işletme rehberi ve dayanaklı yorum analizi</h2>
+        <p>Bu sayfa projenin amacını, mimarisini, veri ve analiz yöntemini, ölçülmüş sonuçlarını ve sınırlarını özetler. Aşağıdaki kapsam sayıları yayınlanan veri özetinden (manifest) anlık okunur.</p>
+      </div>
+
+      <div id="aboutStats" class="grid grid-cols-2 md:grid-cols-4 gap-3" aria-live="polite"></div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-white p-6 sm:p-7 rounded-3xl diffused-shadow border border-slate-100 space-y-3">
+          <h3>Amaç</h3>
+          <p>Bir mekâna gitmeden önce o işletme hakkında doğrulanabilir bilgiye tek yerden ulaşmak: ad, konum, iletişim, çalışma saati ve varsa gerçek müşteri yorumlarının kaynağı gösterilen özeti. Hedef, Türkiye'nin bütün illerini kapsayan, kaynağı ve tarihi belli, uydurma içerik barındırmayan bir rehberdir.</p>
+        </div>
+        <div class="bg-white p-6 sm:p-7 rounded-3xl diffused-shadow border border-slate-100 space-y-3">
+          <h3>Çözdüğü problem</h3>
+          <p>İşletme bilgisi dağınık, kaynağı çoğu zaman belirsiz ve yorum özetleri denetlenemez durumdadır. YOKLA her kaydın kaynağını, kaynak güncelleme tarihini ve güvenilirlik durumunu gösterir; veri yoksa bunu açıkça yazar ("Puan verisi yok", "analiz edilmiş yorum bulunmuyor"). Yapay zekâ özeti yalnız gerçek yorum metnine dayanır ve dayandığı alıntıyla birlikte sunulur.</p>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 sm:p-7 rounded-3xl diffused-shadow border border-slate-100 space-y-3">
+        <h3>Kullanılan teknolojiler</h3>
+        <ul>
+          <li><strong>Veri hattı (Data Center, yerel):</strong> Python 3, pyosmium (OpenStreetMap PBF okuma), shapely (il/ilçe sınırlarıyla konumlama), SQLite (ana veri tabanı), DuckDB (Overture Maps verisinin sorgulanması).</li>
+          <li><strong>Yapay zekâ:</strong> Ollama üzerinde yerel çalışan Gemma 3 4B modeli; bulut hizmeti ve ücretli API kullanılmaz.</li>
+          <li><strong>Web arayüzü:</strong> çatı (framework) kullanmayan tek dosya HTML, CSS ve JavaScript; biçimlendirme için Tailwind CSS, yazı tipi Plus Jakarta Sans.</li>
+          <li><strong>Harita:</strong> harita kütüphanesi yoktur; işletme konumu Google Haritalar gömülü görünümüyle, sayfadaki işletmeler SVG konum krokisi ve koordinat bağlantılarıyla gösterilir.</li>
+          <li><strong>Yayın ve otomasyon:</strong> GitHub Pages (statik barındırma) ve GitHub Actions (zamanlanmış iş akışı).</li>
+        </ul>
+      </div>
+
+      <div class="bg-white p-6 sm:p-7 rounded-3xl diffused-shadow border border-slate-100 space-y-3">
+        <h3>Sistem mimarisi</h3>
+        <p>Veri toplama ve analiz yerelde çalışır; web sitesi yalnız yayınlanmış statik dosyaları okur. Bu nedenle veri hattı kapalıyken de site çalışmayı sürdürür.</p>
+        <div class="overflow-x-auto">
+          <svg viewBox="0 0 980 330" role="img" aria-label="Sistem mimarisi akış şeması: açık veri kaynakları, Data Center, SQLite ana veri tabanı, il ve ilçe bölümlü statik JSON, GitHub Pages ve tarayıcı; yan kolda Mangrove yorumları, yerel yapay zekâ ve dayanaklı analiz dosyaları" style="min-width:760px" class="w-full h-auto">
+            <defs><marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker></defs>
+            <g font-family="inherit" font-size="13" fill="#0f172a">
+              <g fill="#fff" stroke="#cbd5e1" stroke-width="1.5">
+                <rect x="10" y="40" width="140" height="84" rx="14"/><rect x="190" y="20" width="200" height="124" rx="14"/><rect x="430" y="40" width="140" height="84" rx="14"/>
+                <rect x="610" y="40" width="150" height="84" rx="14"/><rect x="800" y="40" width="80" height="84" rx="14"/><rect x="900" y="40" width="70" height="84" rx="14"/>
+                <rect x="10" y="226" width="140" height="84" rx="14"/><rect x="190" y="226" width="200" height="84" rx="14"/><rect x="430" y="226" width="330" height="84" rx="14"/>
+              </g>
+              <g stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#arw)">
+                <path d="M150 82H188"/><path d="M390 82H428"/><path d="M570 82H608"/><path d="M760 82H798"/><path d="M880 82H898"/>
+                <path d="M150 268H188"/><path d="M390 268H428"/><path d="M685 226V126"/><path d="M290 144V224" stroke-dasharray="5 4"/>
+              </g>
+              <g text-anchor="middle" font-weight="700">
+                <text x="80" y="72">Açık veri</text><text x="80" y="90">kaynakları</text>
+                <text x="290" y="46">Data Center (yerel hat)</text>
+                <text x="500" y="72">SQLite</text><text x="500" y="90">ana veri tabanı</text>
+                <text x="685" y="72">İl / ilçe bölümlü</text><text x="685" y="90">statik JSON</text>
+                <text x="840" y="72">GitHub</text><text x="840" y="90">Pages</text><text x="935" y="86">Tarayıcı</text>
+                <text x="80" y="258">Mangrove</text><text x="80" y="276">yorumları</text>
+                <text x="290" y="258">Yerel yapay zekâ</text><text x="290" y="276">(Ollama, Gemma 3 4B)</text>
+                <text x="595" y="258">Dayanaklı analiz dosyaları</text>
+              </g>
+              <g text-anchor="middle" font-size="11.5" fill="#64748b">
+                <text x="80" y="108">OSM, Overture</text>
+                <text x="290" y="68">çıkarma</text><text x="290" y="86">konumlama (il / ilçe)</text><text x="290" y="104">yineleme denetimi</text><text x="290" y="122">doğrulama</text>
+                <text x="500" y="108">tek doğruluk kaynağı</text><text x="685" y="108">arama dizini dahil</text>
+                <text x="80" y="294">CC BY 4.0</text><text x="290" y="294">alıntı dayanağı zorunlu</text><text x="595" y="280">alıntı + yorum kimliği + bağlantı</text>
+                <text x="330" y="190" text-anchor="start">işletme eşleştirme</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-white p-6 sm:p-7 rounded-3xl diffused-shadow border border-slate-100 space-y-3">
+          <h3>Veri toplama yöntemi</h3>
+          <ul>
+            <li>İşletmeler tek tek sorgulanmaz; Türkiye'nin toplu OpenStreetMap dosyası (Geofabrik) bir kez indirilir ve akış halinde işlenir.</li>
+            <li>Her kayıt, koordinatı il ve ilçe sınırlarıyla karşılaştırılarak konumlandırılır ve bir kategoriye atanır.</li>
+            <li>Kesin yinelenen kayıtlar ayıklanır; belirsiz eşleşmeler otomatik birleştirilmez, inceleme kuyruğuna alınır.</li>
+            <li>Sonuç il ve ilçeye bölünmüş küçük dosyalar halinde yayınlanır; tarayıcı yalnız seçilen ilin dizinini ve gereken ilçe dosyalarını indirir.</li>
+            <li>Kaynakların kullanım koşullarına uyulur; erişim engeli aşılmaz, kaynak ve tarih her kayıtta saklanır.</li>
+          </ul>
+        </div>
+        <div class="bg-white p-6 sm:p-7 rounded-3xl diffused-shadow border border-slate-100 space-y-3">
+          <h3>Yapay zekâ analiz yöntemi</h3>
+          <ul>
+            <li><strong>Birebir alıntı dayanağı:</strong> modelin çıkardığı her başlık, yorum metninde birebir geçen bir alıntıya bağlanır; dayanağı bulunmayan çıktı atılır.</li>
+            <li><strong>Puanla çapraz kontrol:</strong> çıkarılan olumlu/olumsuz yön, yorumcunun kendi verdiği puanla karşılaştırılır; çelişenler analiz dışında bırakılır.</li>
+            <li><strong>Oranlar kodla hesaplanır:</strong> olumlu, nötr ve olumsuz dağılımı model üretmez; yorumcu puanlarından programla hesaplanır.</li>
+            <li><strong>Enjeksiyon filtresi:</strong> yorum metni modele talimat olarak değil veri olarak verilir; talimat içeren metinler süzülür.</li>
+            <li>Yeterli yorum yoksa analiz üretilmez; arayüz "N yorumdan M tanesi analiz edildi" örneklem bilgisini her zaman gösterir.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-white p-6 sm:p-7 rounded-3xl diffused-shadow border border-slate-100 space-y-3">
+          <h3>Türkiye kapsamı</h3>
+          <p id="aboutCoverage">Kapsam bilgisi yükleniyor…</p>
+          <p>Kapsam, kullanılan açık kaynakların kapsamı kadardır; bütün işletmelerin eksiksiz yer aldığı iddia edilmez.</p>
+        </div>
+        <div class="bg-white p-6 sm:p-7 rounded-3xl diffused-shadow border border-slate-100 space-y-3">
+          <h3>Ölçülmüş performans</h3>
+          <p>Ölçüm tarihi 22.12.2026, donanım MacBook M3 (8 GB bellek):</p>
+          <ul>
+            <li>Türkiye OpenStreetMap dosyası: 657 MB.</li>
+            <li>Tam işleme süresi: 86–102 saniye (saniyede yaklaşık 2.050–2.450 işletme).</li>
+            <li>En yüksek bellek kullanımı: yaklaşık 1,7 GB.</li>
+            <li>10.000 işletmelik aşamalı test: 0,34 saniye, doğrulama hatası 0.</li>
+            <li>Yerel yorum analizi hızı: dakikada 18 yorum (Gemma 3 4B).</li>
+            <li>Ayıklanan kesin yinelenen kayıt: 1.550.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 sm:p-7 rounded-3xl diffused-shadow border border-slate-100 space-y-3">
+        <h3>Veri kaynakları ve lisanslar</h3>
+        <div class="overflow-x-auto"><table id="aboutSources" class="w-full border-collapse text-left"></table></div>
+        <p>Yorum metinleri: <a href="https://mangrove.reviews" target="_blank" rel="noopener noreferrer" class="tap font-semibold text-slate-900 underline underline-offset-2">Mangrove Reviews</a> (CC BY 4.0). Her yorum yazarı, tarihi ve özgün bağlantısıyla gösterilir.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-white p-6 sm:p-7 rounded-3xl diffused-shadow border border-slate-100 space-y-3">
+          <h3>Sınırlamalar</h3>
+          <ul>
+            <li>OpenStreetMap'te puan ve yorum bulunmaz; bu kayıtlarda puan gösterilmez.</li>
+            <li>Alan doluluğu sınırlıdır: adres %28, telefon %22, çalışma saati %11, web sitesi %8.</li>
+            <li>Yorum kaynağı yalnız Mangrove Reviews'tur ve Türkiye için yorum sayısı azdır.</li>
+            <li>Google, Yelp ve TripAdvisor kullanım koşulları yorum ve puanların saklanmasına izin vermediğinden bu veriler tutulmaz.</li>
+            <li>Kapsam OpenStreetMap'in kapsamı kadardır; %100 kapsam iddiası yoktur.</li>
+            <li>Sayfadaki işletmeler altlık haritası olmayan bir konum krokisiyle gösterilir; etkileşimli çok işaretli harita yoktur.</li>
+          </ul>
+        </div>
+        <div class="bg-white p-6 sm:p-7 rounded-3xl diffused-shadow border border-slate-100 space-y-3">
+          <h3>Gelecek geliştirmeler</h3>
+          <ul>
+            <li>Overture Maps Places verisinin doğrulanarak eklenmesi ve mevcut kayıtlarla eşleştirilmesi.</li>
+            <li>Lisansı uygun ek yorum kaynaklarının araştırılması.</li>
+            <li>Arama dizinine doluluk ve yorum bilgisinin eklenmesiyle il genelinde daha zengin sıralama.</li>
+            <li>Çevrimdışı altlık gerektirmeyen etkileşimli harita görünümü.</li>
+            <li>Verinin zamanlanmış iş akışıyla düzenli güncellenmesi ve değişiklik geçmişi.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="text-xs text-slate-400">Kaynak kod: <a href="https://github.com/tastekinibrahim42-bit/yorum-analiz-sistemi" target="_blank" rel="noopener noreferrer" class="tap font-semibold text-slate-600 underline underline-offset-2">GitHub deposu</a></p>
+    </section>
 
   </main>
 
   <!-- Minimalist Footer -->
   <footer class="border-t border-slate-200/60 bg-white py-6 mt-16 text-center text-xs text-slate-400">
-    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col items-center gap-1.5">
       <div class="flex items-center space-x-2">
         <span class="font-bold text-slate-700">Yokla</span>
         <span>© 2026 Gitmeden Önce Yokla</span>
       </div>
-      <div class="text-slate-400">Google Haritalar Doğrulanmış Verileri ile Güçlendirilmiştir</div>
+      <div class="text-slate-500">İşletme verileri <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-700 underline underline-offset-2">© OpenStreetMap katkıcıları (ODbL)</a></div>
+      <div class="text-slate-500">Yorum metinleri <a href="https://mangrove.reviews" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-700 underline underline-offset-2">Mangrove Reviews (CC BY 4.0)</a></div>
+      <div id="footerAttr" class="text-slate-500 empty:hidden"></div>
+      <div id="footerData" class="text-slate-400">Veri özeti yükleniyor…</div>
     </div>
   </footer>
 
   <script>
-    const rawDistrictsData = "Adana:Seyhan,Yüreğir,Çukurova,Sarıçam,Ceyhan,Kozan,İmamoğlu,Karataş,Karaisalı,Pozantı,Yumurtalık,Tufanbeyli,Feke,Aladağ,Saimbeyli|Adıyaman:Merkez,Kahta,Besni,Gölbaşı,Gerger,Sincik,Çelikhan,Tut,Samsat|Afyonkarahisar:Merkez,Sandıklı,Dinar,Bolvadin,Sinanpaşa,Emirdağ,Şuhut,Çay,İhsaniye,İscehisar,Sultandağı,Evciler,Hocalar,Kızılören|Ağrı:Merkez,Patnos,Doğubayazıt,Diyadin,Eleşkirt,Tutak,Taşlıçay,Hamur|Amasya:Merkez,Merzifon,Suluova,Taşova,Gümüşhacıköy,Göynücek,Hamamözü|Ankara:Çankaya,Keçiören,Yenimahalle,Mamak,Etimesgut,Sincan,Altındağ,Pursaklar,Gölbaşı,Polatlı,Çubuk,Kahramankazan,Beypazarı,Elmadağ,Şereflikoçhisar,Akyurt,Nallıhan,Haymana,Kızılcahamam|Antalya:Muratpaşa,Kepez,Konyaaltı,Alanya,Manavgat,Serik,Döşemealtı,Aksu,Kumluca,Kaş,Korkuteli,Gazipaşa,Finike,Kemer,Elmalı,Demre|Artvin:Merkez,Hopa,Borçka,Yusufeli,Arhavi,Şavşat,Ardanuç,Murgul,Kemalpaşa|Aydın:Efeler,Nazilli,Söke,Kuşadası,Didim,İncirliova,Germencik,Çine,Bozdoğan,Köşk,Kuyucak,Sultanhisar,Karacasu,Yenipazar,Buharkent,Koçarlı|Balıkesir:Karesi,Altıeylül,Bandırma,Edremit,Gönen,Ayvalık,Burhaniye,Bigadiç,Susurluk,Dursunbey,Sındırgı,İvrindi,Erdek,Havran,Manyas|Bilecik:Merkez,Bozüyük,Osmaneli,Söğüt,Gölpazarı,Pazaryeri,İnhisar,Yenipazar|Bingöl:Merkez,Genç,Solhan,Karlıova,Adaklı,Kiğı,Yedisu,Yayladere|Bitlis:Tatvan,Merkez,Güroymak,Ahlat,Hizan,Mutki,Adilcevaz|Bolu:Merkez,Gerede,Mudurnu,Göynük,Mengen,Yeniçağa,Dörtdivan,Seben,Kıbrıscık|Burdur:Merkez,Bucak,Gölhisar,Yeşilova,Çavdır,Tefenni,Ağlasun,Karamanlı,Altınyayla,Kemer|Bursa:Osmangazi,Yıldırım,Nilüfer,İnegöl,Gemlik,Mustafakemalpaşa,Mudanya,Gürsu,Karacabey,Orhangazi,Kestel,Yenişehir,İznik,Orhaneli|Çanakkale:Merkez,Biga,Çan,Gelibolu,Yenice,Ayvacık,Ezine,Bayramiç,Lapseki,Eceabat,Gökçeada,Bozcaada|Çankırı:Merkez,Çerkeş,Ilgaz,Orta,Şabanözü,Kurşunlu,Yapraklı,Kızılırmak,Eldivan,Atkaracalar,Korgun,Bayramören|Çorum:Merkez,Sungurlu,Osmancık,İskilip,Alaca,Bayat,Kargı,Mecitözü,Ortaköy,Uğurludağ,Dodurga,Oğuzlar,Laçin,Boğazkale|Denizli:Pamukkale,Merkezefendi,Çivril,Acıpayam,Tavas,Honaz,Sarayköy,Buldan,Kale,Çal,Çameli,Serinhisar,Bozkurt,Güney,Babadağ,Bekilli,Beyağaç,Baklan|Diyarbakır:Bağlar,Kayapınar,Yenişehir,Sur,Ergani,Bismil,Silvan,Çınar,Çermik,Dicle,Kulp,Hani,Lice,Eğil,Hazro,Kocaköy,Çüngüş|Edirne:Merkez,Keşan,Uzunköprü,İpsala,Havsa,Meriç,Enez,Süloğlu,Lalapaşa|Elazığ:Merkez,Kovancılar,Karakoçan,Palu,Arıcak,Baskil,Maden,Sivrice,Keban,Alacakaya,Ağın|Erzincan:Merkez,Tercan,Üzümlü,Çayırlı,İliç,Kemah,Kemaliye,Refahiye,Otlukbeli|Erzurum:Yakutiye,Palandöken,Aziziye,Horasan,Oltu,Pasinler,Karayazı,Hınıs,Tekman,Karaçoban,Aşkale,Şenkaya,Çat,Köprüköy,İspir,Tortum,Narman,Uzundere,Olur,Pazaryolu|Eskişehir:Odunpazarı,Tepebaşı,Sivrihisar,Çifteler,Seyitgazi,Alpu,Mihalıççık,Mahmudiye,Beylikova,İnönü,Günyüzü,Han,Mihalgazi|Gaziantep:Şahinbey,Şehitkamil,Nizip,İslahiye,Nurdağı,Araban,Oğuzeli,Yavuzeli,Karkamış|Giresun:Merkez,Bulancak,Espiye,Görele,Tirebolu,Dereli,Şebinkarahisar,Keşap,Yağlıdere,Alucra,Piraziz,Eynesil,Çamoluk,Çanakçı,Doğankent|Gümüşhane:Merkez,Kelkit,Şiran,Kürtün,Torul,Köse|Hakkari:Yüksekova,Merkez,Şemdinli,Çukurca,Derecik|Hatay:Antakya,İskenderun,Defne,Dörtyol,Samandağ,Kırıkhan,Reyhanlı,Arsuz,Altınözü,Hassa,Payas,Erzin,Yayladağı,Belen,Kumlu|Isparta:Merkez,Yalvaç,Eğirdir,Şarkikaraağaç,Gelendost,Keçiborlu,Senirkent,Sütçüler,Gönen,Uluborlu,Atabey,Aksu,Yenişarbademli|Mersin:Tarsus,Toroslar,Yenişehir,Akdeniz,Mezitli,Erdemli,Silifke,Anamur,Mut,Bozyazı,Gülnar,Aydıncık,Çamlıyayla|İstanbul:Kadıköy,Beşiktaş,Şişli,Üsküdar,Fatih,Bakırköy,Beyoğlu,Sarıyer,Maltepe,Ataşehir,Kartal,Pendik,Ümraniye,Beylikdüzü,Başakşehir,Esenyurt,Küçükçekmece,Bağcılar,Zeytinburnu,Eyüpsultan,Gaziosmanpaşa,Tuzla,Çekmeköy,Sancaktepe,Büyükçekmece,Silivri,Şile,Adalar|İzmir:Konak,Karşıyaka,Bornova,Buca,Çiğli,Gaziemir,Balçova,Narlıdere,Bayraklı,Karabağlar,Torbalı,Menemen,Kemalpaşa,Menderes,Aliağa,Ödemiş,Bergama,Tire,Urla,Çeşme,Seferihisar,Dikili,Foça,Selçuk,Güzelbahçe|Kars:Merkez,Kağızman,Sarıkamış,Selim,Digor,Arpaçay,Akyaka,Susuz|Kastamonu:Merkez,Tosya,Taşköprü,Cide,İnebolu,Araç,Devrekani,Bozkurt,Daday,Azdavay,Çatalzeytin,Küre,Doğanyurt,İhsangazi,Pınarbaşı,Şenpazar,Abana,Seydiler,Hanönü,Ağlı|Kayseri:Melikgazi,Kocasinan,Talas,Develi,Yahyalı,Bünyan,Pınarbaşı,Tomarza,İncesu,Yeşilhisar,Sarıoğlan,Hacılar,Sarız,Felahiye,Akkışla,Özvatan|Kırklareli:Merkez,Lüleburgaz,Babaeski,Vize,Pınarhisar,Demirköy,Pehlivanköy,Kofçaz|Kırşehir:Merkez,Kaman,Mucur,Çiçekdağı,Akpınar,Boztepe,Akçakent|Kocaeli:Gebze,İzmit,Darıca,Körfez,Gölcük,Derince,Çayırova,Kartepe,Başiskele,Karamürsel,Kandıra,Dilovası|Konya:Selçuklu,Meram,Karatay,Ereğli,Akşehir,Beyşehir,Cihanbeyli,Kulu,Seydişehir,Çumra,Ilgın,Bozkır,Karapınar,Kadınhanı,Sarayönü,Yunak,Hüyük,Doğanhisar,Hadim|Kütahya:Merkez,Tavşanlı,Simav,Gediz,Emet,Altıntaş,Domaniç,Hisarcık,Aslanapa,Çavdarhisar,Şaphane,Pazarlar,Dumlupınar|Malatya:Battalgazi,Yeşilyurt,Doğanşehir,Akçadağ,Darende,Hekimhan,Pütürge,Yazıhan,Arapgir,Kuluncak,Arguvan,Kale,Doğanyol|Manisa:Yunusemre,Şehzadeler,Akhisar,Turgutlu,Salihli,Soma,Alaşehir,Saruhanlı,Kula,Demirci,Kırkağaç,Sarıgöl,Gördes,Selendi,Ahmetli,Gölmarmara,Köprübaşı|Kahramanmaraş:Onikişubat,Dulkadiroğlu,Elbistan,Afşin,Türkoğlu,Pazarcık,Göksun,Andırın,Çağlayancerit,Nurhak,Ekinözü|Mardin:Kızıltepe,Artuklu,Midyat,Nusaybin,Derik,Mazıdağı,Dargeçit,Savur,Yeşilli,Ömerli|Muğla:Bodrum,Fethiye,Milas,Menteşe,Marmaris,Seydikemer,Ortaca,Yatağan,Dalaman,Köyceğiz,Ula,Datça,Kavaklıdere|Muş:Merkez,Bulanık,Malazgirt,Varto,Hasköy,Korkut|Nevşehir:Merkez,Ürgüp,Avanos,Gülşehir,Derinkuyu,Acıgöl,Kozaklı,Hacıbektaş|Niğde:Merkez,Bor,Çiftlik,Ulukışla,Altunhisar,Çamardı|Ordu:Altınordu,Ünye,Fatsa,Gölköy,Perşembe,Korgan,Kumru,Aybastı,Kabadüz,Ulubey,Mesudiye,İkizce,Gürgentepe,Çatalpınar,Çaybaşı,Kabataş|Rize:Merkez,Çayeli,Ardeşen,Pazar,Fındıklı,Güneysu,Kalkandere,İyidere,Derepazarı,Çamlıhemşin,İkizdere,Hemşin|Sakarya:Adapazarı,Serdivan,Akyazı,Erenler,Hendek,Karasu,Geyve,Arifiye,Sapanca,Pamukova,Ferizli,Kaynarca,Kocaali,Söğütlü,Karapürçek,Taraklı|Samsun:İlkadım,Atakum,Bafra,Çarşamba,Canik,Vezirköprü,Terme,Tekkeköy,Havza,19 Mayıs,Alaçam,Salıpazarı,Ayvacık,Kavak,Asarcık,Ladik,Yakakent|Siirt:Merkez,Kurtalan,Pervari,Baykan,Şirvan,Eruh,Tillo|Sinop:Merkez,Boyabat,Gerze,Ayancık,Durağan,Türkeli,Erfelek,Saraydüzü,Dikmen|Sivas:Merkez,Şarkışla,Yıldızeli,Suşehri,Zara,Gemerek,Kangal,Divriği,Koyulhisar,Gürün,Hafik,Ulaş,Altınyayla,İmranlı,Akıncılar,Gölova,Doğanşar|Tekirdağ:Süleymanpaşa,Çorlu,Çerkezköy,Kapaklı,Ergene,Malkara,Saray,Hayrabolu,Şarköy,Muratlı,Marmaraereğlisi|Tokat:Merkez,Erbaa,Turhal,Niksar,Zile,Reşadiye,Almus,Pazar,Yeşilyurt,Artova,Sulusaray,Başçiftlik|Trabzon:Ortahisar,Akçaabat,Araklı,Of,Yomra,Arsin,Vakfıkebir,Sürmene,Maçka,Beşikdüzü,Çarşıbaşı,Tonya,Düzköy,Çaykara,Şalpazarı,Hayrat,Köprübaşı,Dernekpazarı|Tunceli:Merkez,Pertek,Mazgirt,Çemişgezek,Hozat,Ovacık,Pülümür,Nazımiye|Şanlıurfa:Eyyübiye,Haliliye,Siverek,Viranşehir,Karaköprü,Akçakale,Suruç,Birecik,Ceylanpınar,Harran,Bozova,Hilvan,Halfeti|Uşak:Merkez,Banaz,Eşme,Sivaslı,Ulubey,Karahallı|Van:İpekyolu,Erciş,Tuşba,Edremit,Özalp,Çaldıran,Başkale,Muradiye,Gürpınar,Gevaş,Saray,Çatak,Bahçesaray|Yozgat:Merkez,Sorgun,Akdağmadeni,Yerköy,Boğazlıyan,Sarıkaya,Çekerek,Şefaatli,Saraykent,Çayıralan,Kadışehri,Aydıncık,Yenifakılı|Zonguldak:Ereğli,Merkez,Çaycuma,Devrek,Kozlu,Alaplı,Kilimli,Gökçebey|Aksaray:Merkez,Ortaköy,Eskil,Gülağaç,Güzelyurt,Ağaçören,Sultanhanı,Sarıyahşi|Bayburt:Merkez,Demirözü,Aydıntepe|Karaman:Merkez,Ermenek,Sarıveliler,Ayrancı,Kazımkarabekir,Başyayla|Kırıkkale:Merkez,Yahşihan,Keskin,Delice,Sulakyurt,Bahşılı,Balışeyh,Karakeçili,Çelebi|Batman:Merkez,Kozluk,Sason,Beşiri,Gercüş,Hasankeyf|Şırnak:Cizre,Silopi,Merkez,İdil,Uludere,Beytüşşebap,Güçlükonak|Bartın:Merkez,Ulus,Amasra,Kurucaşile|Ardahan:Merkez,Göle,Çıldır,Hanak,Posof,Damal|Iğdır:Merkez,Tuzluca,Aralık,Karakoyunlu|Yalova:Merkez,Çiftlikköy,Çınarcık,Altınova,Armutlu,Termal|Karabük:Merkez,Safranbolu,Yenice,Eskipazar,Eflani,Ovacık|Kilis:Merkez,Musabeyli,Elbeyli,Polateli|Osmaniye:Merkez,Kadirli,Düziçi,Bahçe,Toprakkale,Sumbas,Hasanbeyli|Düzce:Merkez,Akçakoca,Kaynaşlı,Gölyaka,Çilimli,Yığılca,Gümüşova,Cumayeri";
-    const turkeyDistricts = Object.fromEntries(rawDistrictsData.split('|').map(i => { const p = i.split(':'); return [p[0], p[1].split(',')]; }));
-    const cities81 = Object.keys(turkeyDistricts);
+    // ===== YOKLA 4.0 — Türkiye geneli veri katmanı (docs/DATA_CONTRACT.md) =====
+    // Açılışta yalnız manifest + il dizini (+ eski doğrulanmış kayıt dosyası) okunur. İl seçilince o ilin
+    // _search.json'u, ilçe seçilince / sayfa listelenince yalnız gereken ilçe dosyaları indirilir.
+    const DATA_BASE = './data/';
+    const PAGE_SIZE = 30, MAX_COMPARE = 3;
+    const PAGE_FILE_LIMIT = 6, PAGE_ROW_BUDGET = 8000;   // bir sayfa için kendiliğinden indirilecek ilçe dosyası sınırı
+    const PROV_CACHE_MAX = 3, DIST_CACHE_MAX = 48;
+    const ID_RE = /^[A-Za-z0-9_-]{1,64}$/, SLUG_RE = /^[a-z0-9-]{1,64}$/;
+    const SORTS = { onerilen: 'Önerilen', ad: 'Ada göre (A–Z)', puan: 'Puana göre', yorum: 'Yorum sayısına göre' };
 
-    // İşletme verisi koda gömülmez: tek kaynak reviews_database.json (scraper.py).
+    // Eski doğrulanmış kayıtlar: tek kaynak reviews_database.json (scraper.py). İşletme verisi koda gömülmez.
     let curatedDatabase = {};
+    let manifest = null;
+    let provinces = [];
+    let coreError = false;
+    const provBySlug = new Map(), provByNorm = new Map();
+    let turkeyDistricts = {};                 // il adı -> ilçe adları (dizinden)
+    const legacyById = new Map();             // id -> eski kayıt (rec biçiminde)
+    const ratingMap = new Map();              // id -> {rating, reviews} (yalnız kaynağı olan kayıtlar)
+    const provData = new Map(), provLoading = new Map();
+    const distData = new Map(), distLoading = new Map();
 
-
-    let currentCity = "Yozgat";
-    let currentDistrict = "";
-    let currentCategory = "all";
-    let customSearchResults = null;
+    const state = { prov: null, ilce: '', cat: 'all', q: '', sort: 'onerilen', page: 1, selKey: null, sel: null, routeError: '' };
+    let compareList = [];
     let selectedBusinessObj = null;
+    let lastHash = null, refreshSeq = 0, detailSeq = 0;
+    let currentView = null;
 
-    // Category mapping & modern icons
-
+    const GENERIC_ICON = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>';
+    const ic = d => `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${d}"/></svg>`;
     const categoryInfo = {
-      otel: { name: "Otel & Konaklama", icon: '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>' },
-      kafe: { name: "Kafe & Kahve", icon: '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3"/></svg>' },
-      restoran: { name: "Restoran & Lezzet", icon: '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>' },
-      hastane: { name: "Sağlık & Hastane", icon: '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>' },
-      kasap: { name: "Kasap & Şarküteri", icon: '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>' },
-      fırın: { name: "Fırın & Ekmek", icon: '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>' },
-      eczane: { name: "Eczane", icon: '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-3-3v6m-7 4h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>' },
-      isletme: { name: "İşletme & Hizmet", icon: '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>' }
+      otel: { name: "Otel & Konaklama", icon: GENERIC_ICON },
+      kafe: { name: "Kafe & Kahve", icon: ic('M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3') },
+      restoran: { name: "Restoran & Lezzet", icon: ic('M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253') },
+      hastane: { name: "Sağlık & Hastane", icon: ic('M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z') },
+      kasap: { name: "Kasap & Şarküteri", icon: ic('M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z') },
+      firin: { name: "Fırın & Pastane", icon: ic('M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z') },
+      eczane: { name: "Eczane", icon: ic('M9 12h6m-3-3v6m-7 4h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z') },
+      isletme: { name: "Diğer İşletme", icon: GENERIC_ICON }
     };
+    const PIN_PATH = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>';
 
-    // Türkçe harf duyarsız karşılaştırma (I/ı/İ/i, ş/s, ğ/g...). Uzunluğu korur.
-    const norm = s => String(s ?? '').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+    // Türkçe harf duyarsız karşılaştırma (I/ı/İ/i, ş/s, ğ/g, ç/c, ö/o, ü/u). ASCII metinde hızlı yol.
+    const norm = s => {
+      s = String(s ?? '');
+      if (/^[\x00-\x7f]*$/.test(s)) return s.toLowerCase();
+      return s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+    };
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const clip = (s, n = 80) => { s = String(s ?? ''); return s.length > n ? s.slice(0, n) + '…' : s; };
+    const nf = n => Number(n).toLocaleString('tr-TR');
+    const $ = id => document.getElementById(id);
+    const fmtDate = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s ?? '')); return m ? `${m[3]}.${m[2]}.${m[1]}` : ''; };
+    const safeHttpUrl = u => { try { const x = new URL(String(u)); return (x.protocol === 'http:' || x.protocol === 'https:') ? x.href : null; } catch (e) { return null; } };
+    const telHref = p => { const d = String(p ?? '').replace(/[^\d+]/g, '').replace(/(?!^)\+/g, ''); return d.replace(/\D/g, '').length >= 7 ? 'tel:' + d : null; };
+    const osmUrl = id => { const m = /^([nwr])(\d{1,20})$/.exec(String(id ?? '')); return m ? `https://www.openstreetmap.org/${{ n: 'node', w: 'way', r: 'relation' }[m[1]]}/${m[2]}` : null; };
 
-    // Dış kaynaktan (JSON) gelen kayıt yalnızca açık adresi, puanı ve yorum sayısı varsa "doğrulanmış" sayılır.
+    // Dış kaynaktan (JSON) gelen eski kayıt yalnızca açık adresi, Google Haritalar bağlantısı ve tarihi varsa kabul edilir.
     function sanitizeBiz(b, cityName) {
       if (!b || typeof b !== 'object') return null;
       const str = v => typeof v === 'string' ? v.trim() : '';
       const id = str(b.id), name = str(b.name), district = str(b.district), address = str(b.address);
-      const rating = Number(b.rating), reviews = Number(b.reviews);
+      // Puan ve yorum sayısı isteğe bağlıdır (kaynağı yoksa null kalır; kayıt atılmaz, değer uydurulmaz).
+      let rating = (b.rating === null || b.rating === undefined) ? null : Number(b.rating);
+      let reviews = (b.reviews === null || b.reviews === undefined) ? null : Number(b.reviews);
+      if (!(rating >= 1 && rating <= 5)) rating = null;
+      if (!(Number.isInteger(reviews) && reviews >= 0)) reviews = null;
       if (!/^[A-Za-z0-9_-]{1,64}$/.test(id) || !name || !district || !address) return null;
-      if (!(rating >= 1 && rating <= 5) || !(Number.isInteger(reviews) && reviews >= 1)) return null;
       if (!str(b.maps_url).startsWith('https://www.google.com/maps') || !str(b.last_updated)) return null;
       const list = a => Array.isArray(a) ? a.filter(x => x && typeof x === 'object') : [];
       return { ...b, id, name, district, address, rating, reviews, city: str(b.city) || cityName,
@@ -432,14 +654,200 @@
         actions: list(b.actions).map(a => ({ ...a, steps: Array.isArray(a.steps) ? a.steps.map(String) : [] })) };
     }
 
-    // Yazım hatası için YALNIZCA doğrulanmış veri setinden benzer ad önerir (veri üretmez).
-    function lev(a, b) {
-      const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
-      for (let j = 1; j <= b.length; j++) d[0][j] = j;
-      for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
-        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-      return d[a.length][b.length];
+    // ---- Yeni veri katmanı: şema denetimi (dış JSON'un her alanı tip/uzunluk denetiminden geçer) ----
+    const sStr = (v, n = 300) => (typeof v === 'string' && v.trim()) ? v.trim().slice(0, n) : null;
+    const sNum = v => (typeof v === 'number' && isFinite(v)) ? v : null;
+    const sInt = v => (Number.isInteger(v) && v >= 0) ? v : null;
+
+    function sanitizeManifest(m) {
+      if (!m || typeof m !== 'object' || Array.isArray(m)) return null;
+      const t = (m.totals && typeof m.totals === 'object') ? m.totals : {};
+      const cats = (Array.isArray(m.categories) ? m.categories : []).map(c => ({ key: sStr(c && c.key, 32), label: sStr(c && c.label, 60) }))
+        .filter(c => c.key && /^[a-z0-9_-]+$/.test(c.key) && c.label);
+      const sources = (Array.isArray(m.sources) ? m.sources : []).filter(s => s && typeof s === 'object').map(s => ({
+        key: sStr(s.key, 32), name: sStr(s.name, 120), license: sStr(s.license, 60), attribution: sStr(s.attribution, 120),
+        url: safeHttpUrl(s.url), snapshot: sStr(s.snapshot, 40), count: sInt(s.count) })).filter(s => s.key);
+      return { version: sStr(m.version, 16), generated_at: sStr(m.generated_at, 40),
+        totals: { businesses: sInt(t.businesses), provinces: sInt(t.provinces), districts: sInt(t.districts), reviews_accessed: sInt(t.reviews_accessed), reviews_analyzed: sInt(t.reviews_analyzed), categories: sInt(t.categories), businesses_with_reviews: sInt(t.businesses_with_reviews) }, sources, categories: cats };
     }
+    function sanitizeProvinces(p) {
+      const arr = Array.isArray(p) ? p : (p && Array.isArray(p.provinces) ? p.provinces : null);
+      if (!arr) return null;
+      const out = [];
+      arr.forEach(x => {
+        if (!x || typeof x !== 'object') return;
+        const slug = sStr(x.slug, 64), name = sStr(x.name, 60);
+        if (!slug || !SLUG_RE.test(slug) || !name) return;
+        const districts = (Array.isArray(x.districts) ? x.districts : []).map(d => ({ slug: sStr(d && d.slug, 64), name: sStr(d && d.name, 60), count: sInt(d && d.count) || 0 }))
+          .filter(d => d.slug && SLUG_RE.test(d.slug) && d.name);
+        out.push({ slug, name, count: sInt(x.count) || 0, districts });
+      });
+      return out;
+    }
+    const catLabel = key => { const c = manifest && manifest.categories.find(x => x.key === key); return c ? c.label : (categoryInfo[key] ? categoryInfo[key].name : 'İşletme'); };
+    const sourceInfo = key => (manifest && manifest.sources.find(s => s.key === key)) || null;
+    function getCategoryMeta(cat) {
+      return { name: catLabel(cat), icon: (categoryInfo[cat] || categoryInfo.isletme).icon };
+    }
+
+    async function fetchJSON(url) {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 30000);
+      try {
+        const res = await fetch(url, { signal: ctl.signal });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+      } finally { clearTimeout(timer); }
+    }
+    function lruTouch(map, key, max) {
+      const v = map.get(key); map.delete(key); map.set(key, v);
+      while (map.size > max) map.delete(map.keys().next().value);
+    }
+
+    async function loadCore() {
+      coreError = false;
+      const [m, p] = await Promise.allSettled([fetchJSON(DATA_BASE + 'metadata/manifest.json'), fetchJSON(DATA_BASE + 'indexes/provinces.json')]);
+      manifest = m.status === 'fulfilled' ? sanitizeManifest(m.value) : null;
+      const pl = p.status === 'fulfilled' ? sanitizeProvinces(p.value) : null;
+      provinces = pl || [];
+      if (!manifest || !pl || !pl.length) coreError = true;
+      provBySlug.clear(); provByNorm.clear(); turkeyDistricts = {};
+      provinces.forEach(pr => { provBySlug.set(pr.slug, pr); provByNorm.set(norm(pr.name), pr); turkeyDistricts[pr.name] = pr.districts.map(d => d.name); });
+      fillCitySelect(); buildCategoryTabs(); updateFooter();
+    }
+
+    // İl içi arama dizini (id, ad, ilçe sırası, kategori sırası). Sütunlar ada göre bulunur.
+    function loadProvince(prov) {
+      if (provData.has(prov.slug)) { lruTouch(provData, prov.slug, PROV_CACHE_MAX); return Promise.resolve(provData.get(prov.slug)); }
+      if (provLoading.has(prov.slug)) return provLoading.get(prov.slug);
+      const pr = fetchJSON(`${DATA_BASE}provinces/${prov.slug}/_search.json`).then(j => {
+        const pd = buildProvData(prov, j);
+        provData.set(prov.slug, pd); lruTouch(provData, prov.slug, PROV_CACHE_MAX);
+        return pd;
+      }).finally(() => provLoading.delete(prov.slug));
+      provLoading.set(prov.slug, pr);
+      return pr;
+    }
+    function buildProvData(prov, j) {
+      if (!j || typeof j !== 'object' || !Array.isArray(j.cols) || !Array.isArray(j.rows)) throw new Error('Geçersiz dizin');
+      const col = n => j.cols.indexOf(n);
+      const cId = col('id'), cName = col('name'), cIl = col('ilce_i'), cCat = col('cat_i'), cRat = col('rating'), cRev = col('reviews');
+      if (cId < 0 || cName < 0 || cIl < 0 || cCat < 0) throw new Error('Geçersiz dizin sütunları');
+      const ilceSlugs = (Array.isArray(j.ilceler) ? j.ilceler : []).map(s => (typeof s === 'string' && SLUG_RE.test(s)) ? s : '');
+      const ilceNames = ilceSlugs.map((s, i) => sStr(Array.isArray(j.ilce_adlari) ? j.ilce_adlari[i] : null, 60) || (prov.districts.find(d => d.slug === s) || {}).name || s);
+      const cats = (Array.isArray(j.cats) ? j.cats : []).map(c => sStr(c, 32) || '');
+      const ids = [], names = [], nm = [], ii = [], ci = [];
+      const seen = new Set();
+      for (const r of j.rows) {
+        if (!Array.isArray(r)) continue;
+        const id = r[cId], name = sStr(r[cName], 200), a = r[cIl], b = r[cCat];
+        if (typeof id !== 'string' || !ID_RE.test(id) || !name || seen.has(id)) continue;
+        if (!Number.isInteger(a) || !ilceSlugs[a] || !Number.isInteger(b) || b < 0 || b >= cats.length) continue;
+        seen.add(id); ids.push(id); names.push(name); nm.push(norm(name)); ii.push(a); ci.push(b);
+        if (cRat >= 0 && sNum(r[cRat]) !== null && r[cRat] >= 1 && r[cRat] <= 5) ratingMap.set(id, { rating: r[cRat], reviews: cRev >= 0 ? sInt(r[cRev]) : null });
+      }
+      // Eski doğrulanmış kayıt bu ilin dizininde yoksa eklenir (aynı id tek kez gösterilir).
+      (curatedDatabase[prov.name] || []).forEach(b => {
+        if (seen.has(b.id)) return;
+        const rec = legacyById.get(b.id); if (!rec) return;
+        let a = ilceNames.findIndex(n => norm(n) === norm(b.district));
+        if (a < 0) { const d = prov.districts.find(x => norm(x.name) === norm(b.district)); if (!d) return; ilceSlugs.push(d.slug); ilceNames.push(d.name); a = ilceSlugs.length - 1; }
+        let c = cats.indexOf(rec.cat); if (c < 0) { cats.push(rec.cat); c = cats.length - 1; }
+        seen.add(b.id); ids.push(b.id); names.push(b.name); nm.push(norm(b.name)); ii.push(a); ci.push(c);
+      });
+      const order = new Int32Array(ids.length); for (let i = 0; i < order.length; i++) order[i] = i;
+      order.sort((x, y) => nm[x] < nm[y] ? -1 : nm[x] > nm[y] ? 1 : (ii[x] - ii[y]) || (x - y));
+      return { prov, ids, names, nm, ii, ci, order, ilceSlugs, ilceNames, ilceNorm: ilceNames.map(norm), cats,
+        catNorm: cats.map(k => norm(catLabel(k)) + ' ' + k), provNorm: norm(prov.name), idRow: null, vocab: null, countsKey: '', counts: null };
+    }
+    function rowOf(pd, id) {
+      if (!pd.idRow) { pd.idRow = new Map(); pd.ids.forEach((x, i) => pd.idRow.set(x, i)); }
+      const i = pd.idRow.get(id); return i === undefined ? -1 : i;
+    }
+
+    // İlçe dosyası (sütunlu). Satırlar ihtiyaç halinde nesneye çevrilir ve denetlenir.
+    const distKey = (il, ilce) => il + '/' + ilce;
+    function loadDistrict(ilSlug, ilceSlug) {
+      const key = distKey(ilSlug, ilceSlug);
+      if (distData.has(key)) { lruTouch(distData, key, DIST_CACHE_MAX); return Promise.resolve(distData.get(key)); }
+      if (distLoading.has(key)) return distLoading.get(key);
+      if (!SLUG_RE.test(ilSlug) || !SLUG_RE.test(ilceSlug)) return Promise.reject(new Error('Geçersiz yol'));
+      const pr = fetchJSON(`${DATA_BASE}provinces/${ilSlug}/${ilceSlug}.json`).then(j => {
+        if (!j || typeof j !== 'object' || !Array.isArray(j.cols) || !Array.isArray(j.rows)) throw new Error('Geçersiz ilçe dosyası');
+        const c = {}; j.cols.forEach((n, i) => { if (typeof n === 'string') c[n] = i; });
+        if (c.id === undefined || c.name === undefined) throw new Error('Geçersiz ilçe sütunları');
+        const prov = provBySlug.get(ilSlug), d = prov && prov.districts.find(x => x.slug === ilceSlug);
+        const dd = { ilSlug, ilceSlug, il: prov ? prov.name : (sStr(j.il, 60) || ilSlug), ilce: d ? d.name : (sStr(j.ilce, 60) || ilceSlug), c, raw: new Map(), objs: new Map() };
+        for (const r of j.rows) {
+          if (!Array.isArray(r) || typeof r[c.id] !== 'string' || dd.raw.has(r[c.id])) continue;
+          dd.raw.set(r[c.id], r);
+          const rt = sNum(r[c.rating]);
+          if (rt !== null && rt >= 1 && rt <= 5 && ID_RE.test(r[c.id])) ratingMap.set(r[c.id], { rating: rt, reviews: sInt(r[c.reviews]) });
+        }
+        distData.set(key, dd); lruTouch(distData, key, DIST_CACHE_MAX);
+        return dd;
+      }).finally(() => distLoading.delete(key));
+      distLoading.set(key, pr);
+      return pr;
+    }
+    function sanitizeRow(r, dd) {
+      const c = dd.c, g = n => c[n] === undefined ? null : r[c[n]];
+      const id = sStr(g('id'), 64), name = sStr(g('name'), 200);
+      if (!id || !ID_RE.test(id) || !name) return null;
+      let lat = sNum(g('lat')), lon = sNum(g('lon'));
+      if (lat === null || lon === null || Math.abs(lat) > 90 || Math.abs(lon) > 180) { lat = null; lon = null; }
+      let rating = sNum(g('rating')); if (!(rating >= 1 && rating <= 5)) rating = null;
+      const cat = sStr(g('cat'), 32);
+      return { id, name, cat: (cat && /^[a-z0-9_-]+$/.test(cat)) ? cat : 'isletme', lat, lon,
+        addr: sStr(g('addr'), 300), mahalle: sStr(g('mahalle'), 120), phone: sStr(g('phone'), 120), web: sStr(g('web'), 300),
+        hours: sStr(g('hours'), 300), status: sStr(g('status'), 40), rating, reviews: sInt(g('reviews')),
+        accessed: sInt(g('accessed')) || 0, analyzed: sInt(g('analyzed')) || 0,
+        src: sStr(g('src'), 32) || 'bilinmiyor', srcId: sStr(g('src_id'), 300), updated: sStr(g('updated'), 40), verified: sStr(g('verified'), 40),
+        rel: sStr(g('rel'), 20), il: dd.il, ilSlug: dd.ilSlug, ilce: dd.ilce, ilceSlug: dd.ilceSlug, legacy: (legacyById.get(id) || {}).legacy || null };
+    }
+    // Yüklenmiş kayıt (yoksa null). Eski kayıt ilçe dosyasında yoksa reviews_database.json'daki hali kullanılır.
+    function getRec(ilSlug, ilceSlug, id) {
+      const dd = distData.get(distKey(ilSlug, ilceSlug));
+      if (dd) {
+        if (dd.objs.has(id)) return dd.objs.get(id);
+        const r = dd.raw.get(id);
+        if (r) { const o = sanitizeRow(r, dd); dd.objs.set(id, o); if (o) return o; }
+      }
+      const l = legacyById.get(id);
+      return (l && (!dd || !dd.raw.has(id))) ? l : null;
+    }
+    function legacyToRec(b) {
+      const prov = provByNorm.get(norm(b.city));
+      const d = prov && prov.districts.find(x => norm(x.name) === norm(b.district));
+      const byLabel = manifest && manifest.categories.find(c => c.label === b.categoryName);
+      const cat = byLabel ? byLabel.key : (b.category === 'fırın' ? 'firin' : (/^[a-z0-9_-]{1,32}$/.test(b.category) ? b.category : 'isletme'));
+      const num = v => (typeof v === 'number' && isFinite(v)) ? v : null;
+      let lat = num(b.lat), lon = num(b.lng);
+      if (lat === null || lon === null || Math.abs(lat) > 90 || Math.abs(lon) > 180) { lat = null; lon = null; }
+      return { id: b.id, name: b.name.slice(0, 200), cat, lat, lon, addr: b.address.slice(0, 300), mahalle: null, phone: null, web: null, hours: null, status: null,
+        rating: b.rating, reviews: b.reviews, accessed: 0, analyzed: 0, src: 'google-manuel', srcId: String(b.maps_url), updated: sStr(b.last_updated, 40),
+        verified: sStr(b.verifiedAt, 40), rel: 'dogrulandi', il: prov ? prov.name : b.city, ilSlug: prov ? prov.slug : null, ilce: d ? d.name : b.district, ilceSlug: d ? d.slug : null, legacy: b };
+    }
+
+    // Yazım hatası toleransı: Levenshtein (üst sınırlı, iki satırlı). lev() eski imzayla korunur.
+    function levMax(a, b, max) {
+      if (Math.abs(a.length - b.length) > max) return max + 1;
+      let prev = new Array(b.length + 1), cur = new Array(b.length + 1);
+      for (let j = 0; j <= b.length; j++) prev[j] = j;
+      for (let i = 1; i <= a.length; i++) {
+        cur[0] = i; let best = i;
+        for (let j = 1; j <= b.length; j++) {
+          const v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charCodeAt(i - 1) === b.charCodeAt(j - 1) ? 0 : 1));
+          cur[j] = v; if (v < best) best = v;
+        }
+        if (best > max) return max + 1;
+        const t = prev; prev = cur; cur = t;
+      }
+      return prev[b.length];
+    }
+    function lev(a, b) { return levMax(a, b, Math.max(a.length, b.length)); }
+    const fuzzyLimit = t => t.length >= 5 ? 2 : 1;
+    // Eski doğrulanmış kayıtlar içinden benzer ad (veri üretmez).
     function similarBusinesses(q) {
       const qt = norm(q).split(/\s+/).filter(t => t.length >= 3);
       if (!qt.length) return [];
@@ -448,40 +856,95 @@
         const words = norm(`${b.name} ${b.district} ${c}`).split(/[^a-z0-9]+/).filter(Boolean);
         let total = 0;
         for (const t of qt) {
-          const best = Math.min(...words.map(w => lev(t, w)));
-          if (best > (t.length >= 5 ? 2 : 1)) return;
+          const best = Math.min(...words.map(w => levMax(t, w, 3)));
+          if (best > fuzzyLimit(t)) return;
           total += best;
         }
-        out.push({ b: { ...b, city: c }, total });
+        out.push({ b: legacyById.get(b.id), total });
       }));
-      return out.sort((x, y) => x.total - y.total).slice(0, 3).map(x => x.b);
+      return out.filter(x => x.b).sort((x, y) => x.total - y.total).slice(0, 3).map(x => x.b);
+    }
+    // İl içi sözcük dağarcığı (yalnız yazım düzeltmesi gerektiğinde, bir kez kurulur).
+    function provVocab(pd) {
+      if (pd.vocab) return pd.vocab;
+      const v = new Map();
+      const add = s => { for (const w of s.split(/[^\p{L}\p{N}]+/u)) if (w.length >= 3) v.set(w, (v.get(w) || 0) + 1); };
+      pd.nm.forEach(add); pd.ilceNorm.forEach(add); pd.catNorm.forEach(add);
+      return (pd.vocab = v);
+    }
+    // Sonuç azsa: her sözcük için dağarcıktaki en yakın sözcükler (uzunluk farkı sınırlı aday kümesi).
+    function fuzzyCorrections(pd, q) {
+      const toks = norm(q).split(/\s+/).filter(Boolean).slice(0, 6);
+      if (!toks.length) return [];
+      const vocab = provVocab(pd), words = [...vocab.keys()];
+      let variants = [[]];
+      let changed = false;
+      for (const t of toks) {
+        let alts;
+        if (t.length < 3 || (vocab.get(t) || 0) >= 3 || pd.provNorm.includes(t)) alts = [t];   // çok seyrek sözcük de yazım hatası olabilir
+        else {
+          const lim = fuzzyLimit(t), cand = [];
+          for (const w of words) {
+            if (Math.abs(w.length - t.length) > lim) continue;
+            const d = levMax(t, w, lim);
+            if (d <= lim && d > 0) cand.push([d, -vocab.get(w), w]);
+          }
+          cand.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+          if (cand.length) { alts = cand.slice(0, 3).map(x => x[2]); changed = true; }
+          else if (words.some(w => w.includes(t))) alts = [t];
+          else return [];
+        }
+        variants = variants.flatMap(v => alts.map(a => [...v, a])).slice(0, 6);
+      }
+      if (!changed) return [];
+      const out = [];
+      for (const v of variants) {
+        const text = v.join(' ');
+        const rows = filterRows(pd, text, true);
+        if (rows.length) out.push({ q: text, count: rows.length, rows: rows.slice(0, 4) });
+        if (out.length >= 3) break;
+      }
+      return out;
     }
 
-    function getCategoryMeta(cat) {
-      return categoryInfo[cat] || { name: "İşletme", icon: categoryInfo.isletme.icon };
+    function mapQuery(r) {
+      if (r.src !== 'google-manuel' && r.lat !== null && r.lat !== undefined) return `${r.lat},${r.lon}`;
+      if (r.addr) return `${r.name}, ${r.addr}`;
+      return `${r.name}, ${r.ilce}, ${r.il}`;
     }
+    function getGoogleMapsUrl(r) { return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery(r))}`; }
+    function getGoogleMapsEmbedUrl(r) { return `https://maps.google.com/maps?q=${encodeURIComponent(mapQuery(r))}&t=&z=${r.lat != null && r.src !== 'google-manuel' ? 16 : 15}&ie=UTF8&iwloc=&output=embed`; }
 
-    function getGoogleMapsUrl(biz) {
-      const q = biz.address ? `${biz.name}, ${biz.address}` : `${biz.name}, ${biz.district}, ${biz.city || currentCity}`;
-      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
-    }
-
-    function getGoogleMapsEmbedUrl(biz) {
-      const q = biz.address ? `${biz.name}, ${biz.address}` : `${biz.name}, ${biz.district}, ${biz.city || currentCity}`;
-      return `https://maps.google.com/maps?q=${encodeURIComponent(q)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
-    }
-
-    // Check & Sync GitHub Data if available
     function updateCoverageText() {
       const all = Object.values(curatedDatabase).flat();
-      const cEl = document.getElementById('coverageText');
-      if (cEl) cEl.innerText = `Şu an ${Object.keys(curatedDatabase).filter(k => curatedDatabase[k].length).length} ilde ${all.length} işletmenin doğrulanmış puan ve adres bilgisi var`;
-      const tEl = document.getElementById('syncText');
-      if (tEl && !tEl.dataset.live) tEl.innerText = `Doğrulanmış veri seti · ${all.length} işletme`;
+      const cEl = $('coverageText');
+      if (cEl) {
+        if (manifest && manifest.totals.businesses !== null) {
+          const t = manifest.totals;
+          cEl.textContent = `${nf(t.provinces ?? provinces.length)} il ve ${nf(t.districts ?? 0)} ilçede ${nf(t.businesses)} işletme kaydı (OpenStreetMap). Puan ve yorum analizi yalnız gerçek kaynağı olan işletmelerde gösterilir`;
+        } else cEl.textContent = `Şu an ${Object.keys(curatedDatabase).filter(k => curatedDatabase[k].length).length} ilde ${all.length} işletmenin elle doğrulanmış adres bilgisi var`;
+      }
+      const tEl = $('syncText');
+      if (tEl) tEl.textContent = (manifest && manifest.totals.businesses !== null) ? `${nf(manifest.totals.businesses)} işletme · veri tarihi ${dataDateText() || 'kayıtlı değil'}` : `Doğrulanmış veri seti · ${all.length} işletme`;
+    }
+    function dataDateText() {
+      if (!manifest) return '';
+      const osm = sourceInfo('osm');
+      return fmtDate(osm && osm.snapshot) || fmtDate(manifest.generated_at);
+    }
+    function updateFooter() {
+      const el = $('footerData'); if (!el) return;
+      // Atıf: manifest'teki tüm kaynakların attribution alanları (OSM satırı ayrıca sabit ve zorunludur).
+      const fa = $('footerAttr');
+      if (fa) fa.innerHTML = (manifest ? manifest.sources : []).filter(s => s.attribution && s.key !== 'osm').map(s => {
+        const t = `${esc(s.attribution)}${s.license ? ' (' + esc(s.license) + ')' : ''}`;
+        return s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-700 underline underline-offset-2">${t}</a>` : `<span class="font-semibold text-slate-700">${t}</span>`;
+      }).join(' · ');
+      if (!manifest || manifest.totals.businesses === null) { el.textContent = 'Veri özeti yüklenemedi.'; return; }
+      el.textContent = `Veri tarihi: ${dataDateText() || 'kayıtlı değil'} · Toplam ${nf(manifest.totals.businesses)} işletme · ${nf(manifest.totals.provinces ?? provinces.length)} il`;
     }
 
-    // Dinamik veri: yalnızca ./reviews_database.json okunur. Geçersiz/bozuk/eksik adresli kayıtlar atılır,
-    // aynı id yerel doğrulanmış kaydı ezmez. Rozet yalnızca en az bir geçerli kayıt eklenirse değişir.
+    // Eski akış: ./reviews_database.json. Geçersiz/bozuk/eksik adresli kayıtlar atılır, aynı id tek kez alınır.
     async function checkGithubData() {
       try {
         const res = await fetch('./reviews_database.json', { cache: 'no-cache' });
@@ -489,270 +952,511 @@
         const data = await res.json();
         if (!data || typeof data !== 'object' || Array.isArray(data)) return;
         const known = new Set(Object.values(curatedDatabase).flat().map(b => b.id));
-        let added = 0;
         Object.keys(data).forEach(cityName => {
-          if (!Array.isArray(data[cityName]) || !turkeyDistricts[cityName]) return;
+          if (!Array.isArray(data[cityName])) return;
+          const prov = provByNorm.get(norm(cityName));
+          if (provinces.length && !prov) return;
+          const city = prov ? prov.name : cityName.slice(0, 60);
           data[cityName].forEach(raw => {
-            const biz = sanitizeBiz(raw, cityName);
+            const biz = sanitizeBiz(raw, city);
             if (!biz || known.has(biz.id)) return;
+            biz.city = city;
             known.add(biz.id);
-            (curatedDatabase[cityName] = curatedDatabase[cityName] || []).push(biz);
-            added++;
+            (curatedDatabase[city] = curatedDatabase[city] || []).push(biz);
+            const rec = legacyToRec(biz);
+            legacyById.set(biz.id, rec);
+            if (biz.rating !== null) ratingMap.set(biz.id, { rating: biz.rating, reviews: biz.reviews });
           });
         });
-        if (added > 0) {
-          const text = document.getElementById('syncText'), dot = document.getElementById('syncDot');
-          if (text) { text.dataset.live = '1'; text.innerText = `Doğrulanmış veri seti · ${added} işletme`; }
-          if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
-          updateCoverageText();
-          renderDisplay();
-        }
       } catch (e) {
-        // JSON yok/bozuk: yerel doğrulanmış veri seti ile devam edilir.
+        // JSON yok/bozuk: yalnız yeni veri katmanı ile devam edilir.
       }
     }
 
-    // Populate City Select
-    const citySelect = document.getElementById('mainCitySelect');
-    cities81.forEach(c => {
-      const opt = document.createElement('option');
-      opt.value = c;
-      opt.innerText = c;
-      if (c === currentCity) opt.selected = true;
-      citySelect.appendChild(opt);
-    });
-
-    function updateDistrictDatalist() {
-      const datalist = document.getElementById('districtDatalist');
-      if (!datalist) return;
-      datalist.innerHTML = "";
-      (turkeyDistricts[currentCity] || []).forEach(d => {
+    // ---- Seçim denetimleri ----
+    const citySelect = $('mainCitySelect');
+    function fillCitySelect() {
+      citySelect.innerHTML = '';
+      const o0 = document.createElement('option'); o0.value = ''; o0.textContent = provinces.length ? 'İl seçin' : 'İl listesi yüklenemedi';
+      citySelect.appendChild(o0);
+      provinces.forEach(p => {
         const opt = document.createElement('option');
-        opt.value = d;
+        opt.value = p.name; opt.textContent = `${p.name} (${nf(p.count)})`;
+        citySelect.appendChild(opt);
+      });
+    }
+    function updateDistrictDatalist() {
+      const datalist = $('districtDatalist');
+      if (!datalist) return;
+      datalist.innerHTML = '';
+      (state.prov ? state.prov.districts : []).forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d.name; opt.label = `${nf(d.count)} işletme`;
         datalist.appendChild(opt);
       });
     }
+    function buildCategoryTabs() {
+      const box = $('catTabs'); if (!box) return;
+      const cats = [{ key: 'all', label: 'Tüm Mekanlar' }].concat(manifest ? manifest.categories : []);
+      box.innerHTML = cats.map(c => `
+        <button type="button" data-cat="${esc(c.key)}" aria-pressed="false" class="cat-tab py-3 px-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-900 whitespace-nowrap transition cursor-pointer flex items-center space-x-1.5 shrink-0">
+          <span class="text-slate-400">${c.key === 'all' ? ic('M4 6h16M4 12h16M4 18h7') : getCategoryMeta(c.key).icon}</span>
+          <span>${esc(c.label)}</span>
+          <span data-count class="text-[10px] font-semibold text-slate-400 tabular-nums"></span>
+        </button>`).join('');
+    }
+    function scopeCounts() {
+      const out = { all: 0 };
+      if (!state.prov) { legacyById.forEach(r => { out.all++; out[r.cat] = (out[r.cat] || 0) + 1; }); return out; }
+      const pd = provData.get(state.prov.slug); if (!pd) return null;
+      const key = state.ilce + '|' + pd.ids.length;
+      if (pd.countsKey !== key) {
+        const a = new Array(pd.cats.length).fill(0), want = state.ilce ? pd.ilceSlugs.indexOf(state.ilce) : -1;
+        let all = 0;
+        if (!state.ilce || want >= 0) for (let i = 0; i < pd.ids.length; i++) { if (want >= 0 && pd.ii[i] !== want) continue; a[pd.ci[i]]++; all++; }
+        pd.counts = { all }; pd.cats.forEach((k, i) => { pd.counts[k] = a[i]; }); pd.countsKey = key;
+      }
+      return pd.counts;
+    }
+    function updateTabs() {
+      const counts = scopeCounts();
+      document.querySelectorAll('#catTabs .cat-tab').forEach(t => {
+        const on = t.dataset.cat === state.cat;
+        t.classList.toggle('active', on); t.classList.toggle('border-slate-900', on); t.classList.toggle('text-slate-900', on); t.classList.toggle('font-semibold', on);
+        t.classList.toggle('border-transparent', !on); t.classList.toggle('text-slate-500', !on); t.classList.toggle('font-medium', !on);
+        t.setAttribute('aria-pressed', on ? 'true' : 'false');
+        const c = t.querySelector('[data-count]');
+        if (c) c.textContent = counts ? nf(counts[t.dataset.cat] || 0) : '';
+      });
+    }
+    function syncControls() {
+      citySelect.value = state.prov ? state.prov.name : '';
+      const di = $('districtInput');
+      if (di.dataset.prov !== (state.prov ? state.prov.slug : '')) { di.dataset.prov = state.prov ? state.prov.slug : ''; updateDistrictDatalist(); }
+      const d = state.prov && state.ilce ? state.prov.districts.find(x => x.slug === state.ilce) : null;
+      if (document.activeElement !== di || (d && norm(di.value) !== norm(d.name))) di.value = d ? d.name : (document.activeElement === di ? di.value : '');
+      di.placeholder = state.prov ? `İlçe (${state.prov.districts.length}) seç veya yaz...` : 'Önce il seçin';
+      const si = $('customSearchInput');
+      if (document.activeElement !== si) si.value = state.q;
+      $('sortSelect').value = state.sort;
+    }
 
-    // Search query parser (strips district/city prefix so user can type "Muratpaşa Köfteci" -> "Köfteci")
+    // Arama sorgusu: tam il/ilçe adı ya da "il ad" öneki tanınır.
     function parseSearchQuery(rawQuery) {
-      let q = rawQuery.trim();
-      let detectedCity = currentCity;
-      let detectedDistrict = currentDistrict;
-      let cleanName = q;
-      const qLower = norm(q);
+      const q = rawQuery.trim(), qn = norm(q).replace(/\s+/g, ' ');
+      const p = provByNorm.get(qn);
+      if (p) return { type: 'il', prov: p };
+      const pool = state.prov ? [state.prov, ...provinces.filter(x => x !== state.prov)] : provinces;
+      for (const pr of pool) {
+        const d = pr.districts.find(x => norm(x.name) === qn && x.slug !== 'bilinmeyen-ilce');
+        if (d) return { type: 'ilce', prov: pr, district: d };
+      }
+      for (const pr of provinces) if (qn.startsWith(norm(pr.name) + ' ')) return { type: 'ad', prov: pr, name: q };
+      return { type: 'ad', prov: null, name: q };
+    }
 
-      for (const [cName, dList] of Object.entries(turkeyDistricts)) {
-        const exactD = dList.find(d => norm(d) === qLower);
-        if (exactD) {
-          return { isOnlyDistrict: true, city: cName, district: exactD, name: "" };
+    // ---- Liste görünümü: süzme + sıralama (il dizini üzerinde; ilçe dosyası gerekmez) ----
+    function filterRows(pd, q) {
+      const ilceIdx = state.ilce ? pd.ilceSlugs.indexOf(state.ilce) : -1;
+      const catIdx = state.cat === 'all' ? -1 : pd.cats.indexOf(state.cat);
+      if ((state.ilce && ilceIdx < 0) || (state.cat !== 'all' && catIdx < 0)) return [];
+      const qn = norm(q).trim().replace(/\s+/g, ' ');
+      const toks = qn.length >= 2 ? qn.split(' ').slice(0, 8) : [];
+      const { order, nm, ii, ci } = pd, flat = [];
+      if (!toks.length) {
+        for (let k = 0; k < order.length; k++) { const i = order[k]; if ((ilceIdx < 0 || ii[i] === ilceIdx) && (catIdx < 0 || ci[i] === catIdx)) flat.push(i); }
+        return flat;
+      }
+      // Önce katlanmış alt dize: her sözcük adda, ilçe adında, kategori adında ya da il adında geçmeli.
+      const hits = toks.map(t => ({ t, prov: pd.provNorm.includes(t), ilce: pd.ilceNorm.map(n => n.includes(t)), cat: pd.catNorm.map(n => n.includes(t)) }));
+      const tiers = [[], [], [], []];
+      for (let k = 0; k < order.length; k++) {
+        const i = order[k];
+        if ((ilceIdx >= 0 && ii[i] !== ilceIdx) || (catIdx >= 0 && ci[i] !== catIdx)) continue;
+        const name = nm[i]; let allName = true, ok = true;
+        for (const h of hits) {
+          if (name.includes(h.t)) continue;
+          allName = false;
+          if (!(h.prov || h.ilce[ii[i]] || h.cat[ci[i]])) { ok = false; break; }
         }
+        if (!ok) continue;
+        flat.push(i);
+        tiers[name === qn ? 0 : name.startsWith(qn) ? 1 : allName ? 2 : 3].push(i);
       }
-
-      if (currentDistrict && qLower.startsWith(norm(currentDistrict))) {
-        cleanName = q.slice(currentDistrict.length).trim().replace(/^[-–—:,/]\s*/, '').trim();
-      } else if (currentCity && qLower.startsWith(norm(currentCity))) {
-        cleanName = q.slice(currentCity.length).trim().replace(/^[-–—:,/]\s*/, '').trim();
-      }
-
-      if (cleanName === q) {
-        for (const [cName, dList] of Object.entries(turkeyDistricts)) {
-          for (const d of dList) {
-            if (qLower.startsWith(norm(d) + " ")) {
-              detectedDistrict = d;
-              detectedCity = cName;
-              cleanName = q.slice(d.length).trim().replace(/^[-–—:,/]\s*/, '').trim();
-              break;
-            }
-          }
-          if (cleanName !== q) break;
-          if (qLower.startsWith(norm(cName) + " ")) {
-            detectedCity = cName;
-            cleanName = q.slice(cName.length).trim().replace(/^[-–—:,/]\s*/, '').trim();
-            break;
-          }
-        }
-      }
-
-      if (!cleanName) cleanName = q;
-      cleanName = cleanName.charAt(0).toUpperCase() + cleanName.slice(1);
-      return { isOnlyDistrict: false, city: detectedCity, district: detectedDistrict, name: cleanName };
+      flat.tiers = tiers;
+      return flat;
     }
-
-    function getCityBusinesses(city, districtFilter = "") {
-      let baseList = curatedDatabase[city] ? [...curatedDatabase[city]] : [];
-      if (districtFilter) {
-        return baseList.filter(b => norm(b.district) === norm(districtFilter));
-      }
-      return baseList;
+    function ratedFirst(arr, idOf, mode) {
+      if (!ratingMap.size) return arr;
+      const rated = [], rest = [];
+      for (const x of arr) { const r = ratingMap.get(idOf(x)); if (r && (mode !== 'yorum' || r.reviews !== null)) rated.push([x, r]); else rest.push(x); }
+      if (!rated.length) return arr;
+      rated.sort((a, b) => mode === 'puan' ? (b[1].rating - a[1].rating) || ((b[1].reviews || 0) - (a[1].reviews || 0)) : ((b[1].reviews || 0) - (a[1].reviews || 0)) || (b[1].rating - a[1].rating));
+      return rated.map(x => x[0]).concat(rest);
     }
-
-    // Update Auto-Suggestions box
-    function hideSuggestions() {
-      const box = document.getElementById('searchSuggestionsBox');
-      if (box) box.classList.add('hidden');
-      const inp = document.getElementById('customSearchInput');
-      if (inp) inp.setAttribute('aria-expanded', 'false');
-    }
-    function showSuggestions() {
-      const box = document.getElementById('searchSuggestionsBox');
-      if (box) box.classList.remove('hidden');
-      const inp = document.getElementById('customSearchInput');
-      if (inp) inp.setAttribute('aria-expanded', 'true');
-    }
-
-    function updateSuggestions() {
-      const box = document.getElementById('searchSuggestionsBox');
-      const list = document.getElementById('suggestionsList');
-      const header = document.getElementById('suggestionsHeader');
-      if (!box || !list) return;
-
-      const candidates = getCityBusinesses(currentCity, currentDistrict);
-      if (candidates.length === 0) {
-        hideSuggestions();
-        return;
+    // "Önerilen" sırada elle doğrulanmış kayıtlar öne alınır.
+    const pinFirst = (arr, idOf) => { if (!legacyById.size) return arr; const a = [], b = []; for (const x of arr) (legacyById.has(idOf(x)) ? a : b).push(x); return a.length ? a.concat(b) : arr; };
+    function computeView() {
+      if (!state.prov) {
+        let list = [...legacyById.values()];
+        if (state.cat !== 'all') list = list.filter(r => r.cat === state.cat);
+        const toks = state.q.length >= 2 ? norm(state.q).split(/\s+/).filter(Boolean) : [];
+        if (toks.length) list = list.filter(r => { const h = norm(`${r.name} ${r.ilce} ${r.il} ${catLabel(r.cat)} ${r.legacy.categoryName || ''}`); return toks.every(t => h.includes(t)); });
+        if (state.sort === 'ad') list.sort((a, b) => norm(a.name) < norm(b.name) ? -1 : 1);
+        else if (state.sort !== 'onerilen') list = ratedFirst(list, r => r.id, state.sort);
+        return { mode: 'legacy', list, total: list.length };
       }
-
-      header.innerText = `${currentCity}${currentDistrict ? ' — ' + currentDistrict : ''} · Önerilenler`;
-      list.innerHTML = candidates.slice(0, 4).map(b => `
-        <div data-biz="${esc(b.id)}" role="option" tabindex="0" class="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer group">
-          <div class="flex items-center space-x-3">
-            <div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600 group-hover:bg-slate-900 group-hover:text-white transition">
-              ${getCategoryMeta(b.category).icon}
-            </div>
-            <div>
-              <h4 class="text-xs font-bold text-slate-900">${esc(b.name)}</h4>
-              <p class="text-[11px] text-slate-400 font-medium">${esc(b.district)}, ${esc(b.city)} • ${esc(getCategoryMeta(b.category).name)}</p>
-            </div>
-          </div>
-          <div class="text-right">
-            <span class="text-xs font-black text-slate-900 block">${esc(b.rating)} ★</span>
-            <span class="text-[10px] text-slate-400">${esc(b.reviews)} Yorum</span>
-          </div>
-        </div>
-      `).join('');
-
-      showSuggestions();
+      const pd = provData.get(state.prov.slug);
+      const flat = filterRows(pd, state.q), idOf = i => pd.ids[i];
+      let rows;
+      if (state.sort === 'ad') rows = flat;
+      else if (state.sort === 'onerilen') rows = flat.tiers ? [].concat(...flat.tiers.map(t => pinFirst(ratedFirst(t, idOf, 'onerilen'), idOf))) : pinFirst(ratedFirst(flat, idOf, 'onerilen'), idOf);
+      else rows = ratedFirst(flat, idOf, state.sort);
+      return { mode: 'prov', pd, rows, total: rows.length };
     }
+    function itemAt(view, k) {
+      if (view.mode === 'legacy') { const r = view.list[k]; return { id: r.id, name: r.name, il: r.il, ilSlug: r.ilSlug || '', ilce: r.ilce, ilceSlug: r.ilceSlug || '', cat: r.cat, rec: r }; }
+      const pd = view.pd, i = view.rows[k], a = pd.ii[i];
+      return { id: pd.ids[i], name: pd.names[i], il: pd.prov.name, ilSlug: pd.prov.slug, ilce: pd.ilceNames[a], ilceSlug: pd.ilceSlugs[a], cat: pd.cats[pd.ci[i]],
+        rec: getRec(pd.prov.slug, pd.ilceSlugs[a], pd.ids[i]) };
+    }
+    const bizAttrs = it => `data-biz="${esc(it.id)}" data-il="${esc(it.ilSlug)}" data-ilce="${esc(it.ilceSlug)}"`;
+    const inCompare = id => compareList.some(r => r.id === id);
 
-    function renderDisplay() {
-      let list = [];
-      const title = document.getElementById('currentLocationTitle');
-      const sub = document.getElementById('currentLocationSub');
-      const count = document.getElementById('bizCountDisplay');
-      const grid = document.getElementById('businessesGrid');
-      const aiSection = document.getElementById('aiDetailSection');
-
-      if (customSearchResults) {
-        list = customSearchResults;
-        title.innerText = `"${clip(document.getElementById('customSearchInput').value.trim())}" Arama Sonuçları`;
-        sub.innerText = "Doğrulanmış Google Haritalar mekan değerlendirmeleri";
-      } else {
-        const allBiz = getCityBusinesses(currentCity, currentDistrict);
-        list = currentCategory === "all" ? allBiz : allBiz.filter(b => b.category === currentCategory);
-        title.innerText = `${currentCity}${currentDistrict ? ' — ' + currentDistrict : ''} İşletmeleri`;
-        sub.innerText = "Google Haritalar'dan doğrulanan puan, yorum sayısı ve adres";
-      }
-
-      count.innerText = `${list.length} İşletme`;
-
-      if (list.length === 0) {
-        const searchVal = clip(document.getElementById('customSearchInput').value.trim());
-        const similar = customSearchResults !== null && searchVal.length > 0 ? similarBusinesses(searchVal) : [];
-        const isCustomEmpty = customSearchResults !== null && searchVal.length > 0;
-        const catName = currentCategory === 'all' ? 'Tüm Mekanlar' : getCategoryMeta(currentCategory).name;
-        const mapSearchQuery = isCustomEmpty
-          ? `${searchVal}${currentDistrict ? ', ' + currentDistrict : ''}, ${currentCity}`
-          : `${currentCity} ${currentDistrict || ''} ${currentCategory === 'all' ? 'popüler mekanlar' : currentCategory}`.trim();
-        const liveMapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapSearchQuery)}`;
-        const liveMapEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(mapSearchQuery)}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
-
-        grid.innerHTML = `
-          <div class="col-span-full bg-white p-8 sm:p-10 rounded-3xl diffused-shadow border border-slate-100 text-center space-y-5">
-            <div class="w-12 h-12 bg-slate-100 text-slate-700 rounded-2xl flex items-center justify-center mx-auto text-xl font-bold">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            </div>
-            <div class="space-y-1.5">
-              <h3 class="text-base font-bold text-slate-900">${isCustomEmpty ? `"${esc(searchVal)}" — Doğrulanmış Veri Bulunamadı` : `${esc(currentCity)}${currentDistrict ? ' — ' + esc(currentDistrict) : ''} (${esc(catName)})`}</h3>
-              <p class="text-xs text-slate-500 max-w-lg mx-auto leading-relaxed">
-                ${isCustomEmpty
-                  ? 'Bu işletme için henüz kazınmış/doğrulanmış bir Google Haritalar yorum veri seti bulunmuyor (hiç yorumu olmayan veya sisteme henüz eklenmemiş işletmeler için yapay puan ve sahte yorum üretilmez). Gerçek konumu ve güncel durumu doğrudan Google Haritalar üzerinden kontrol edebilirsiniz.'
-                  : 'Bu bölgede henüz doğrulanmamış işletmeler için hayali veri üretilmez. Bölgedeki tüm gerçek işletmeleri ve güncel yorumları doğrudan Google Haritalar üzerinde inceleyebilirsiniz.'}
-              </p>
-            </div>
-            ${similar.length ? `
-            <div class="pt-1 space-y-2">
-              <p class="text-xs font-semibold text-slate-600">Bunu mu demek istediniz?</p>
-              <div class="flex flex-wrap justify-center gap-2">
-                ${similar.map(x => `<button type="button" data-biz="${esc(x.id)}" data-city="${esc(x.city)}" class="px-3.5 py-2 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-semibold rounded-xl border border-slate-200/70 transition">${esc(x.name)} <span class="text-slate-400 font-normal">· ${esc(x.district)}, ${esc(x.city)}</span></button>`).join('')}
-              </div>
-            </div>` : ''}
-            <div class="pt-1">
-              <a href="${liveMapUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center space-x-2 px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-xl shadow-sm transition">
-                <span>Google Haritalar'da Canlı Gör</span>
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-              </a>
-            </div>
-            ${isCustomEmpty ? `
-            <div class="w-full h-64 rounded-2xl overflow-hidden border border-slate-100 mt-4">
-              <iframe src="${liveMapEmbedUrl}" title="Google Haritalar arama sonucu" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-            </div>` : ''}
-          </div>
-        `;
-        if (aiSection) aiSection.style.display = 'none';
-        return;
-      }
-
-      if (aiSection) aiSection.style.display = 'block';
-
-      grid.innerHTML = list.map(b => {
-        const mapsUrl = getGoogleMapsUrl(b);
-        const meta = getCategoryMeta(b.category);
-        return `
-        <div data-biz="${esc(b.id)}" class="bg-white p-6 rounded-3xl diffused-shadow border border-slate-100 card-hover flex flex-col justify-between space-y-4 cursor-pointer group">
+    function cardInner(it, n, pending) {
+      const r = it.rec, meta = getCategoryMeta(r ? r.cat : it.cat), rt = r ? (r.rating !== null ? r : null) : ratingMap.get(it.id);
+      const mapsUrl = getGoogleMapsUrl(r || { name: it.name, ilce: it.ilce, il: it.il, lat: null, addr: null });
+      const info = r ? esc((r.legacy && r.legacy.highlight) || r.addr || r.mahalle || 'Adres verisi yok')
+        : (pending ? 'Adres bilgisi yükleniyor…' : 'Adres ve iletişim bilgisi rapor açıldığında yüklenir.');
+      const cmp = inCompare(it.id);
+      return `
           <div>
             <div class="flex items-start justify-between gap-2">
-              <div class="flex items-center space-x-1.5 text-xs text-slate-500 font-medium">
+              <div class="flex items-center space-x-1.5 text-xs text-slate-500 font-medium min-w-0">
+                <span class="text-slate-300 tabular-nums">${n}</span>
                 <span class="text-slate-400">${meta.icon}</span>
-                <span>${meta.name}</span>
+                <span class="truncate">${esc(meta.name)}</span>
               </div>
-              <div class="flex items-center space-x-1 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100">
-                <span class="text-amber-500 text-xs">★</span>
-                <span class="text-xs font-bold text-slate-900">${esc(b.rating)}</span>
-              </div>
+              ${rt ? `<div class="flex items-center space-x-1 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100 shrink-0"><span class="text-amber-500 text-xs">★</span><span class="text-xs font-bold text-slate-900">${esc(rt.rating)}</span></div>`
+                   : (r ? `<span class="text-[10px] font-medium text-slate-400 bg-slate-50 px-2 py-1 rounded-lg border border-slate-100 shrink-0">Puan verisi yok</span>` : '')}
             </div>
-
-            <h3 class="font-extrabold text-slate-900 text-base mt-2.5 group-hover:text-slate-700 transition flex items-center justify-between">
-              <span>${esc(b.name)}</span>
-            </h3>
-
-            <p class="text-xs text-slate-400 mt-1 flex items-center space-x-1.5">
-              <span>${esc(b.district)}, ${esc(b.city || currentCity)}</span>
-              <span>•</span>
-              <span class="font-medium text-slate-600">${esc(b.reviews)} Yorum</span>
+            <h3 class="font-extrabold text-slate-900 text-base mt-2.5 group-hover:text-slate-700 transition"><span>${esc(it.name)}</span></h3>
+            <p class="text-xs text-slate-400 mt-1 flex flex-wrap items-center gap-x-1.5">
+              <span>${esc(it.ilce)}, ${esc(it.il)}</span>
+              ${rt && rt.reviews !== null ? `<span>•</span><span class="font-medium text-slate-600">${esc(nf(rt.reviews))} Yorum</span>` : ''}
             </p>
-
-            <div class="mt-3 p-3 bg-slate-50 rounded-xl text-xs text-slate-600 font-normal leading-relaxed border border-slate-100/80">
-              ${esc(b.highlight || b.address)}
-            </div>
+            <div class="mt-3 p-3 bg-slate-50 rounded-xl text-xs text-slate-600 font-normal leading-relaxed border border-slate-100/80" style="overflow-wrap:anywhere">${info}</div>
+            ${r && r.accessed > 0 ? `<p class="mt-2 text-[11px] font-semibold text-emerald-700">${esc(sampleText(r))}</p>` : ''}
           </div>
-
-          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
-            <button type="button" data-biz="${esc(b.id)}" class="py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-xs transition flex items-center justify-center space-x-1.5 cursor-pointer">
-              <span>Raporu Aç</span>
-            </button>
-            <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold rounded-xl text-xs transition flex items-center justify-center space-x-1.5 border border-slate-200/80 cursor-pointer">
-              <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-              <span>Harita</span>
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100">
+            <button type="button" ${bizAttrs(it)} class="py-2.5 px-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl text-xs transition flex items-center justify-center cursor-pointer"><span>Raporu Aç</span></button>
+            <a href="${esc(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="tap py-2.5 px-2 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold rounded-xl text-xs transition flex items-center justify-center space-x-1 border border-slate-200/80 cursor-pointer">
+              <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">${PIN_PATH}</svg><span>Harita</span>
             </a>
-          </div>
-        </div>`;
-      }).join('');
+            <button type="button" data-act="cmp" ${bizAttrs(it)} aria-pressed="${cmp}" class="py-2.5 px-2 ${cmp ? 'bg-slate-200 text-slate-900' : 'bg-slate-50 text-slate-700'} hover:bg-slate-100 font-semibold rounded-xl text-xs transition flex items-center justify-center border border-slate-200/80 cursor-pointer"><span>${cmp ? 'Seçildi' : 'Karşılaştır'}</span></button>
+          </div>`;
+    }
+    function cardHTML(it, n, pending) {
+      const sel = state.selKey && state.selKey.id === it.id;
+      return `<div ${bizAttrs(it)} data-n="${n}" class="biz-card bg-white p-6 rounded-3xl diffused-shadow border ${sel ? 'border-slate-400' : 'border-slate-100'} card-hover flex flex-col justify-between space-y-4 cursor-pointer group min-w-0">${cardInner(it, n, pending)}</div>`;
+    }
+    const noticeCard = (title, text, extra = '') => `
+      <div class="col-span-full bg-white p-8 sm:p-10 rounded-3xl diffused-shadow border border-slate-100 text-center space-y-4" role="status">
+        <div class="w-12 h-12 bg-slate-100 text-slate-700 rounded-2xl flex items-center justify-center mx-auto"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">${PIN_PATH}</svg></div>
+        <div class="space-y-1.5"><h3 class="text-base font-bold text-slate-900">${title}</h3><p class="text-xs text-slate-500 max-w-lg mx-auto leading-relaxed">${text}</p></div>${extra}
+      </div>`;
+    const retryBtn = act => `<div><button type="button" data-act="${act}" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-xl shadow-sm transition cursor-pointer">Yeniden dene</button></div>`;
+    const coreErrorCard = () => noticeCard('Veri dizini yüklenemedi', 'İl ve kategori listesi alınamadı. İnternet bağlantınızı denetleyip yeniden deneyin. Bu durumda hiçbir işletme verisi uydurulmaz.', retryBtn('retry-core'));
 
-      if (list.length > 0) selectBusiness(list[0].id, false);
+    function setListHeader(total) {
+      const title = $('currentLocationTitle'), sub = $('currentLocationSub'), count = $('bizCountDisplay');
+      const d = state.prov && state.ilce ? state.prov.districts.find(x => x.slug === state.ilce) : null;
+      const place = state.prov ? `${state.prov.name}${d ? ' — ' + d.name : ''}` : 'Türkiye geneli';
+      if (state.q.length >= 2) {
+        title.textContent = `"${clip(state.q)}" Arama Sonuçları`;
+        sub.textContent = state.prov ? `${place} içinde ada, ilçeye ve kategoriye göre arandı` : 'Yalnız elle doğrulanmış kayıtlar içinde arandı; tüm işletmelerde aramak için il seçin';
+      } else if (state.prov) {
+        title.textContent = `${place} İşletmeleri`;
+        sub.textContent = `Kaynak: OpenStreetMap${dataDateText() ? ' · veri tarihi ' + dataDateText() : ''}. Puan ve yorum analizi yalnız gerçek kaynağı olan işletmelerde gösterilir.`;
+      } else {
+        title.textContent = 'Türkiye geneli — elle doğrulanmış işletmeler';
+        sub.textContent = (manifest && manifest.totals.businesses !== null) ? `İl seçerek ${nf(manifest.totals.businesses)} işletme içinde arayın. Aşağıdakiler adı ve adresi elle doğrulanmış kayıtlardır.` : 'Adı ve adresi elle doğrulanmış kayıtlar';
+      }
+      count.textContent = total === null ? 'Yükleniyor…' : `${nf(total)} İşletme`;
+    }
+    function renderLoading(text) {
+      setListHeader(null); updateTabs();
+      $('businessesGrid').innerHTML = `<div class="col-span-full bg-white p-8 rounded-3xl diffused-shadow border border-slate-100 text-center text-xs font-medium text-slate-500" role="status">${esc(text)}</div>`;
+      $('loadMoreWrap').hidden = true; $('pageMapWrap').hidden = true; $('listNote').textContent = '';
+    }
+    function renderLoadError(what) {
+      setListHeader(0); updateTabs();
+      $('bizCountDisplay').textContent = 'Yüklenemedi';
+      $('businessesGrid').innerHTML = noticeCard(`${esc(what)} yüklenemedi`, 'Veri dosyası alınamadı (ağ hatası ya da geçici erişim sorunu). Bağlantınızı denetleyip yeniden deneyin. Veri gelmeden hiçbir işletme, puan ya da yorum gösterilmez.', retryBtn('retry'));
+      $('loadMoreWrap').hidden = true; $('pageMapWrap').hidden = true; $('listNote').textContent = '';
     }
 
+    function emptyStateHTML(view) {
+      const searchVal = clip(state.q), isSearch = state.q.length >= 2;
+      const d = state.prov && state.ilce ? state.prov.districts.find(x => x.slug === state.ilce) : null;
+      const catName = state.cat === 'all' ? 'Tüm Mekanlar' : catLabel(state.cat);
+      const place = state.prov ? `${state.prov.name}${d ? ' — ' + d.name : ''}` : 'Türkiye geneli';
+      if (state.routeError) return '';
+      if (!state.prov && !isSearch && !legacyById.size) return noticeCard('İl seçerek başlayın', 'İşletmeleri görmek için yukarıdan bir il seçin. Yalnız seçtiğiniz ilin verisi indirilir.');
+      let similar = '';
+      if (isSearch) {
+        const seen = new Set(), biz = [], terms = [];
+        similarBusinesses(state.q).forEach(r => { if (!seen.has(r.id)) { seen.add(r.id); biz.push({ id: r.id, name: r.name, il: r.il, ilSlug: r.ilSlug || '', ilce: r.ilce, ilceSlug: r.ilceSlug || '' }); } });
+        if (view.mode === 'prov') fuzzyCorrections(view.pd, state.q).forEach(c => {
+          terms.push(c);
+          c.rows.forEach(i => { const it = itemAt({ mode: 'prov', pd: view.pd, rows: [i] }, 0); if (!seen.has(it.id) && biz.length < 6) { seen.add(it.id); biz.push(it); } });
+        });
+        if (biz.length || terms.length) similar = `
+          <div class="pt-1 space-y-2">
+            <p class="text-xs font-semibold text-slate-600">Bunu mu demek istediniz?</p>
+            <div class="flex flex-wrap justify-center gap-2">
+              ${terms.map(t => `<button type="button" data-act="q" data-q="${esc(t.q)}" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition cursor-pointer">${esc(t.q)} <span class="font-normal text-slate-300">· ${esc(nf(t.count))} sonuç</span></button>`).join('')}
+              ${biz.map(x => `<button type="button" ${bizAttrs(x)} class="px-3.5 py-2 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-semibold rounded-xl border border-slate-200/70 transition cursor-pointer">${esc(x.name)} <span class="text-slate-400 font-normal">· ${esc(x.ilce)}, ${esc(x.il)}</span></button>`).join('')}
+            </div>
+          </div>`;
+      }
+      const mapSearchQuery = isSearch ? `${searchVal}${d ? ', ' + d.name : ''}${state.prov ? ', ' + state.prov.name : ''}`
+        : `${state.prov ? state.prov.name : 'Türkiye'} ${d ? d.name : ''} ${state.cat === 'all' ? 'popüler mekanlar' : catName}`.replace(/\s+/g, ' ').trim();
+      const liveMapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapSearchQuery)}`;
+      const liveMapEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(mapSearchQuery)}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
+      const title = isSearch ? `"${esc(searchVal)}" — Doğrulanmış Veri Bulunamadı` : `${esc(place)} (${esc(catName)}) — Doğrulanmış Veri Bulunamadı`;
+      const text = isSearch
+        ? `${esc(place)}${state.cat !== 'all' ? ' · ' + esc(catName) : ''} içinde bu adla eşleşen kayıt yok. Sistemde olmayan işletmeler için yapay kayıt, puan ya da yorum üretilmez. ${state.prov ? 'Başka bir il seçebilir ya da' : 'Tüm işletmelerde aramak için önce il seçebilir ya da'} güncel durumu doğrudan Google Haritalar üzerinden kontrol edebilirsiniz.`
+        : 'Bu il / ilçe / kategori için veri setinde kayıt yok. Hayali işletme üretilmez; bölgedeki işletmeleri doğrudan Google Haritalar üzerinde inceleyebilirsiniz.';
+      return noticeCard(title, text, `${similar}
+        <div class="pt-1">
+          <a href="${esc(liveMapUrl)}" target="_blank" rel="noopener noreferrer" class="tap inline-flex items-center space-x-2 px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-xl shadow-sm transition">
+            <span>Google Haritalar'da Canlı Gör</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          </a>
+        </div>
+        ${isSearch ? `<div class="w-full h-64 rounded-2xl overflow-hidden border border-slate-100 mt-4"><iframe src="${esc(liveMapEmbedUrl)}" title="Google Haritalar arama sonucu" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>` : ''}`);
+    }
+
+    function renderList() {
+      const grid = $('businessesGrid');
+      syncControls();
+      const view = currentView = computeView();
+      setListHeader(view.total); updateTabs();
+      const head = (coreError ? coreErrorCard() : '') + (state.routeError ? noticeCard('Doğrulanmış Veri Bulunamadı', esc(state.routeError)) : '');
+      if (view.total === 0) {
+        grid.innerHTML = head + emptyStateHTML(view);
+        $('loadMoreWrap').hidden = true; $('pageMapWrap').hidden = true; $('listNote').textContent = '';
+        return;
+      }
+      let strip = '';
+      if (view.mode === 'prov' && state.q.length >= 2 && view.total < 3) {
+        const terms = fuzzyCorrections(view.pd, state.q);
+        if (terms.length) strip = `<div class="col-span-full flex flex-wrap items-center gap-2 text-xs text-slate-600"><span class="font-semibold">Bunu mu demek istediniz?</span>${terms.map(t => `<button type="button" data-act="q" data-q="${esc(t.q)}" class="px-3 py-2 bg-white hover:bg-slate-100 text-slate-800 font-semibold rounded-xl border border-slate-200/70 transition cursor-pointer">${esc(t.q)} <span class="font-normal text-slate-400">· ${esc(nf(t.count))} sonuç</span></button>`).join('')}</div>`;
+      }
+      const shown = Math.min(view.total, state.page * PAGE_SIZE);
+      const pend = planEnrichment(view, 0, shown);
+      let html = head + strip;
+      for (let k = 0; k < shown; k++) { const it = itemAt(view, k); html += cardHTML(it, k + 1, pend.keys.has(distKey(it.ilSlug, it.ilceSlug))); }
+      grid.innerHTML = html;
+      view.shown = shown;
+      updateListFooter(view);
+      runEnrichment(view, pend);
+      renderPageMap(view);
+    }
+    function updateListFooter(view) {
+      const left = view.total - view.shown;
+      $('loadMoreWrap').hidden = left <= 0;
+      $('loadMoreBtn').textContent = `Daha fazla göster (${nf(Math.min(PAGE_SIZE, left))})`;
+      $('listShown').textContent = `${nf(view.total)} işletmeden ${nf(view.shown)} tanesi gösteriliyor`;
+      const rated = view.mode === 'prov' ? view.rows.reduce((a, i) => a + (ratingMap.has(view.pd.ids[i]) ? 1 : 0), 0) : view.list.filter(r => ratingMap.has(r.id)).length;
+      $('listNote').textContent = (state.sort === 'puan' || state.sort === 'yorum')
+        ? (rated ? `Puan verisi olan ${nf(rated)} işletme önce listelenir; puan verisi olmayanlar ada göre sonda yer alır.` : 'Bu listede puan verisi olan işletme yok; işletmeler ada göre sıralandı. Puan uydurulmaz.') : '';
+    }
+    function loadMore() {
+      const view = currentView; if (!view || view.shown >= view.total) return;
+      const from = view.shown, to = Math.min(view.total, from + PAGE_SIZE);
+      state.page = Math.ceil(to / PAGE_SIZE);
+      const pend = planEnrichment(view, from, to);
+      let html = '';
+      for (let k = from; k < to; k++) { const it = itemAt(view, k); html += cardHTML(it, k + 1, pend.keys.has(distKey(it.ilSlug, it.ilceSlug))); }
+      $('businessesGrid').insertAdjacentHTML('beforeend', html);
+      view.shown = to;
+      updateListFooter(view);
+      const first = $('businessesGrid').querySelector(`.biz-card[data-n="${from + 1}"] button`);
+      if (first) first.focus({ preventScroll: true });
+      runEnrichment(view, pend);
+      renderPageMap(view);
+    }
+    // Sayfadaki kartlar için gereken ilçe dosyaları: en çok kart kapsayanlar önce, sınırlı sayıda.
+    function planEnrichment(view, from, to) {
+      const keys = new Map();
+      if (view.mode !== 'prov') return { keys };
+      const need = new Map();
+      for (let k = from; k < to; k++) {
+        const i = view.rows[k], s = view.pd.ilceSlugs[view.pd.ii[i]], key = distKey(view.pd.prov.slug, s);
+        if (distData.has(key)) continue;
+        need.set(key, { s, n: (need.get(key) || { n: 0 }).n + 1 });
+      }
+      let budget = 0;
+      [...need.entries()].sort((a, b) => b[1].n - a[1].n).forEach(([key, v]) => {
+        const cnt = (view.pd.prov.districts.find(d => d.slug === v.s) || { count: 0 }).count;
+        if (keys.size >= PAGE_FILE_LIMIT || (keys.size > 0 && budget + cnt > PAGE_ROW_BUDGET)) return;
+        budget += cnt; keys.set(key, v.s);
+      });
+      return { keys };
+    }
+    function runEnrichment(view, pend) {
+      pend.keys.forEach((ilceSlug, key) => {
+        loadDistrict(view.pd.prov.slug, ilceSlug).catch(() => null).then(() => { if (currentView === view) { patchCards(view, ilceSlug); renderPageMap(view); } });
+      });
+    }
+    function patchCards(view, ilceSlug) {
+      document.querySelectorAll('#businessesGrid .biz-card').forEach(card => {
+        if (ilceSlug !== null && card.dataset.ilce !== ilceSlug) return;
+        const n = Number(card.dataset.n), it = itemAt(view, n - 1);
+        if (!it || it.id !== card.dataset.biz) return;
+        const act = card.contains(document.activeElement) ? [...card.querySelectorAll('button,a')].indexOf(document.activeElement) : -1;
+        card.innerHTML = cardInner(it, n, false);
+        if (act >= 0) { const el = card.querySelectorAll('button,a')[act]; if (el) el.focus({ preventScroll: true }); }
+      });
+    }
+    function markSelectedCard() {
+      document.querySelectorAll('#businessesGrid .biz-card').forEach(c => {
+        const on = !!state.selKey && c.dataset.biz === state.selKey.id;
+        c.classList.toggle('border-slate-400', on); c.classList.toggle('border-slate-100', !on);
+      });
+    }
+    // Harita kütüphanesi eklenmeden: sayfadaki işletmelerin koordinat krokisi (altlık harita yok).
+    function renderPageMap(view) {
+      const wrap = $('pageMapWrap'), box = $('pageMap');
+      const pts = [];
+      for (let k = 0; k < (view.shown || 0); k++) { const it = itemAt(view, k); if (it.rec && it.rec.lat !== null) pts.push({ n: k + 1, name: it.name, lat: it.rec.lat, lon: it.rec.lon }); }
+      wrap.hidden = pts.length < 2;
+      if (pts.length < 2) { box.innerHTML = ''; return; }
+      const W = 600, H = 300, P = 24;
+      const lats = pts.map(p => p.lat), lons = pts.map(p => p.lon);
+      const minLa = Math.min(...lats), maxLa = Math.max(...lats), minLo = Math.min(...lons), maxLo = Math.max(...lons);
+      const kx = Math.cos(((minLa + maxLa) / 2) * Math.PI / 180);
+      const dx = Math.max((maxLo - minLo) * kx, 1e-6), dy = Math.max(maxLa - minLa, 1e-6);
+      const sc = Math.min((W - 2 * P) / dx, (H - 2 * P) / dy);
+      const ox = (W - dx * sc) / 2, oy = (H - dy * sc) / 2;
+      const km = Math.max(dx, dy) * 111.32;
+      box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Listelenen ${pts.length} işletmenin konum krokisi" class="w-full h-auto bg-slate-50 rounded-2xl border border-slate-100">
+        ${pts.map(p => { const x = (ox + (p.lon - minLo) * kx * sc).toFixed(1), y = (oy + (maxLa - p.lat) * sc).toFixed(1);
+          return `<g><title>${esc(p.n + '. ' + p.name)}</title><circle cx="${x}" cy="${y}" r="5" fill="#0f172a" stroke="#fff" stroke-width="1.5"/><text x="${x}" y="${(Number(y) - 8).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">${p.n}</text></g>`; }).join('')}
+      </svg>`;
+      $('pageMapNote').textContent = `Listede görünen ${nf(view.shown)} işletmeden koordinatı yüklenen ${nf(pts.length)} tanesi; numaralar kart numaralarıdır. Kuzey yukarıda, gösterilen alan yaklaşık ${km < 10 ? km.toFixed(1).replace('.', ',') : nf(Math.round(km))} km genişliğindedir. Altlık harita içermez; gerçek harita için karttaki "Harita" bağlantısını kullanın.`;
+    }
+
+    // ---- Görünümü yenile (gereken dosyaları indirir; yarış durumunda son istek geçerlidir) ----
+    async function refresh({ push = false } = {}) {
+      const my = ++refreshSeq;
+      syncControls();
+      writeHash(push);
+      if (state.prov) {
+        if (!provData.has(state.prov.slug)) {
+          renderLoading(`${state.prov.name} il dizini yükleniyor…`);
+          try { await loadProvince(state.prov); } catch (e) { if (my === refreshSeq) renderLoadError(`${state.prov.name} il dizini`); return; }
+          if (my !== refreshSeq) return;
+        } else lruTouch(provData, state.prov.slug, PROV_CACHE_MAX);
+        if (state.ilce && !distData.has(distKey(state.prov.slug, state.ilce)) && state.prov.districts.some(d => d.slug === state.ilce)) {
+          renderLoading('İlçe verisi yükleniyor…');
+          try { await loadDistrict(state.prov.slug, state.ilce); } catch (e) { if (my === refreshSeq) renderLoadError('İlçe verisi'); return; }
+          if (my !== refreshSeq) return;
+        }
+      }
+      renderList();
+    }
+    function setProvince(prov) { state.prov = prov || null; state.ilce = ''; state.cat = 'all'; state.q = ''; state.page = 1; state.routeError = ''; $('customSearchInput').value = ''; }
+
+    // ---- Paylaşılabilir bağlantı: #/il/<il>/<ilçe>/<id>?q=&kat=&sirala=&filtre= ----
+    function buildHash() {
+      if (!state.prov) return '';
+      const sel = state.selKey && state.selKey.ilSlug === state.prov.slug && state.selKey.ilceSlug ? state.selKey : null;
+      let h = '#/il/' + state.prov.slug;
+      const d = sel ? sel.ilceSlug : state.ilce;
+      if (d) h += '/' + d;
+      if (sel) h += '/' + sel.id;
+      const qs = new URLSearchParams();
+      if (state.q.length >= 2) qs.set('q', state.q);
+      if (state.cat !== 'all') qs.set('kat', state.cat);
+      if (state.sort !== 'onerilen') qs.set('sirala', state.sort);
+      if (sel && state.ilce !== sel.ilceSlug) qs.set('filtre', state.ilce || 'tum');
+      const s = qs.toString();
+      return h + (s ? '?' + s : '');
+    }
+    function writeHash(push) {
+      const h = buildHash();
+      if (h === location.hash) { lastHash = h; return; }
+      try { history[push ? 'pushState' : 'replaceState'](null, '', h || (location.pathname + location.search)); } catch (e) { /* file:// vb. */ }
+      lastHash = location.hash;
+    }
+    function setView(about) {
+      document.body.classList.toggle('about-mode', about);
+      $('aboutSection').hidden = !about; $('listSection').hidden = about;
+      $('navAbout').toggleAttribute('aria-current', about); $('navHome').toggleAttribute('aria-current', !about);
+      if (about) $('navAbout').setAttribute('aria-current', 'page'); else $('navHome').setAttribute('aria-current', 'page');
+      document.title = about ? 'Proje Hakkında — Yokla' : 'Yokla — Gitmeden Önce Mekanı Yokla';
+    }
+    // Proje Hakkında: sayılar koda yazılmaz, manifest'ten okunur; manifest'te olmayan alan gösterilmez.
+    function renderAbout() {
+      const t = manifest ? manifest.totals : null;
+      const tile = (v, l) => `<div class="bg-white p-4 sm:p-5 rounded-2xl diffused-shadow border border-slate-100"><div class="text-xl sm:text-2xl font-extrabold text-slate-900 tabular-nums">${esc(v)}</div><div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mt-1">${esc(l)}</div></div>`;
+      if (!t || t.businesses === null) {
+        $('aboutStats').innerHTML = '<p class="col-span-full">Veri özeti yüklenemedi; kapsam sayıları gösterilemiyor.</p>';
+        $('aboutCoverage').textContent = 'Veri özeti yüklenemedi.'; $('aboutSources').innerHTML = ''; return;
+      }
+      const tiles = [[nf(t.businesses), 'İşletme kaydı']];
+      if (t.provinces !== null) tiles.push([nf(t.provinces), 'İl']);
+      if (t.districts !== null) tiles.push([nf(t.districts), 'İlçe']);
+      const nCat = t.categories !== null ? t.categories : manifest.categories.length;
+      tiles.push([nf(nCat), 'Kategori']);
+      if (t.businesses_with_reviews !== null) tiles.push([nf(t.businesses_with_reviews), 'Yorumu olan işletme']);
+      if (t.reviews_accessed !== null) tiles.push([nf(t.reviews_accessed), 'Erişilen yorum']);
+      if (t.reviews_analyzed !== null) tiles.push([nf(t.reviews_analyzed), 'Analiz edilen yorum']);
+      if (dataDateText()) tiles.push([dataDateText(), 'Veri tarihi']);
+      $('aboutStats').innerHTML = tiles.map(x => tile(x[0], x[1])).join('');
+      const big = provinces.slice().sort((a, b) => b.count - a.count).slice(0, 3).map(p => `${p.name} (${nf(p.count)})`).join(', ');
+      $('aboutCoverage').textContent = `Yayınlanan veri ${t.provinces !== null ? nf(t.provinces) + ' il' : 'iller'}${t.districts !== null ? ', ' + nf(t.districts) + ' ilçe' : ''} ve ${nf(nCat)} kategoride ${nf(t.businesses)} işletme kaydı içerir.${big ? ' En çok kayıt bulunan iller: ' + big + '.' : ''} İşletme sayısı, erişilen yorum sayısı ve analiz edilen yorum sayısı ayrı ayrı izlenir.`;
+      const th = 'p-3 text-[11px] font-bold uppercase tracking-wider text-slate-400', td = 'p-3 text-xs text-slate-700 align-top';
+      $('aboutSources').innerHTML = `<thead><tr><th scope="col" class="${th}">Kaynak</th><th scope="col" class="${th}">Kayıt</th><th scope="col" class="${th}">Lisans</th><th scope="col" class="${th}">Atıf</th><th scope="col" class="${th}">Veri tarihi</th></tr></thead><tbody>` +
+        manifest.sources.map(s => `<tr class="border-t border-slate-100"><td class="${td} font-semibold" style="overflow-wrap:anywhere">${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" class="tap underline underline-offset-2">${esc(s.name || s.key)}</a>` : esc(s.name || s.key)}</td><td class="${td} tabular-nums">${s.count !== null ? esc(nf(s.count)) : '—'}</td><td class="${td}">${s.license ? esc(s.license) : '—'}</td><td class="${td}">${s.attribution ? esc(s.attribution) : '—'}</td><td class="${td}">${fmtDate(s.snapshot) ? esc(fmtDate(s.snapshot)) : '—'}</td></tr>`).join('') + '</tbody>';
+    }
+    function applyRoute() {
+      lastHash = location.hash;
+      if (/^#\/hakkinda\/?$/.test(location.hash)) { refreshSeq++; detailSeq++; hideSuggestions(); setView(true); renderAbout(); window.scrollTo(0, 0); return; }
+      setView(false);
+      const m = /^#\/il\/([a-z0-9-]{1,64})(?:\/([a-z0-9-]{1,64}))?(?:\/([A-Za-z0-9_-]{1,64}))?\/?(?:\?(.*))?$/.exec(location.hash);
+      setProvince(null); state.sort = 'onerilen'; state.selKey = null; state.sel = null;
+      if (m) {
+        const prov = provBySlug.get(m[1]);
+        if (!prov) state.routeError = coreError ? '' : 'Bağlantıdaki il veri setinde bulunamadı. Yukarıdan bir il seçebilirsiniz.';
+        else {
+          state.prov = prov;
+          const qs = new URLSearchParams(m[4] || '');
+          const has = s => !!s && prov.districts.some(d => d.slug === s);
+          const q = (qs.get('q') || '').trim().slice(0, 120); if (q.length >= 2) state.q = q;
+          const kat = qs.get('kat'); if (kat && manifest && manifest.categories.some(c => c.key === kat)) state.cat = kat;
+          const so = qs.get('sirala'); if (so && SORTS[so]) state.sort = so;
+          if (m[2] && !has(m[2])) state.routeError = 'Bağlantıdaki ilçe veri setinde bulunamadı.';
+          else if (m[3]) {
+            const f = qs.get('filtre');
+            state.ilce = f === null ? m[2] : (has(f) ? f : '');
+            state.selKey = { ilSlug: prov.slug, ilceSlug: m[2], id: m[3] };
+          } else state.ilce = m[2] || '';
+        }
+      }
+      $('customSearchInput').value = state.q;
+      if (state.routeError) { state.prov = null; syncControls(); renderList(); state.routeError = ''; closeDetail(false); return; }
+      refresh();
+      if (state.selKey) openBusiness(state.selKey.ilSlug, state.selKey.ilceSlug, state.selKey.id, { scroll: true, push: false });
+      else closeDetail(false);
+    }
+
+    // ---- İşletme detayı ----
     function loadDetailMap() {
-      const f = document.getElementById('detailMapIframe');
+      const f = $('detailMapIframe');
       if (f && f.dataset.pendingSrc) { f.src = f.dataset.pendingSrc; delete f.dataset.pendingSrc; }
     }
     let detailMapObserver = null;
@@ -761,268 +1465,432 @@
       detailMapObserver = new IntersectionObserver(es => {
         if (es.some(e => e.isIntersecting)) { loadDetailMap(); detailMapObserver.disconnect(); detailMapObserver = null; }
       }, { rootMargin: '300px' });
-      detailMapObserver.observe(document.getElementById('aiDetailSection'));
+      detailMapObserver.observe($('aiDetailSection'));
+    }
+    function showDetailStatus(kind) {
+      const sec = $('aiDetailSection'), st = $('detailStatus'), body = $('detailBody');
+      sec.style.display = 'block';
+      body.hidden = kind !== 'ok'; st.hidden = kind === 'ok';
+      if (kind === 'loading') st.innerHTML = '<p class="text-xs font-medium text-slate-500" role="status">İşletme bilgileri yükleniyor…</p>';
+      else if (kind === 'error') st.innerHTML = `<div class="space-y-3" role="alert"><h3 class="text-base font-bold text-slate-900">İşletme bilgileri yüklenemedi</h3><p class="text-xs text-slate-500">İlçe veri dosyası alınamadı. Bağlantınızı denetleyip yeniden deneyin.</p><button type="button" data-act="detail-retry" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-xl transition cursor-pointer">Yeniden dene</button></div>`;
+      else if (kind === 'notfound') st.innerHTML = '<div class="space-y-1.5" role="status"><h3 class="text-base font-bold text-slate-900">Doğrulanmış Veri Bulunamadı</h3><p class="text-xs text-slate-500">Bu bağlantıdaki işletme güncel veri setinde yok (kayıt kaldırılmış ya da bağlantı hatalı olabilir). Hiçbir bilgi uydurulmaz.</p></div>';
+    }
+    function closeDetail(updateHash = true) {
+      detailSeq++;
+      state.selKey = null; state.sel = null; selectedBusinessObj = null;
+      $('aiDetailSection').style.display = 'none';
+      markSelectedCard();
+      if (updateHash) writeHash(false);
+    }
+    async function openBusiness(ilSlug, ilceSlug, id, { scroll = true, push = true } = {}) {
+      const prov = provBySlug.get(ilSlug) || null;
+      if (!ID_RE.test(String(id))) return;
+      const my = ++detailSeq;
+      const switched = prov && state.prov !== prov;
+      if (switched) setProvince(prov);
+      state.selKey = { ilSlug: ilSlug || '', ilceSlug: ilceSlug || '', id }; state.sel = null;
+      writeHash(push);
+      if (switched) refresh();
+      markSelectedCard();
+      let rec = prov && ilceSlug ? getRec(ilSlug, ilceSlug, id) : (legacyById.get(id) || null);
+      if (!rec && prov && ilceSlug) {
+        showDetailStatus('loading');
+        if (scroll) $('aiDetailSection').scrollIntoView({ behavior: 'smooth' });
+        try { await loadDistrict(ilSlug, ilceSlug); }
+        catch (e) { if (my !== detailSeq) return; rec = legacyById.get(id) || null; if (!rec) { showDetailStatus('error'); return; } }
+        if (my !== detailSeq) return;
+        rec = rec || getRec(ilSlug, ilceSlug, id);
+      }
+      if (!rec) { showDetailStatus('notfound'); return; }
+      state.sel = rec; selectedBusinessObj = rec;
+      renderDetail(rec, scroll);
+    }
+    // Eski imza korunur: kimlikten işletme açar.
+    function selectBusiness(bizId, shouldScroll = true) {
+      const el = [...document.querySelectorAll('[data-biz]')].find(e => e.dataset.biz === bizId);
+      const l = legacyById.get(bizId);
+      if (el) return openBusiness(el.dataset.il, el.dataset.ilce, bizId, { scroll: shouldScroll });
+      if (l) return openBusiness(l.ilSlug, l.ilceSlug, bizId, { scroll: shouldScroll });
     }
 
-    function selectBusiness(bizId, shouldScroll = true) {
-      let biz = null;
-      if (customSearchResults) biz = customSearchResults.find(b => b.id === bizId);
-      if (!biz) {
-        const allBiz = getCityBusinesses(currentCity, currentDistrict);
-        biz = allBiz.find(b => b.id === bizId) || allBiz[0];
-      }
-      if (!biz) return;
-      selectedBusinessObj = biz;
+    const NA = '<span class="text-slate-400">Veri yok</span>';
+    const infoRow = (label, html) => `<div class="flex flex-col sm:flex-row sm:gap-4 py-2.5 border-b border-slate-100 last:border-0"><dt class="sm:w-48 shrink-0 text-[11px] font-bold uppercase tracking-wider text-slate-400 pt-0.5">${label}</dt><dd class="text-sm text-slate-800 min-w-0" style="overflow-wrap:anywhere">${html}</dd></div>`;
+    const REL = { dogrulandi: 'Doğrulandı — elle ya da kaynağında doğrulanmış kayıt', kaynak: 'Tek açık kaynak — ayrıca doğrulanmadı', supheli: 'Şüpheli — kalite denetiminde uyarı aldı' };
+    const linkCls = 'tap text-slate-900 font-semibold underline underline-offset-2 decoration-slate-300 hover:decoration-slate-900';
+    function phoneHTML(p) {
+      if (!p) return NA;
+      return p.split(/[;,]/).map(x => x.trim()).filter(Boolean).slice(0, 4).map(x => { const h = telHref(x); return h ? `<a href="${esc(h)}" class="${linkCls}">${esc(x)}</a>` : esc(x); }).join('<span class="text-slate-300"> · </span>') || NA;
+    }
+    function webHTML(w) {
+      if (!w) return NA;
+      const u = /^https?:\/\//i.test(w) ? safeHttpUrl(w) : null;
+      return u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer nofollow" class="${linkCls}">${esc(clip(w, 70))}</a>` : `${esc(clip(w, 120))} <span class="text-xs text-slate-400">(bağlantı biçimi doğrulanamadı; tıklanabilir yapılmadı)</span>`;
+    }
+    const sampleText = r => (r.accessed > 0 || r.analyzed > 0) ? `${nf(r.accessed)} yorumdan ${nf(r.analyzed)} tanesi analiz edildi` : '';
 
-      document.getElementById('detailBizName').innerText = biz.name;
-      document.getElementById('detailBadgeDistrict').innerText = `${biz.district}, ${biz.city || currentCity}`;
-      document.getElementById('detailBizMeta').innerText = `${biz.city || currentCity} / ${biz.district} • ${getCategoryMeta(biz.category).name} • Kaynak: Google Haritalar · Son doğrulama tarihi: ${biz.verifiedAt ? biz.verifiedAt : 'kayıtlı değil'}`;
-      document.getElementById('detailReviews').innerText = biz.reviews;
-      document.getElementById('detailRating').innerText = biz.rating + " ★";
+    function renderDetail(biz, shouldScroll) {
+      showDetailStatus('ok');
+      const meta = getCategoryMeta(biz.cat), src = sourceInfo(biz.src), L = biz.legacy || {};
+      const srcName = src && src.name ? src.name : (biz.src === 'osm' ? 'OpenStreetMap' : biz.src === 'google-manuel' ? 'Google Haritalar (elle doğrulanmış)' : biz.src);
+      $('detailBizName').textContent = biz.name;
+      $('detailBadgeDistrict').textContent = `${biz.ilce}, ${biz.il}`;
+      $('detailBizMeta').textContent = `${biz.il} / ${biz.ilce} • ${meta.name} • Kaynak: ${srcName} · Kaynak güncelleme tarihi: ${fmtDate(biz.updated) || 'kayıtlı değil'} · Son doğrulama tarihi: ${fmtDate(biz.verified) || 'kayıtlı değil'}`;
+      const hasRating = biz.rating !== null;
+      $('ratingBox').hidden = !hasRating && biz.reviews === null;
+      $('detailNoRating').hidden = hasRating || biz.reviews !== null;
+      $('detailRating').textContent = hasRating ? biz.rating + ' ★' : 'Puan verisi yok';
+      $('detailReviews').textContent = biz.reviews !== null ? nf(biz.reviews) : '—';
 
-      const sent = biz.sentiment;
-      document.getElementById('sentimentCard').hidden = !sent;
-      if (sent) {
-        document.getElementById('sentimentScoreText').innerText = `%${sent.positive} Olumlu Deneyim`;
-        ['positive', 'neutral', 'negative'].forEach(k => {
-          const cap = k[0].toUpperCase() + k.slice(1);
-          document.getElementById(`sentiment${cap}Bar`).style.width = `${Number(sent[k]) || 0}%`;
-        });
-        document.getElementById('positiveRatio').innerText = `${sent.positive}% Olumlu`;
-        document.getElementById('neutralRatio').innerText = `${sent.neutral}% Nötr`;
-        document.getElementById('negativeRatio').innerText = `${sent.negative}% Geliştirilebilir`;
-      }
+      const osm = biz.src === 'osm' ? osmUrl(biz.srcId) : null;
+      const osmLink = $('detailOsmLink'); osmLink.hidden = !osm; if (osm) osmLink.href = osm; else osmLink.removeAttribute('href');
+      const coord = biz.lat !== null ? `${biz.lat.toFixed(5)}, ${biz.lon.toFixed(5)}` : '';
+      $('detailInfo').innerHTML = [
+        infoRow('Adres', biz.addr ? esc(biz.addr) : NA),
+        infoRow('Mahalle', biz.mahalle ? esc(biz.mahalle) : NA),
+        infoRow('Telefon', phoneHTML(biz.phone)),
+        infoRow('Web sitesi', webHTML(biz.web)),
+        infoRow('Çalışma saatleri', biz.hours ? `<span class="font-mono text-xs">${esc(biz.hours)}</span> <span class="text-xs text-slate-400">(kaynaktaki ham OpenStreetMap biçimi)</span>` : NA),
+        infoRow('Kategori', esc(meta.name)),
+        biz.status ? infoRow('Durum', esc(biz.status)) : '',
+        infoRow('Konum', coord ? `<a href="${esc(getGoogleMapsUrl({ ...biz, src: 'koordinat' }))}" target="_blank" rel="noopener noreferrer" class="${linkCls}">${esc(coord)}</a>` : '<span class="text-slate-400">Koordinat yok; kesin konum gösterilmez</span>'),
+        (biz.src === 'google-manuel' && /^https:\/\/www\.google\.com\/maps/.test(biz.srcId || '') && safeHttpUrl(biz.srcId)) ? infoRow('Google Haritalar', `<a id="detailGoogleLink" href="${esc(safeHttpUrl(biz.srcId))}" target="_blank" rel="noopener noreferrer" class="${linkCls}">Google Haritalar'da gör</a> <span class="text-xs text-slate-400">(puan ve yorumlar burada saklanmaz)</span>`) : '',
+        infoRow('Kaynak', esc(srcName) + (src && src.license ? ` <span class="text-xs text-slate-400">(${esc(src.license)})</span>` : '') + (src && src.attribution ? ` <span class="text-xs text-slate-500">· ${esc(src.attribution)}</span>` : '')),
+        infoRow('Kaynak güncelleme tarihi', fmtDate(biz.updated) ? esc(fmtDate(biz.updated)) : '<span class="text-slate-400">Kayıtlı değil</span>'),
+        infoRow('Doğrulama tarihi', fmtDate(biz.verified) ? esc(fmtDate(biz.verified)) : '<span class="text-slate-400">Ayrıca doğrulanmadı</span>'),
+        infoRow('Güvenilirlik durumu', esc(REL[biz.rel] || 'Belirtilmemiş')),
+        infoRow('Yorum analizi örneklemi', sampleText(biz) ? esc(sampleText(biz)) : '<span class="text-slate-400">Bu işletme için analiz edilmiş yorum bulunmuyor</span>')
+      ].join('');
 
-      document.getElementById('detailExecutiveSummary').innerText = biz.summary || 'Bu işletme için yorum metni analizi henüz yapılmadı. Puan, yorum sayısı ve adres Google Haritalar\'dan alınmıştır.';
-      document.getElementById('tipCard').hidden = !biz.tip;
-      document.getElementById('detailConsumerTip').innerText = biz.tip || '';
-      document.getElementById('actionCard').hidden = !(biz.actions || []).length;
-      const noAnalysis = '<p class="text-xs text-slate-400">Analiz edilmiş yorum metni yok.</p>';
-
-      document.getElementById('detailLikes').innerHTML = (biz.likes || []).map((item, idx) => `
-        <div class="p-3.5 bg-emerald-50/50 rounded-xl border border-emerald-100/70">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-emerald-950 text-xs">${esc(item.title)}</span>
-            <span class="text-[10px] bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded-full">${esc(item.count)} Bahsetme</span>
-          </div>
-          <p class="text-xs text-emerald-800 mt-1 leading-relaxed">${esc(item.desc)}</p>
-        </div>
-      `).join('') || noAnalysis;
-
-      document.getElementById('detailComplaints').innerHTML = (biz.complaints || []).map((item, idx) => `
-        <div class="p-3.5 bg-rose-50/50 rounded-xl border border-rose-100/70">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-rose-950 text-xs">${esc(item.title)}</span>
-            <span class="text-[10px] bg-rose-100 text-rose-800 font-semibold px-2 py-0.5 rounded-full">${esc(item.count)} Bahsetme</span>
-          </div>
-          <p class="text-xs text-rose-800 mt-1 leading-relaxed">${esc(item.desc)}</p>
-        </div>
-      `).join('') || noAnalysis;
-
-      document.getElementById('detailActions').innerHTML = (biz.actions || []).map(act => `
+      const noRev = 'Bu işletme için analiz edilmiş yorum bulunmuyor.';
+      const baseSummary = L.summary || (biz.src === 'osm'
+        ? `${noRev} Ad, konum ve iletişim bilgileri OpenStreetMap kaydından alınmıştır; puan verisi yoktur.`
+        : `${noRev} Ad, adres ve Google Haritalar bağlantısı elle doğrulanmıştır; puan ve yorum verisi saklanmaz.`);
+      $('detailExecutiveSummary').textContent = biz.accessed > 0 ? `${sampleText(biz)}. Yorum ayrıntıları yükleniyor…` : baseSummary;
+      $('tipCard').hidden = !L.tip;
+      $('detailConsumerTip').textContent = L.tip || '';
+      renderAnalysis(biz, { sent: L.sentiment ? { pos: Number(L.sentiment.positive) || 0, neu: Number(L.sentiment.neutral) || 0, neg: Number(L.sentiment.negative) || 0 } : null, likes: L.likes || [], complaints: L.complaints || [] });
+      $('actionCard').hidden = !(L.actions || []).length;
+      $('detailActions').innerHTML = (L.actions || []).map(act => `
         <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200/70 space-y-2">
-          <div class="flex items-center space-x-2">
-            <span class="w-2 h-2 rounded-full bg-slate-800"></span>
-            <h5 class="text-slate-900 font-bold text-xs">Tespit Edilen Nokta: ${esc(act.issue)}</h5>
-          </div>
+          <div class="flex items-center space-x-2"><span class="w-2 h-2 rounded-full bg-slate-800"></span><h5 class="text-slate-900 font-bold text-xs">Tespit Edilen Nokta: ${esc(act.issue)}</h5></div>
           <p class="text-xs text-slate-500 pl-4"><strong>Kök Neden:</strong> ${esc(act.cause)}</p>
           <div class="mt-2 ml-4 p-3 bg-white rounded-xl border border-slate-200/60">
             <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">Aksiyon Önerisi:</span>
             <ul class="text-xs text-slate-700 space-y-1 list-disc list-inside">${(act.steps || []).map(s => `<li>${esc(s)}</li>`).join('')}</ul>
-            <div class="mt-2 pt-2 border-t border-slate-100 text-[10px] text-slate-500 flex items-center justify-between">
-              <span><strong>Takip Göstergesi (KPI):</strong> ${esc(act.kpi)}</span>
-              <span>14 Gün</span>
+            <div class="mt-2 pt-2 border-t border-slate-100 text-[10px] text-slate-500"><strong>Takip Göstergesi (KPI):</strong> ${esc(act.kpi)}</div>
+          </div>
+        </div>`).join('');
+
+      $('detailMapBtn').href = getGoogleMapsUrl(biz);
+      $('detailMapAddressText').textContent = biz.addr ? `${biz.name} • ${biz.addr}` : `${biz.name} • ${biz.ilce}, ${biz.il}`;
+      const mapIframe = $('detailMapIframe');
+      mapIframe.dataset.pendingSrc = getGoogleMapsEmbedUrl(biz);
+      const r = $('aiDetailSection').getBoundingClientRect();
+      if (shouldScroll || (r.top < window.innerHeight && r.bottom > 0) || !('IntersectionObserver' in window)) loadDetailMap();
+      else observeDetailMap();   // harita ağır: ekrana yaklaşınca yüklenir
+      $('printSource').textContent = `Kaynak: ${srcName}${src && src.attribution ? ' — ' + src.attribution : ''}${src && src.license ? ' (' + src.license + ')' : ''} · Rapor bağlantısı: ${location.href}`;
+      updateCompareUI(); markSelectedCard();
+      if (shouldScroll) $('aiDetailSection').scrollIntoView({ behavior: 'smooth' });
+      // Yorum analizi yalnız gerçek yorumuna erişilmiş işletmede vardır (data/analysis/<il>/<id>.json).
+      if (biz.accessed > 0 && biz.ilSlug && SLUG_RE.test(biz.ilSlug)) {
+        const my = detailSeq;
+        fetchJSON(`${DATA_BASE}analysis/${biz.ilSlug}/${encodeURIComponent(biz.id)}.json`).then(a => {
+          if (my !== detailSeq) return;
+          if (!a || typeof a !== 'object' || Array.isArray(a)) throw new Error('Geçersiz analiz');
+          const s = (a.sentiment && typeof a.sentiment === 'object') ? a.sentiment : null;
+          const cnt = v => sInt(v) || 0;
+          const lst = x => (Array.isArray(x) ? x : []).filter(i => i && typeof i === 'object').slice(0, 12).map(i => ({ title: sStr(i.title, 120) || '', count: cnt(i.count), quotes: (Array.isArray(i.quotes) ? i.quotes : []).map(q => sStr(q, 600)).filter(Boolean).slice(0, 3) })).filter(i => i.title);
+          const reviews = (Array.isArray(a.reviews) ? a.reviews : []).filter(r => r && typeof r === 'object').slice(0, 20).map(r => ({ text: sStr(r.text, 2000), author: sStr(r.author, 80), date: fmtDate(r.date), rating: (sNum(r.rating) !== null && r.rating >= 0 && r.rating <= 100) ? Math.round(r.rating) : null, url: /^https:\/\//i.test(String(r.url || '')) ? safeHttpUrl(r.url) : null })).filter(r => r.text);
+          const stat = { ...biz, accessed: sInt(a.accessed) ?? biz.accessed, analyzed: sInt(a.analyzed) ?? biz.analyzed };
+          renderAnalysis(stat, { sent: s ? { pos: cnt(s.pos), neu: cnt(s.neu), neg: cnt(s.neg) } : null, likes: lst(a.likes), complaints: lst(a.complaints), neutral: lst(a.neutral), reviews,
+            source: sStr(a.source, 80), license: sStr(a.license, 40), sourceUrl: /^https:\/\//i.test(String(a.source_url || '')) ? safeHttpUrl(a.source_url) : null, basis: sStr(a.sentiment_basis, 200), model: sStr(a.model, 40) });
+          $('detailExecutiveSummary').textContent = `${sampleText(stat)}. Aşağıdaki başlıklar, alıntılar ve yorum metinleri yalnız bu gerçek yorum(lar)a dayanır; örneklem küçük olduğundan genelleme yapılmamalıdır. İşletme için ayrıca bir puan verisi yoktur.`;
+        }).catch(() => { if (my === detailSeq) { renderAnalysis(biz, { likes: [], complaints: [], note: 'Yorum analizi dosyası yüklenemedi.' }); $('detailExecutiveSummary').textContent = `${sampleText(biz)}. Yorum analizi dosyası yüklenemedi; daha sonra yeniden deneyin.`; } });
+      }
+    }
+    function renderAnalysis(biz, a) {
+      const sent = a.sent, likes = a.likes || [], complaints = a.complaints || [], neutral = a.neutral || [], reviews = a.reviews || [], note = a.note || '';
+      const tot = sent ? sent.pos + sent.neu + sent.neg : 0;
+      $('sentimentCard').hidden = !(tot > 0);
+      if (tot > 0) {
+        const pc = v => Math.round(v * 100 / tot);
+        $('sentimentScoreText').textContent = `%${pc(sent.pos)} Olumlu Deneyim`;
+        $('sentimentPositiveBar').style.width = pc(sent.pos) + '%'; $('sentimentNeutralBar').style.width = pc(sent.neu) + '%'; $('sentimentNegativeBar').style.width = pc(sent.neg) + '%';
+        $('positiveRatio').textContent = `${pc(sent.pos)}% Olumlu`; $('neutralRatio').textContent = `${pc(sent.neu)}% Nötr`; $('negativeRatio').textContent = `${pc(sent.neg)}% Geliştirilebilir`;
+        $('sentimentSample').textContent = [sampleText(biz) || `${nf(tot)} yoruma dayanır`, a.basis ? `Ölçüt: ${a.basis}` : ''].filter(Boolean).join(' · ');
+      }
+      const none = `<p class="text-xs text-slate-400">${esc(note || 'Bu işletme için analiz edilmiş yorum bulunmuyor.')}</p>`;
+      const item = (x, k) => `
+        <div class="p-3.5 bg-${k}-50/50 rounded-xl border border-${k}-100/70">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-${k}-950 text-xs">${esc(x.title)}</span>
+            <span class="text-[10px] bg-${k}-100 text-${k}-800 font-semibold px-2 py-0.5 rounded-full shrink-0">${esc(x.count)} Bahsetme</span>
+          </div>
+          ${x.desc ? `<p class="text-xs text-${k}-800 mt-1 leading-relaxed">${esc(x.desc)}</p>` : ''}
+          ${(x.quotes || []).map(q => `<blockquote class="text-xs text-${k}-800 mt-1.5 leading-relaxed" style="overflow-wrap:anywhere">“${esc(q)}”</blockquote>`).join('')}
+        </div>`;
+      $('detailLikes').innerHTML = likes.map(x => item(x, 'emerald')).join('') || none;
+      $('detailComplaints').innerHTML = complaints.concat(neutral.map(x => ({ ...x, title: x.title + ' (nötr)' }))).map(x => item(x, 'rose')).join('') || none;
+      $('analysisGrid').hidden = !likes.length && !complaints.length && !neutral.length && !note;
+      $('reviewsCard').hidden = !reviews.length;
+      $('reviewsSample').textContent = sampleText(biz);
+      $('reviewsList').innerHTML = reviews.map(r => `
+        <article class="p-4 bg-slate-50 rounded-2xl border border-slate-100 space-y-2">
+          <p class="text-sm text-slate-800 leading-relaxed" style="overflow-wrap:anywhere">“${esc(r.text)}”</p>
+          <p class="text-xs text-slate-500 flex flex-wrap items-center gap-x-2">
+            <span class="font-semibold text-slate-700">${r.author ? esc(r.author) : 'Yazar belirtilmemiş'}</span>
+            <span>${r.date ? esc(r.date) : 'tarih yok'}</span>
+            ${r.rating !== null ? `<span>Yorumcunun puanı: ${esc(r.rating)}/100</span>` : ''}
+            ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" class="${linkCls}">Mangrove'da gör</a>` : ''}
+          </p>
+        </article>`).join('');
+      const srcName = a.source || 'Mangrove Reviews', lic = a.license || 'CC BY 4.0';
+      $('reviewsSource').innerHTML = `Kaynak: ${a.sourceUrl ? `<a href="${esc(a.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="${linkCls}">${esc(srcName)}</a>` : esc(srcName)} (${esc(lic)})${a.model ? ` · Başlıklar yerel model (${esc(a.model)}) ile yorum metninden çıkarılmıştır` : ''}. Yorum metinleri değiştirilmeden gösterilir.`;
+    }
+
+    // ---- Karşılaştırma (en çok 3 işletme) ----
+    async function toggleCompare(ilSlug, ilceSlug, id) {
+      const msg = $('compareMsg');
+      if (inCompare(id)) compareList = compareList.filter(r => r.id !== id);
+      else if (compareList.length >= MAX_COMPARE) { msg.textContent = `En çok ${MAX_COMPARE} işletme karşılaştırılabilir. Yenisini eklemek için birini çıkarın.`; $('compareSection').hidden = false; return; }
+      else {
+        let rec = ilceSlug ? getRec(ilSlug, ilceSlug, id) : (legacyById.get(id) || null);
+        if (!rec && ilceSlug) {
+          msg.textContent = 'İşletme bilgileri yükleniyor…';
+          try { await loadDistrict(ilSlug, ilceSlug); rec = getRec(ilSlug, ilceSlug, id); } catch (e) { rec = null; }
+        }
+        if (!rec) { msg.textContent = 'İşletme bilgileri yüklenemedi; karşılaştırmaya eklenemedi.'; $('compareSection').hidden = false; return; }
+        if (!inCompare(id) && compareList.length < MAX_COMPARE) compareList.push(rec);
+      }
+      msg.textContent = '';
+      updateCompareUI();
+    }
+    function updateCompareUI() {
+      const sec = $('compareSection'), n = compareList.length, dash = '—';
+      sec.hidden = n === 0;
+      $('compareCount').textContent = `${n} / ${MAX_COMPARE}`;
+      $('compareJump').hidden = n === 0; $('compareJump').textContent = `Karşılaştırma (${n})`;
+      $('compareHint').hidden = n !== 1;
+      const cell = v => (v === null || v === undefined || v === '') ? dash : esc(v);
+      const rows = [
+        ['Kategori', r => cell(getCategoryMeta(r.cat).name)],
+        ['İlçe', r => cell(`${r.ilce}, ${r.il}`)],
+        ['Puan', r => r.rating !== null ? esc(r.rating) + ' ★' : dash],
+        ['Yorum sayısı', r => r.reviews !== null ? esc(nf(r.reviews)) : dash],
+        ['Telefon', r => cell(r.phone)],
+        ['Çalışma saati', r => cell(r.hours)]
+      ];
+      $('compareTable').innerHTML = n ? `
+        <thead><tr><th scope="col" class="text-left text-[11px] font-bold uppercase tracking-wider text-slate-400 p-3 w-28">Ad</th>
+          ${compareList.map(r => `<th scope="col" class="text-left align-top p-3 min-w-[9.5rem]"><span class="block text-sm font-extrabold text-slate-900" style="overflow-wrap:anywhere">${esc(r.name)}</span>
+            <button type="button" data-act="cmp-remove" data-biz="${esc(r.id)}" aria-label="${esc(r.name)} karşılaştırmadan çıkar" class="mt-1.5 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">Çıkar</button></th>`).join('')}</tr></thead>
+        <tbody>${rows.map(([label, f]) => `<tr class="border-t border-slate-100"><th scope="row" class="text-left text-[11px] font-bold uppercase tracking-wider text-slate-400 p-3">${label}</th>${compareList.map(r => `<td class="p-3 text-xs text-slate-700 align-top" style="overflow-wrap:anywhere">${f(r)}</td>`).join('')}</tr>`).join('')}</tbody>` : '';
+      document.querySelectorAll('[data-act="cmp"]').forEach(b => {
+        const on = inCompare(b.dataset.biz);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (b.id !== 'detailCompareBtn') { b.classList.toggle('bg-slate-200', on); b.classList.toggle('text-slate-900', on); b.classList.toggle('bg-slate-50', !on); b.classList.toggle('text-slate-700', !on); }
+        const sp = b.querySelector('span'); if (sp) sp.textContent = on ? (b.id === 'detailCompareBtn' ? 'Karşılaştırmadan çıkar' : 'Seçildi') : (b.id === 'detailCompareBtn' ? 'Karşılaştırmaya ekle' : 'Karşılaştır');
+      });
+      const db = $('detailCompareBtn');
+      if (state.sel) { db.dataset.biz = state.sel.id; db.dataset.il = state.sel.ilSlug || ''; db.dataset.ilce = state.sel.ilceSlug || ''; const on = inCompare(state.sel.id); db.setAttribute('aria-pressed', on ? 'true' : 'false'); db.querySelector('span').textContent = on ? 'Karşılaştırmadan çıkar' : 'Karşılaştırmaya ekle'; }
+    }
+
+    // ---- Öneri kutusu ----
+    function hideSuggestions() {
+      const box = $('searchSuggestionsBox');
+      if (box) box.classList.add('hidden');
+      const inp = $('customSearchInput');
+      if (inp) inp.setAttribute('aria-expanded', 'false');
+    }
+    function showSuggestions() {
+      const box = $('searchSuggestionsBox');
+      if (box) box.classList.remove('hidden');
+      const inp = $('customSearchInput');
+      if (inp) inp.setAttribute('aria-expanded', 'true');
+    }
+    const suggRow = it => {
+      const rt = ratingMap.get(it.id);
+      return `
+        <div ${bizAttrs(it)} role="option" tabindex="0" class="flex items-center justify-between gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition cursor-pointer group">
+          <div class="flex items-center space-x-3 min-w-0">
+            <div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600 group-hover:bg-slate-900 group-hover:text-white transition shrink-0">${getCategoryMeta(it.cat).icon}</div>
+            <div class="min-w-0">
+              <h4 class="text-xs font-bold text-slate-900" style="overflow-wrap:anywhere">${esc(it.name)}</h4>
+              <p class="text-[11px] text-slate-400 font-medium">${esc(it.ilce)}, ${esc(it.il)} • ${esc(getCategoryMeta(it.cat).name)}</p>
             </div>
           </div>
-        </div>
-      `).join('');
-
-      const mapsUrl = getGoogleMapsUrl(biz);
-      const mapBtn = document.getElementById('detailMapBtn');
-      if (mapBtn) mapBtn.href = mapsUrl;
-      const mapSub = document.getElementById('detailMapAddressText');
-      if (mapSub) mapSub.innerText = biz.address ? `${biz.name} • ${biz.address}` : `${biz.name} • ${biz.district}, ${biz.city || currentCity}`;
-      const mapIframe = document.getElementById('detailMapIframe');
-      if (mapIframe) {
-        mapIframe.dataset.pendingSrc = getGoogleMapsEmbedUrl(biz);
-        const r = document.getElementById('aiDetailSection').getBoundingClientRect();
-        if (shouldScroll || (r.top < window.innerHeight && r.bottom > 0) || !('IntersectionObserver' in window)) loadDetailMap();
-        else observeDetailMap();   // harita ağır: ekrana yaklaşınca yüklenir
+          ${rt ? `<div class="text-right shrink-0"><span class="text-xs font-black text-slate-900 block">${esc(rt.rating)} ★</span>${rt.reviews !== null ? `<span class="text-[10px] text-slate-400">${esc(nf(rt.reviews))} Yorum</span>` : ''}</div>` : ''}
+        </div>`;
+    };
+    const recItem = r => ({ id: r.id, name: r.name, il: r.il, ilSlug: r.ilSlug || '', ilce: r.ilce, ilceSlug: r.ilceSlug || '', cat: r.cat });
+    function updateSuggestions() {
+      const list = $('suggestionsList'), header = $('suggestionsHeader');
+      const d = state.prov && state.ilce ? state.prov.districts.find(x => x.slug === state.ilce) : null;
+      let cand = [...legacyById.values()];
+      if (state.prov) cand = cand.filter(r => r.ilSlug === state.prov.slug && (!d || r.ilceSlug === d.slug));
+      if (!cand.length) { hideSuggestions(); return; }
+      header.textContent = `${state.prov ? state.prov.name : 'Türkiye geneli'}${d ? ' — ' + d.name : ''} · Doğrulanmış kayıtlar`;
+      list.innerHTML = cand.slice(0, 4).map(r => suggRow(recItem(r))).join('');
+      showSuggestions();
+    }
+    function typeSuggestions(val) {
+      const toks = norm(val).split(/\s+/).filter(Boolean), seen = new Set(), out = [];
+      [...legacyById.values()].filter(r => { const h = norm(`${r.name} ${r.ilce} ${r.il}`); return toks.every(t => h.includes(t)); })
+        .sort((a, b) => (state.prov ? (b.ilSlug === state.prov.slug) - (a.ilSlug === state.prov.slug) : 0)).slice(0, 3)
+        .forEach(r => { seen.add(r.id); out.push(recItem(r)); });
+      const pd = state.prov && provData.get(state.prov.slug);
+      if (pd) {
+        const qn = norm(val).trim().replace(/\s+/g, ' '), pre = [], inc = [];
+        for (let k = 0; k < pd.order.length && pre.length < 6; k++) {
+          const i = pd.order[k], n = pd.nm[i];
+          if (n.startsWith(qn)) pre.push(i); else if (inc.length < 6 && toks.every(t => n.includes(t))) inc.push(i);
+        }
+        pre.concat(inc).forEach(i => { if (out.length < 7 && !seen.has(pd.ids[i])) { seen.add(pd.ids[i]); out.push(itemAt({ mode: 'prov', pd, rows: [i] }, 0)); } });
       }
-
-      if (shouldScroll) document.getElementById('aiDetailSection').scrollIntoView({ behavior: 'smooth' });
+      if (!out.length) { hideSuggestions(); return; }
+      $('suggestionsHeader').textContent = state.prov ? `${state.prov.name} içinde eşleşenler` : 'Doğrulanmış kayıtlarda eşleşenler';
+      $('suggestionsList').innerHTML = out.map(suggRow).join('');
+      showSuggestions();
     }
 
-    function executeCustomSearch() {
+    async function executeCustomSearch() {
       hideSuggestions();
-      const rawQ = document.getElementById('customSearchInput').value.trim();
-      if (rawQ.length < 2) { customSearchResults = null; renderDisplay(); return; }
-
+      const rawQ = $('customSearchInput').value.trim().slice(0, 120);
+      state.page = 1; state.routeError = '';
+      if (rawQ.length < 2) { state.q = ''; closeDetail(false); return refresh({ push: true }); }
       const parsed = parseSearchQuery(rawQ);
-      const syncPlace = (c, d) => {
-        currentCity = c; citySelect.value = c;
-        currentDistrict = d;
-        document.getElementById('districtInput').value = d;
-        updateDistrictDatalist();
-      };
-      if (parsed.isOnlyDistrict) {
-        syncPlace(parsed.city, parsed.district);
-        customSearchResults = null;
-        renderDisplay();
-        return;
+      closeDetail(false);
+      if (parsed.type === 'il') { setProvince(parsed.prov); $('customSearchInput').value = ''; return refresh({ push: true }); }
+      if (parsed.type === 'ilce') { if (state.prov !== parsed.prov) setProvince(parsed.prov); state.ilce = parsed.district.slug; state.q = ''; $('customSearchInput').value = ''; return refresh({ push: true }); }
+      if (parsed.prov && parsed.prov !== state.prov) setProvince(parsed.prov);
+      state.q = rawQ; $('customSearchInput').value = rawQ;
+      // Seçili ilde sonuç yoksa: eski doğrulanmış kayıtlar Türkiye genelinde aranır (yapay sonuç üretilmez).
+      const toks = norm(rawQ).split(/\s+/).filter(Boolean);
+      const legacyHits = () => [...legacyById.values()].filter(r => { const h = norm(`${r.name} ${r.ilce} ${r.il} ${catLabel(r.cat)}`); return toks.every(t => h.includes(t)); });
+      if (state.prov) {
+        const my = ++refreshSeq;
+        if (!provData.has(state.prov.slug)) {
+          renderLoading(`${state.prov.name} il dizini yükleniyor…`);
+          try { await loadProvince(state.prov); } catch (e) { /* refresh() hatayı gösterir */ }
+          if (my !== refreshSeq) return;
+        }
+        const pd = provData.get(state.prov.slug);
+        if (pd && filterRows(pd, rawQ).length === 0) {
+          const hits = legacyHits().filter(r => r.ilSlug !== state.prov.slug);
+          if (hits.length) {
+            const one = hits.every(r => r.ilSlug === hits[0].ilSlug) ? provBySlug.get(hits[0].ilSlug) : null;
+            setProvince(one); state.q = rawQ; $('customSearchInput').value = rawQ;
+          }
+        }
       }
-
-      // Her arama sözcüğü; ad, ilçe, il veya kategori içinde geçmeli (Türkçe harf duyarsız).
-      const tokens = norm(rawQ).split(/\s+/).filter(Boolean);
-      const matches = [];
-      Object.keys(curatedDatabase).forEach(cName => {
-        curatedDatabase[cName].forEach(biz => {
-          const hay = norm(`${biz.name} ${biz.district} ${cName} ${biz.categoryName || ''}`);
-          if (tokens.every(t => hay.includes(t))) matches.push({ ...biz, city: cName });
-        });
-      });
-
-      if (matches.length) {
-        const sameDistrict = matches.every(m => m.city === matches[0].city && norm(m.district) === norm(matches[0].district));
-        const sameCity = matches.every(m => m.city === matches[0].city);
-        syncPlace(sameCity ? matches[0].city : currentCity, sameDistrict ? matches[0].district : '');
-      } else {
-        syncPlace(parsed.city, parsed.district);
-      }
-
-      // Doğrulanmamış işletmeler için asla yapay puan veya sahte yorum üretilmez.
-      // matches boşsa boş durum + (varsa) benzer doğrulanmış adlar + canlı Google Haritalar gösterilir.
-      customSearchResults = matches;
-      renderDisplay();
+      return refresh({ push: true });
     }
 
+    function copyText(text, labelEl, done, idle) {
+      const ok = () => { labelEl.textContent = done; setTimeout(() => { labelEl.textContent = idle; }, 2000); };
+      const fail = () => { labelEl.textContent = 'Kopyalanamadı'; setTimeout(() => { labelEl.textContent = idle; }, 2500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok).catch(fail); else fail();
+    }
     function copyReportToClipboard() {
       if (!selectedBusinessObj) return;
-      const b = selectedBusinessObj;
-      const reportText = `=== YOKLA AI MEKAN YORUM RAPORU ===\nİşletme: ${b.name}\nKategori: ${getCategoryMeta(b.category).name}\nKonum: ${b.district}, ${b.city || currentCity}\nPuan: ${b.rating} / 5 (${b.reviews} Yorum)\nAdres: ${b.address}\nSon doğrulama: ${b.verifiedAt || b.last_updated}${b.summary ? `\n\nÖZET:\n${b.summary}` : ''}\n\nYokla © 2026 - Gitmeden Önce Yokla\n`;
-      navigator.clipboard.writeText(reportText).then(() => {
-        const btnText = document.getElementById('copyBtnText');
-        btnText.innerText = "Kopyalandı";
-        setTimeout(() => { btnText.innerText = "Kopyala"; }, 2000);
-      }).catch(() => {
-        alert("Kopyalandı!");
-      });
+      const b = selectedBusinessObj, L = b.legacy || {};
+      const lines = ['=== YOKLA MEKAN RAPORU ===', `İşletme: ${b.name}`, `Kategori: ${getCategoryMeta(b.cat).name}`, `Konum: ${b.ilce}, ${b.il}`,
+        b.rating !== null ? `Puan: ${b.rating} / 5 (${b.reviews !== null ? nf(b.reviews) : '—'} Yorum)` : 'Puan: Puan verisi yok',
+        `Adres: ${b.addr || 'Veri yok'}`, `Telefon: ${b.phone || 'Veri yok'}`, `Çalışma saatleri: ${b.hours || 'Veri yok'}`,
+        `Kaynak: ${(sourceInfo(b.src) || {}).name || b.src} · güncelleme: ${fmtDate(b.updated) || 'kayıtlı değil'} · doğrulama: ${fmtDate(b.verified) || 'kayıtlı değil'}`,
+        sampleText(b) || 'Bu işletme için analiz edilmiş yorum bulunmuyor.', L.summary ? `\nÖZET:\n${L.summary}` : '', `Bağlantı: ${location.href}`,
+        (sourceInfo(b.src) || {}).attribution ? `Atıf: ${sourceInfo(b.src).attribution}${sourceInfo(b.src).license ? ' (' + sourceInfo(b.src).license + ')' : ''}` : '', 'Yokla © 2026 - Gitmeden Önce Yokla'];
+      copyText(lines.filter(Boolean).join('\n') + '\n', $('copyBtnText'), 'Kopyalandı', 'Kopyala');
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
-      updateCoverageText();
-      checkGithubData();
+    function findDistrict(val) {
+      const v = norm(val.trim());
+      if (!v) return null;
+      if (state.prov) { const d = state.prov.districts.find(x => norm(x.name) === v); return d ? { prov: state.prov, d } : null; }
+      for (const pr of provinces) { const d = pr.districts.find(x => norm(x.name) === v && x.slug !== 'bilinmeyen-ilce'); if (d) return { prov: pr, d }; }
+      return null;
+    }
+    function applyDistrict(hit) {
+      if (hit && hit.prov !== state.prov) setProvince(hit.prov);
+      state.ilce = hit ? hit.d.slug : ''; state.page = 1; state.routeError = '';
+      hideSuggestions(); closeDetail(false);
+      refresh({ push: true });
+    }
 
-      // Quick cities
-      document.querySelectorAll(".quick-city").forEach(btn => {
-        btn.addEventListener("click", () => {
-          currentCity = btn.getAttribute("data-city");
-          citySelect.value = currentCity;
-          currentDistrict = "";
-          document.getElementById('districtInput').value = "";
-          updateDistrictDatalist();
-          customSearchResults = null;
-          hideSuggestions();
-          renderDisplay();
-        });
-      });
+    document.addEventListener("DOMContentLoaded", async () => {
+      $('sortSelect').innerHTML = Object.entries(SORTS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+      renderLoading('Veri dizini yükleniyor…');
+      $('aiDetailSection').style.display = 'none';
 
-      citySelect.addEventListener("change", (e) => {
-        currentCity = e.target.value;
-        currentDistrict = "";
-        document.getElementById('districtInput').value = "";
-        updateDistrictDatalist();
-        customSearchResults = null;
-        hideSuggestions();
-        renderDisplay();
-      });
+      const pickCity = name => {
+        const prov = provByNorm.get(norm(name)) || null;
+        setProvince(prov); hideSuggestions(); closeDetail(false);
+        if (name && !prov && !coreError) state.routeError = `"${clip(name, 40)}" için veri setinde il bulunamadı.`;
+        refresh({ push: true }).then(() => { state.routeError = ''; });
+      };
+      document.querySelectorAll(".quick-city").forEach(btn => btn.addEventListener("click", () => pickCity(btn.getAttribute("data-city"))));
+      citySelect.addEventListener("change", e => pickCity(e.target.value));
 
-      const distInput = document.getElementById('districtInput');
-      distInput.addEventListener("input", (e) => {
+      const distInput = $('districtInput');
+      distInput.addEventListener("input", e => {
         const val = e.target.value.trim();
-        if (!val) { currentDistrict = ""; customSearchResults = null; renderDisplay(); return; }
-        const currentDistList = turkeyDistricts[currentCity] || [];
-        const exact = currentDistList.find(d => norm(d) === norm(val));
-        if (exact) {
-          currentDistrict = exact;
-          customSearchResults = null;
-          hideSuggestions();
-          renderDisplay();
-        }
+        distInput.removeAttribute('aria-invalid'); distInput.title = '';
+        if (!val) { if (state.ilce) applyDistrict(null); return; }
+        const hit = findDistrict(val);
+        if (hit && (hit.prov !== state.prov || hit.d.slug !== state.ilce)) applyDistrict(hit);
       });
-      distInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          const val = distInput.value.trim();
-          const exact = (turkeyDistricts[currentCity] || []).find(d => norm(d) === norm(val));
-          if (val && !exact) {
-            distInput.setAttribute('aria-invalid', 'true');
-            distInput.title = `"${clip(val, 30)}" ${currentCity} ilinin ilçesi değil`;
-            return;
-          }
-          distInput.removeAttribute('aria-invalid'); distInput.title = '';
-          currentDistrict = exact || "";
-          customSearchResults = null;
-          hideSuggestions();
-          renderDisplay();
+      distInput.addEventListener("keydown", e => {
+        if (e.key !== "Enter") return;
+        const val = distInput.value.trim(), hit = findDistrict(val);
+        if (val && !hit) {
+          distInput.setAttribute('aria-invalid', 'true');
+          distInput.title = `"${clip(val, 30)}" ${state.prov ? state.prov.name + ' ilinin ilçesi değil' : 'adında ilçe bulunamadı'}`;
+          return;
         }
+        distInput.removeAttribute('aria-invalid'); distInput.title = '';
+        if ((hit ? hit.d.slug : '') !== state.ilce || (hit && hit.prov !== state.prov)) applyDistrict(hit);
       });
 
-      const customInput = document.getElementById('customSearchInput');
-      customInput.addEventListener("focus", () => {
-        updateSuggestions();
-      });
-      customInput.addEventListener("input", (e) => {
+      const customInput = $('customSearchInput');
+      let typeTimer = null;
+      customInput.addEventListener("focus", () => { if (customInput.value.trim().length < 2) updateSuggestions(); });
+      customInput.addEventListener("input", e => {
+        clearTimeout(typeTimer);
         const val = e.target.value.trim();
-        if (val.length >= 2) {
-          const toks = norm(val).split(/\s+/).filter(Boolean);
-          const matched = Object.entries(curatedDatabase)
-            .flatMap(([c, l]) => l.map(b => ({ ...b, city: c })))
-            .filter(b => { const h = norm(`${b.name} ${b.district} ${b.city}`); return toks.every(t => h.includes(t)); })
-            .sort((a, b) => (b.city === currentCity) - (a.city === currentCity))
-            .slice(0, 6);
-          const box = document.getElementById('searchSuggestionsBox');
-          const list = document.getElementById('suggestionsList');
-          if (matched.length > 0 && box && list) {
-            list.innerHTML = matched.map(b => `
-              <div data-biz="${esc(b.id)}" role="option" tabindex="0" class="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 transition cursor-pointer">
-                <span class="text-xs font-bold text-slate-900">${esc(b.name)} <span class="font-normal text-slate-400">· ${esc(b.district)}, ${esc(b.city)}</span></span>
-                <span class="text-xs font-bold text-slate-600">${esc(b.rating)} ★</span>
-              </div>
-            `).join('');
-            showSuggestions();
-          } else {
-            hideSuggestions();
-          }
-        } else {
-          updateSuggestions();
-        }
+        if (val.length >= 2) typeTimer = setTimeout(() => { if (document.activeElement === customInput) typeSuggestions(customInput.value.trim()); }, 90);
+        else updateSuggestions();
       });
 
-      document.addEventListener("click", (e) => {
-        const box = document.getElementById('searchSuggestionsBox');
+      document.addEventListener("click", e => {
+        const box = $('searchSuggestionsBox');
         if (box && !box.contains(e.target) && e.target !== customInput) hideSuggestions();
-        if (e.target.closest('a')) return;               // Harita bağlantısı kartı açmasın
+        if (e.target.closest('a')) return;               // bağlantılar kartı açmasın
+        const tab = e.target.closest('.cat-tab');
+        if (tab) {
+          state.cat = tab.dataset.cat; state.page = 1; state.routeError = '';
+          hideSuggestions(); refresh();
+          tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          return;
+        }
+        const act = e.target.closest('[data-act]');
+        if (act) {
+          const a = act.dataset.act;
+          if (a === 'cmp') toggleCompare(act.dataset.il, act.dataset.ilce, act.dataset.biz);
+          else if (a === 'cmp-remove') { compareList = compareList.filter(r => r.id !== act.dataset.biz); $('compareMsg').textContent = ''; updateCompareUI(); }
+          else if (a === 'cmp-clear') { compareList = []; $('compareMsg').textContent = ''; updateCompareUI(); }
+          else if (a === 'retry') refresh();
+          else if (a === 'retry-core') start();
+          else if (a === 'detail-retry' && state.selKey) openBusiness(state.selKey.ilSlug, state.selKey.ilceSlug, state.selKey.id, { push: false });
+          else if (a === 'q') { customInput.value = act.dataset.q || ''; executeCustomSearch(); }
+          return;
+        }
         const el = e.target.closest('[data-biz]');
         if (!el) return;
-        // Seçilen işletme mevcut listede değilse (başka il/ilçe/öneri) önce o ile geç.
-        const inView = (customSearchResults || getCityBusinesses(currentCity, currentDistrict)).some(b => b.id === el.dataset.biz);
-        if (!inView) {
-          for (const [c, l] of Object.entries(curatedDatabase)) {
-            const t = l.find(b => b.id === el.dataset.biz);
-            if (t) {
-              currentCity = c; citySelect.value = c; currentDistrict = '';
-              document.getElementById('districtInput').value = '';
-              updateDistrictDatalist();
-              document.querySelector('.cat-tab[data-cat="all"]').click();   // sekme + liste sıfırlanır
-              break;
-            }
-          }
-        }
-        selectBusiness(el.dataset.biz);
         hideSuggestions();
+        openBusiness(el.dataset.il, el.dataset.ilce, el.dataset.biz);
       });
-      document.addEventListener("keydown", (e) => {
-        const box = document.getElementById('searchSuggestionsBox');
+      document.addEventListener("keydown", e => {
+        const box = $('searchSuggestionsBox');
         const open = box && !box.classList.contains('hidden');
         if (e.key === "Escape" && open) { hideSuggestions(); customInput.focus(); return; }
         if (!open) return;
@@ -1033,30 +1901,27 @@
         else if ((e.key === "Enter" || e.key === " ") && i >= 0) { e.preventDefault(); rows[i].click(); }
       });
 
-      // Category Tabs
-      document.querySelectorAll(".cat-tab").forEach(tab => {
-        tab.addEventListener("click", () => {
-          document.querySelectorAll(".cat-tab").forEach(t => {
-            t.classList.remove("active", "border-slate-900", "text-slate-900", "font-semibold");
-            t.classList.add("border-transparent", "text-slate-500", "font-medium");
-          });
-          tab.classList.add("active", "border-slate-900", "text-slate-900", "font-semibold");
-          tab.classList.remove("border-transparent", "text-slate-500", "font-medium");
-          currentCategory = tab.getAttribute("data-cat");
-          customSearchResults = null;
-          hideSuggestions();
-          renderDisplay();
-        });
-      });
+      $('sortSelect').addEventListener('change', e => { state.sort = SORTS[e.target.value] ? e.target.value : 'onerilen'; state.page = 1; refresh(); });
+      $('loadMoreBtn').addEventListener('click', loadMore);
+      $('compareJump').addEventListener('click', () => $('compareSection').scrollIntoView({ behavior: 'smooth' }));
+      $('customSearchBtn').addEventListener("click", executeCustomSearch);
+      customInput.addEventListener("keydown", e => { if (e.key === "Enter") { clearTimeout(typeTimer); executeCustomSearch(); } });
+      $('copyReportBtn').addEventListener("click", copyReportToClipboard);
+      $('shareLinkBtn').addEventListener("click", () => copyText(location.href, $('shareBtnText'), 'Bağlantı kopyalandı', 'Bağlantıyı kopyala'));
+      $('printReportBtn').addEventListener("click", () => window.print());
+      $('detailCloseBtn').addEventListener("click", () => closeDetail(true));
+      const onNav = () => { if (location.hash !== lastHash) applyRoute(); };
+      window.addEventListener('popstate', onNav);
+      window.addEventListener('hashchange', onNav);
 
-      document.getElementById('customSearchBtn').addEventListener("click", executeCustomSearch);
-      customInput.addEventListener("keydown", (e) => { if (e.key === "Enter") executeCustomSearch(); });
-      document.getElementById('copyReportBtn').addEventListener("click", copyReportToClipboard);
-      document.getElementById('printReportBtn').addEventListener("click", () => window.print());
-
-      updateDistrictDatalist();
-      distInput.value = currentDistrict;
-      renderDisplay();
+      async function start() {
+        renderLoading('Veri dizini yükleniyor…');
+        await loadCore();
+        await checkGithubData();
+        updateCoverageText();
+        applyRoute();
+      }
+      start();
     });
   </script>
 </body>

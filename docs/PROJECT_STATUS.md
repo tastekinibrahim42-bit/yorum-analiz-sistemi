@@ -1,17 +1,15 @@
-# Proje Durumu — 2026-12-15
+# Proje Durumu — 2026-12-22 (v4.0)
 
-- Yerel: `main` = `origin/main` (81e1652). Değişiklikler commit edilmedi, push yapılmadı.
-- Canlı: eski sürüm (v3.0). Düzeltmeler yalnızca yerelde.
-- Testler: 109 tarayıcı testi (108 geçti, 1 bilinen veri sınırı) + 5 Python testi. Ayrıntı: `docs/TEST_RESULTS.md`.
-- Hatalar: 19 kayıt; 14 düzeltildi (yerel), 5'i kısmen/onay/veri bekliyor — `docs/BUG_TRACKER.md`.
+- Yayınlanabilir işletme: 207.804 (81 il, 969 il/ilçe çifti); kaynak OSM 207.791 + elle doğrulanmış 13.
+- Erişilen gerçek yorum: 35 (Mangrove, 35 işletme); analiz edilen: 32 (3'ünde metin yok).
+- İnceleme kuyruğu: belirsiz yinelenme adayları `review_queue` tablosunda (otomatik birleştirilmez).
+- Ölçümler: `tests/perf_scale_results.json`, `runs` tablosu (yönetim panelinden görülebilir).
 
-## Onay bekleyenler
-1. `reviews_database.db` içindeki 15 sahte satırın silinmesi.
-2. Commit + push (canlıya yayın) ve cron'un gerçek çalıştırılması.
-3. Veri kaynağı kararı (Places API / elle doğrulama) ve Google Haritalar kullanım koşullarının incelenmesi.
+## Kullanıcı kararı bekleyenler
+1. 13 eski kayıttaki Google puan/yorum sayısının saklanması Google Haritalar koşullarına aykırı görünüyor: kaldırılsın mı, yalnız bağlantı mı kalsın?
+2. İkinci toplu kaynak (Overture Maps Places, ~2 milyon kayıt iddiası, CDLA-Permissive): eklenirse kalite eşiği Aydın pilotunda ölçülmeli.
+3. Kullanıcıların YOKLA üzerinden yorum yazması (Mangrove'a yazdırma veya kartsız arka uç) — KVKK aydınlatma metni gerekir.
 
-## Çözülemeyenler (dış erişim/veri gerekir)
-- Ham yorum metni ve doğrulama tarihi (veri yok).
-- Place ID/koordinat (veri yok).
-- GitHub Actions düzeltmesinin doğrulanması (push gerekir).
-- `scraper.py`/`main.py` uçtan uca çalıştırma (Gemini anahtarı + Google erişimi).
+## Çözülemeyenler
+- OSM'de puan ve yorum sayısı yok; izinli ücretsiz kaynaklardan Türkiye geneli puan verisi elde edilemiyor.
+- Telefon/web/çalışma saati doluluğu düşük (kaynağın sınırı; ölçümler nihai raporda).

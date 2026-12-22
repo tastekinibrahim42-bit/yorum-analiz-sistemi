@@ -1,8 +1,15 @@
-"""reviews_database.json doğrulaması. Hata varsa çıkış kodu 1."""
+"""Yayın verisi doğrulaması. Hata varsa çıkış kodu 1.
+  python validate.py            → reviews_database.json + data/ (varsa)
+Kurallar validation_rules.json dosyasındadır; tests/validate.mjs aynı dosyayı kullanır (Python/JS aynı sonuç).
+"""
 import json
 import re
 import sys
 from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+RULES = json.loads((ROOT / "validation_rules.json").read_text(encoding="utf-8"))
 
 
 def norm(s):
@@ -10,14 +17,16 @@ def norm(s):
 
 
 def check_record(r):
-    """Kayıttaki hataların listesi (boşsa geçerli)."""
+    """Eski biçim (reviews_database.json) kaydının hataları (boşsa geçerli)."""
     errors = []
     for k in ("id", "name", "district", "address"):
         if not (isinstance(r.get(k), str) and r[k].strip()):
             errors.append(f"{k} eksik")
-    if type(r.get("rating")) not in (int, float) or not 1.0 <= r["rating"] <= 5.0:
+    # Puan/yorum sayısı yalnız saklanmasına izin veren kaynaktan gelirse dolu olur; aksi halde NULL
+    if r.get("rating") is not None and (type(r["rating"]) not in (int, float)
+                                        or not RULES["rating"][0] <= r["rating"] <= RULES["rating"][1]):
         errors.append("rating 1.0-5.0 arası sayı olmalı")
-    if type(r.get("reviews")) is not int or r["reviews"] < 1:
+    if r.get("reviews") is not None and (type(r["reviews"]) is not int or r["reviews"] < 1):
         errors.append("reviews pozitif tam sayı olmalı")
     if not re.match(r"^https://(www\.google\.com/maps|maps\.google\.com/)", str(r.get("maps_url"))):
         errors.append("maps_url geçersiz")
@@ -45,9 +54,99 @@ def validate(db):
     return errors
 
 
+def check_row(o, cats):
+    """Yeni biçim (data/) kaydının hata kodları. tests/validate.mjs içindeki checkRow ile birebir aynı sıra ve kodlar."""
+    e = []
+    num = lambda v: type(v) in (int, float)
+    cnt = lambda v: v is None or (type(v) is int and v >= 0)
+    if not (isinstance(o.get("id"), str) and re.match(RULES["id_pattern"], o["id"])):
+        e.append("id")
+    if not (isinstance(o.get("name"), str) and o["name"].strip() and len(o["name"]) <= RULES["max_name"]):
+        e.append("name")
+    if o.get("cat") not in cats:
+        e.append("cat")
+    b = RULES["bbox"]
+    if o.get("lat") is None and o.get("lon") is None:
+        pass  # koordinat yoksa NULL kalır; kesin pin gösterilmez
+    elif not (num(o.get("lat")) and num(o.get("lon")) and b["lat"][0] <= o["lat"] <= b["lat"][1]
+            and b["lon"][0] <= o["lon"] <= b["lon"][1]):
+        e.append("coord")
+    if o.get("rating") is not None and not (num(o["rating"]) and RULES["rating"][0] <= o["rating"] <= RULES["rating"][1]):
+        e.append("rating")
+    if not cnt(o.get("reviews")) or not cnt(o.get("accessed")) or not cnt(o.get("analyzed")):
+        e.append("count")
+    elif (o.get("analyzed") or 0) > (o.get("accessed") or 0):
+        e.append("analyzed>accessed")
+    if o.get("src") not in RULES["sources"]:
+        e.append("src")
+    if o.get("src") in ("osm", "google-manuel", "overture") and (o.get("rating") is not None or o.get("reviews") is not None):
+        e.append("osm_rating")
+    if o.get("web") is not None and not (isinstance(o["web"], str) and re.match(RULES["url_pattern"], o["web"])):
+        e.append("web")
+    if o.get("rel") not in RULES["reliability"]:
+        e.append("rel")
+    if o.get("updated") is not None and not (isinstance(o["updated"], str) and re.match(RULES["date_pattern"], o["updated"])):
+        e.append("updated")
+    return e
+
+
+def validate_data(data_dir):
+    """data/ ağacı: (hata listesi, özet). Dizin sayıları dosyalarla tutarlı olmalı; kimlikler tekil olmalı."""
+    errors, ids, counts = [], set(), {}
+    man = json.loads((data_dir / "metadata" / "manifest.json").read_text(encoding="utf-8"))
+    cats = {c["key"] for c in man["categories"]}
+    index = json.loads((data_dir / "indexes" / "provinces.json").read_text(encoding="utf-8"))["provinces"]
+    total = 0
+    for p in index:
+        for d in p["districts"]:
+            f = data_dir / "provinces" / p["slug"] / f"{d['slug']}.json"
+            if not f.exists():
+                errors.append(f"{p['slug']}/{d['slug']}: dosya yok")
+                continue
+            doc = json.loads(f.read_text(encoding="utf-8"))
+            if len(doc["rows"]) != d["count"]:
+                errors.append(f"{p['slug']}/{d['slug']}: dizin sayısı uyuşmuyor")
+            for row in doc["rows"]:
+                o = dict(zip(doc["cols"], row))
+                for code in check_row(o, cats):
+                    errors.append(f"{p['slug']}/{d['slug']}/{o.get('id')}: {code}")
+                    counts[code] = counts.get(code, 0) + 1
+                if o.get("id") in ids:
+                    errors.append(f"{o.get('id')}: yinelenen id")
+                    counts["dup"] = counts.get("dup", 0) + 1
+                ids.add(o.get("id"))
+            total += len(doc["rows"])
+    if total != man["totals"]["businesses"]:
+        errors.append("manifest toplamı dosyalarla uyuşmuyor")
+    if not total:
+        errors.append("veri seti boş")
+    for f in (data_dir / "analysis").glob("*/*.json") if (data_dir / "analysis").exists() else []:
+        a = json.loads(f.read_text(encoding="utf-8"))
+        if a["id"] not in ids:
+            errors.append(f"analiz/{a['id']}: işletme yok")
+        if a["analyzed"] > a["accessed"] or a["accessed"] != len(a["reviews"]):
+            errors.append(f"analiz/{a['id']}: örneklem sayısı tutarsız")
+        for item in a["likes"] + a["complaints"] + a.get("neutral", []):
+            texts = [squash(a["reviews"][i]["text"] or "") for i in item["review_ids"] if 0 <= i < len(a["reviews"])]
+            if item["count"] != len(item["review_ids"]) or not 1 <= item["count"] <= a["analyzed"] or len(texts) != item["count"]:
+                errors.append(f"analiz/{a['id']}: dayanaksız sayı ({item['key']})")
+            if not all(any(squash(q) in t for t in texts) for q in item["quotes"]):
+                errors.append(f"analiz/{a['id']}: alıntı yorumda yok ({item['key']})")
+    return errors, {"toplam": total, "kod_sayilari": counts}
+
+
+def squash(s):
+    return re.sub(r"\s+", " ", norm(s)).strip()
+
+
 if __name__ == "__main__":
-    with open(sys.argv[1] if len(sys.argv) > 1 else "reviews_database.json", encoding="utf-8") as f:
+    with open(sys.argv[1] if len(sys.argv) > 1 else ROOT / "reviews_database.json", encoding="utf-8") as f:
         db = json.load(f)
     errors = validate(db)
-    print("\n".join(errors) or f"OK: {sum(map(len, db.values()))} kayıt geçerli")
+    msg = f"OK: {sum(map(len, db.values()))} eski kayıt geçerli"
+    if (ROOT / "data" / "metadata" / "manifest.json").exists():
+        e2, summary = validate_data(ROOT / "data")
+        errors += e2
+        msg += f"; data/: {summary['toplam']} işletme geçerli"
+    print("\n".join(errors[:50]) + (f"\n… toplam {len(errors)} hata" if len(errors) > 50 else "") if errors else msg)
     sys.exit(1 if errors else 0)

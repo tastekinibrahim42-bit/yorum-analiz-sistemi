@@ -94,7 +94,7 @@ def apply(rec, p, gemini_key):
     new = {**rec, "place_id": p.get("id"), "address": p.get("formattedAddress"), "rating": p.get("rating"),
            "reviews": p.get("userRatingCount"), "maps_url": p.get("googleMapsUri"), "lat": loc.get("latitude"),
            "lng": loc.get("longitude"), "source": "Google Places API", "last_updated": today, "verifiedAt": today}
-    if check_record(new):
+    if new["rating"] is None or new["reviews"] is None or check_record(new):
         return rec
     texts = [r["text"]["text"] for r in p.get("reviews", []) if r.get("text", {}).get("text")]
     try:
