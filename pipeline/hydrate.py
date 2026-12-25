@@ -3,6 +3,7 @@ Böylece bulutta yalnız değişen kaynak (OSM) yeniden okunur; Overture ve elle
 Yorumlar analiz dosyalarından geri yüklenir ki aynı yorum yeniden 'yeni' sayılmasın.
 Kullanım: python -m pipeline.hydrate   (veritabanı zaten varsa DOKUNMAZ)
 """
+import hashlib
 import json
 import time
 import urllib.parse
@@ -45,10 +46,13 @@ def run():
             sig = urllib.parse.unquote(rv["url"].split("signature=", 1)[1]) if "signature=" in (rv.get("url") or "") else None
             if not sig:
                 continue
-            con.execute("INSERT OR IGNORE INTO reviews(review_id,source,yokla_id,rating,text,author,created_at,url,license,"
-                        "fetched_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
-                        (sig, "mangrove", a["id"], rv.get("rating"), rv.get("text"), rv.get("author"), rv.get("date"),
-                         rv["url"], a.get("license"), a.get("reviews_updated") or a.get("generated_at")))
+            text = rv.get("text")
+            con.execute("INSERT OR IGNORE INTO reviews(review_id,source,yokla_id,rating,text,text_hash,author,created_at,url,"
+                        "license,fetched_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                        (sig, rv.get("source") or "mangrove", a["id"], rv.get("rating"), text,
+                         hashlib.sha1(text.encode()).hexdigest() if text else None, rv.get("author"), rv.get("date"),
+                         rv["url"], rv.get("license") or a.get("license"),
+                         rv.get("collected") or a.get("reviews_updated") or a.get("generated_at")))
             nr += 1
     m = json.loads((common.DATA_DIR / "metadata" / "manifest.json").read_text(encoding="utf-8"))
     for s in m.get("sources", []):

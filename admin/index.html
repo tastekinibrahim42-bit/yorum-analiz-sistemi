@@ -141,7 +141,7 @@ a.ext{color:var(--accent)}
   </div>
 </header>
 <nav aria-label="Bölümler">
-  <a href="#genel">Kontrol Merkezi</a><a href="#veri">Veri Yönetimi</a><a href="#is">Canlı İşlem</a><a href="#kapsam">Türkiye Veri Kapsamı</a><a href="#bolge">İller ve İlçeler</a><a href="#kategori">Kategoriler</a><a href="#kalite">Veri Kalitesi</a><a href="#gecmis">İşlem Geçmişi</a><a href="#hatalar">Hata Kayıtları</a><a href="#yayin">Yayın</a><a href="#depolama">Depolama</a>
+  <a href="#genel">Kontrol Merkezi</a><a href="#veri">Veri Yönetimi</a><a href="#yorum">Yorum Kontrol Merkezi</a><a href="#is">Canlı İşlem</a><a href="#kapsam">Türkiye Veri Kapsamı</a><a href="#bolge">İller ve İlçeler</a><a href="#kategori">Kategoriler</a><a href="#kalite">Veri Kalitesi</a><a href="#gecmis">İşlem Geçmişi</a><a href="#hatalar">Hata Kayıtları</a><a href="#yayin">Yayın</a><a href="#depolama">Depolama</a>
 </nav>
 </div>
 <main>
@@ -199,7 +199,7 @@ a.ext{color:var(--accent)}
       </div>
       <div class="act">
         <h4>Yeni yorumları topla</h4>
-        <p>İzinli açık kaynaktan (Mangrove Reviews, CC BY 4.0) yeni yorumları alır.</p>
+        <p>İzinli açık kaynaklardan yeni yorumları artımlı olarak alır. Tam tarama, yeniden deneme ve ayrıntılar Yorum Kontrol Merkezi bölümündedir.</p>
         <div class="cmd mono" data-cmd="reviews"></div>
         <div class="why" data-why="reviews"></div>
         <div><button type="button" class="primary" data-job="reviews">Yorum toplamayı başlat</button></div>
@@ -278,6 +278,43 @@ a.ext{color:var(--accent)}
     <h3>Yedekler</h3>
     <div class="scroll"><table id="tblBackups"></table></div>
     <div class="small muted mt8 mono" id="bakDir"></div>
+  </section>
+
+  <section id="yorum">
+    <h2>Yorum Kontrol Merkezi</h2>
+    <div class="row mb">
+      <span id="revState" class="badge off">—</span>
+      <span class="small muted" id="revInfo"></span>
+    </div>
+    <div class="msg warn mb" id="revEmpty"></div>
+    <div class="row">
+      <button type="button" class="primary" data-job="reviews" data-ctx="rev">Yorum toplamayı başlat</button>
+      <button type="button" data-job="reviews_full" data-ctx="rev">Tüm yorumları tara (sayfalama)</button>
+      <button type="button" class="danger" id="revStop">Durdur</button>
+      <button type="button" id="revResume">Devam et</button>
+      <button type="button" data-job="reviews_retry" data-ctx="rev">Yeniden dene</button>
+      <button type="button" data-job="analyze" data-ctx="rev">Yapay zekâ analizini başlat</button>
+    </div>
+    <div class="why mt8" id="revWhy"></div>
+    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="revBarWrap"><div id="revBar"></div><span id="revPct">—</span></div>
+    <div class="tiles mt8" id="revTiles"></div>
+    <div class="box mt small" id="revBlocked"></div>
+    <div class="small muted mt8">Değerler hattın yazdığı yorum özetinden (<span class="mono">data_local/reviews/summary.json</span>) ve çalışan işin <span class="mono">job.status</span> kaydından okunur; panel sayı üretmez. "Devam et" son yorum işini aynı kiple yeniden başlatır (tam tarama kaldığı sayfadan sürer); "Yeniden dene" tam taramayı baştan başlatır.</div>
+    <h3>Kaynak bazında yorum sayısı</h3>
+    <div class="scroll"><table id="tblRevSrc"></table></div>
+    <div class="grid2">
+      <div>
+        <h3>Son çalıştırma özeti</h3>
+        <table id="tblRevRun"></table>
+        <div class="small muted mt8" id="revAnalysis"></div>
+      </div>
+      <div>
+        <h3>Başarısız sorgular</h3>
+        <div class="scroll"><table id="tblRevFail"></table></div>
+      </div>
+    </div>
+    <h3>Eşleşmeyen yorumlar (bir işletmeye bağlanamayan Türkiye yorumları)</h3>
+    <div class="scroll"><table id="tblRevUnm"></table></div>
   </section>
 
   <section id="is">
@@ -571,14 +608,16 @@ function tile(parent, label, value, small, sub) {
 function renderSummary(s, stor, runs) {
   const t = $("tiles"); clear(t);
   const a = s && s.available;
-  tile(t, "Toplam işletme", a ? num(s.total_businesses) : DASH);
-  tile(t, "Toplam yorum (erişilen)", a ? num(s.reviews_accessed) : DASH);
-  tile(t, "Yapay zekâ ile analiz edilen yorum", a ? num(s.reviews_analyzed) : DASH);
+  tile(t, "Yayınlanan işletme", a ? num(s.published_businesses) : DASH, false, a ? "Veritabanında toplam: " + num(s.total_businesses) + " (mükerrer ve kaynakta olmayan kayıtlar dahil)" : "");
+  const rv = revData();  // yorum sayıları Yorum Kontrol Merkezi ile aynı özetten; özet yoksa veritabanındaki alan toplamları
+  const rvN = k => rv && typeof rv[k] === "number";
+  tile(t, "Toplam yorum", rvN("reviews_total") ? num(rv.reviews_total) : a ? num(s.reviews_accessed) : DASH, false, rvN("reviews_total") ? "yorum özetinden" : "veritabanı alan toplamı");
+  tile(t, "Yapay zekâ ile analiz edilen yorum", rvN("reviews_analyzed") ? num(rv.reviews_analyzed) : a ? num(s.reviews_analyzed) : DASH, false, rvN("reviews_analyzed") ? "yorum özetinden" : "veritabanı alan toplamı");
   tile(t, "Veri bulunan il", a ? num(s.provinces) : DASH);
   tile(t, "Veri bulunan ilçe", a ? num(s.districts) : DASH);
   tile(t, "Kategori", a ? num(s.categories) : DASH);
-  tile(t, "Yorumu olan işletme", a ? num(s.businesses_with_reviews) : DASH);
-  tile(t, "Yorumu olmayan işletme", a ? num(s.businesses_without_reviews) : DASH);
+  tile(t, "Yorumu olan işletme", rvN("with_reviews") ? num(rv.with_reviews) : a ? num(s.businesses_with_reviews) : DASH, false, rvN("with_reviews") ? "yorum özetinden" : "veritabanı sayımı");
+  tile(t, "Yorumu olmayan işletme", rvN("without_reviews") ? num(rv.without_reviews) : a ? num(s.businesses_without_reviews) : DASH, false, rvN("without_reviews") ? "yorum özetinden" : "veritabanı sayımı (mükerrerler dahil)");
   tile(t, "Veritabanı boyutu", stor && stor.db.exists ? bytes(stor.db.size) : DASH);
   tile(t, "Son kayıt güncellemesi", a ? when(s.last_updated_at) : DASH, true);
   const ends = ((runs && runs.available && runs.items) || []).map(x => x.finished_at).filter(x => x && !isNaN(new Date(x))).sort();
@@ -1002,14 +1041,17 @@ function syncActions() {
     if (!j) why = "bu iş sunucuda tanımlı değil";
     else if (!j.ready) why = j.reason || "hazır değil";
     else if (job === "coverage_fill" && !hasCov) why = "önce kapsam denetimi yapılmalı";
+    else if (b.dataset.ctx === "rev") why = revGate(job);
     const p = jobParams(job), missing = Object.keys(p).some(k => !p[k]);
     b.disabled = !!d.running || !!why || missing;
+    if (b.dataset.ctx) return;  // Yorum Kontrol Merkezi düğmelerinin nedeni kendi bölümünde yazılır
     document.querySelectorAll('[data-why="' + job + '"]').forEach(w => {
       w.textContent = why ? "Devre dışı: " + why : (d.running ? "Başka bir iş çalışırken başlatılamaz." : "");
     });
     document.querySelectorAll('[data-cmd="' + job + '"]').forEach(c => { c.textContent = j ? "python " + j.command : ""; });
   });
   $("pubWhy").textContent = d.running ? "İş çalışırken yayın yapılamaz." : "";
+  renderReviews();
 }
 document.querySelectorAll("[data-job]").forEach(b => b.addEventListener("click", () => startJob(b.dataset.job, jobParams(b.dataset.job))));
 function fillDistricts() {
@@ -1387,6 +1429,106 @@ function showTip(p, e) {
 function hideTip() { $("mapTip").style.display = "none"; }
 document.querySelectorAll("[data-metric]").forEach(b => b.addEventListener("click", () => { state.metric = b.dataset.metric; paintMap(); }));
 
+// ---- Yorum Kontrol Merkezi (yalnız yorum özeti dosyası + çalışan işin job.status kaydı; panel sayı üretmez)
+state.rev = null;
+const REV_JOBS = ["reviews", "reviews_full", "reviews_retry", "analyze"];
+const REV_ACTION = {reviews_full: "full", reviews_retry: "retry", analyze: "analyze"};
+const REV_BTN = {reviews: "Yorum toplamayı başlat", reviews_full: "Tüm yorumları tara", reviews_retry: "Yeniden dene", analyze: "Yapay zekâ analizini başlat"};
+function revData() { return state.rev && state.rev.available && state.rev.data ? state.rev.data : null; }
+function revGate(job) {
+  const key = REV_ACTION[job];
+  if (!key) return "";
+  if (!state.rev) return "yorum özeti okunamadı";
+  const a = state.rev.actions[key];
+  return a.enabled ? "" : a.reason;
+}
+function revLive() {
+  const d = state.jobs;
+  if (!d || !d.status || d.status.rate_unit !== "min") return null;
+  const mine = d.running && REV_JOBS.includes(d.running.job);
+  return mine || (!d.running && d.status_external) ? d.status : null;
+}
+function renderReviews() {
+  const c = revData(), has = !!c, r = state.rev, d = state.jobs, st = revLive();
+  const run = d && d.running && REV_JOBS.includes(d.running.job) ? d.running : null;
+  const badge = $("revState");
+  if (run) { badge.textContent = "Çalışıyor: " + run.label; badge.className = "badge ok"; }
+  else if (st) { badge.textContent = "Panel dışında başlatılmış yorum işi çalışıyor"; badge.className = "badge warn"; }
+  else if (d && d.running) { badge.textContent = "Başka bir iş çalışıyor: " + d.running.job; badge.className = "badge warn"; }
+  else { badge.textContent = "Çalışan yorum işi yok"; badge.className = "badge off"; }
+  $("revInfo").textContent = st ? txt(st.stage) : has && c.generated_at ? "Özet tarihi: " + when(c.generated_at) : "";
+  $("revEmpty").textContent = has ? "" : !r ? "Yorum özeti okunamadı."
+    : r.reason === "dosya_yok" ? "Henüz yorum taraması yapılmadı. Başlamak için \"Yorum toplamayı başlat\" düğmesini kullanın."
+    : "Yorum özeti dosyası okunamadı (" + r.reason + "). Yorum toplamayı yeniden çalıştırın.";
+  const p = st && typeof st.percent === "number" ? st.percent : null;
+  $("revBar").style.width = (p === null ? 0 : p) + "%";
+  $("revBarWrap").setAttribute("aria-valuenow", p === null ? 0 : p);
+  $("revPct").textContent = p !== null ? "%" + p.toLocaleString("tr-TR", {maximumFractionDigits: 1}) + " · " + num(st.done) + " / " + num(st.total)
+    : st ? (st.done !== null ? num(st.done) + " yorum işlendi (toplam bilinmiyor)" : "İlerleme kaydı henüz yok") : DASH;
+  const t = $("revTiles"); clear(t);
+  const g = k => has && typeof c[k] === "number" ? num(c[k]) : "veri yok";
+  tile(t, "Toplam işletme", g("total_businesses"));
+  tile(t, "Taranan işletme", g("scanned"));
+  tile(t, "Yorum bulunan işletme", g("with_reviews"));
+  tile(t, "Yorum bulunamayan işletme", g("without_reviews"));
+  tile(t, "Erişim izni bulunmayan işletme", g("no_access_businesses"), false, "izinli kaynaklarda aranamayan");
+  tile(t, "Toplanan toplam yorum", g("reviews_total"), false, has && typeof c.reviews_with_text === "number" ? "metni olan: " + num(c.reviews_with_text) : "");
+  tile(t, "Analiz edilen yorum", g("reviews_analyzed"));
+  tile(t, "Analiz bekleyen yorum", g("reviews_pending"));
+  const lr = has && c.last_run && typeof c.last_run === "object" ? c.last_run : null;
+  if (st) tile(t, "Dakikada işlenen yorum", typeof st.rate === "number" ? nv(st.rate) : DASH, false, "canlı · " + txt(st.stage));
+  else tile(t, "Dakikada toplanan yorum", lr && typeof lr.reviews_per_min === "number" ? nv(lr.reviews_per_min) : "veri yok", false, "son çalıştırma");
+  tile(t, "Tahmini kalan süre", st && typeof st.eta_s === "number" ? dur(st.eta_s) : DASH, true, st ? "" : "yalnız çalışan işte hesaplanır");
+  tile(t, "Son başarılı güncelleme", has && c.last_success ? when(c.last_success) : "veri yok", true);
+  const fq = has ? arr(c.failed_queries) : [];
+  tile(t, "Başarısız sorgu", has ? (Array.isArray(c.failed_queries) ? num(fq.length) : "veri yok") : "veri yok", false, st && typeof st.failed === "number" ? "çalışan işte: " + num(st.failed) : "");
+  // izinsiz kaynak notu
+  const srcs = has ? arr(c.sources) : [], names = {};
+  srcs.forEach(x => { names[x.key] = x.name || x.key; });
+  const blocked = has && Array.isArray(c.blocked_sources) ? c.blocked_sources.map(k => names[k] || String(k)) : null;
+  $("revBlocked").textContent = "İzinsiz kaynaklara hiç istek gönderilmez; bu kaynaklardaki yorumlar toplanmaz. "
+    + (blocked === null ? "İzinsiz kaynak listesi: veri yok." : blocked.length ? "İzinsiz kaynaklar: " + blocked.join(", ") + "." : "Özet dosyasında izinsiz olarak listelenen kaynak yok.");
+  const none = has ? null : "Henüz yorum taraması yapılmadı";
+  const N = (tt, k) => ({t: tt, n: 1, f: x => typeof x[k] === "number" ? num(x[k]) : "veri yok"});
+  const stBadge = x => { const td = el("td"); td.appendChild(el("span", txt(x.status), "badge " + (x.status === "izinli" ? "ok" : x.status === "izinsiz" ? "bad" : x.status === "kosullu" ? "warn" : "off"))); return td; };
+  simpleTable("tblRevSrc", [{t: "Kaynak", f: x => txt(x.name || x.key)}, {t: "Durum", f: stBadge},
+    {t: "Toplanıyor mu", f: x => x.collect === true ? "evet" : x.collect === false ? "hayır" + (x.adapter === false ? " (adaptör yok)" : "") : "veri yok"},
+    {t: "Gerekçe", c: "note small", f: x => txt(x.reason)}, {t: "Lisans", f: x => txt(x.license)}, N("Yorum", "reviews"), N("İşletme", "businesses"),
+    N("Taranan işletme", "scanned"), {t: "Son başarılı tarama", f: x => x.last_success ? when(x.last_success) : "veri yok"}], srcs, none || "Kaynak kaydı yok");
+  const MODE = {bbox: "Türkiye kutusu (artımlı)", full: "tam tarama (sayfalama)"};
+  const rows = !lr ? [] : [["Zaman", lr.at ? when(lr.at) : "veri yok"], ["Kip", MODE[lr.mode] || txt(lr.mode)]].concat(
+    [["İstek sayısı", "requests"], ["Gelen yorum", "fetched"], ["Eşleşen", "matched"], ["Yeni", "new"], ["Kapsam dışı (Türkiye dışı)", "outside_turkey"],
+     ["Eşleşmeyen", "unmatched"], ["Konumu olmayan", "no_location"]].map(x => [x[0], typeof lr[x[1]] === "number" ? num(lr[x[1]]) : "veri yok"]),
+    [["Eşleştirme kuralları (kural: yorum)", flat(lr.rules)], ["Süre", typeof lr.seconds === "number" ? dur(lr.seconds) : "veri yok"],
+     ["Dakikada yorum", typeof lr.reviews_per_min === "number" ? nv(lr.reviews_per_min) : "veri yok"]]);
+  simpleTable("tblRevRun", [{t: "Alan", f: x => x[0]}, {t: "Değer", f: x => x[1]}], rows, none || "Çalıştırma kaydı yok");
+  const an = has && c.analysis && typeof c.analysis === "object" ? c.analysis : null;
+  $("revAnalysis").textContent = an ? "Analiz modeli: " + txt(an.model) + " · Son başarılı analiz: " + (an.last_success ? when(an.last_success) : "veri yok") : "";
+  simpleTable("tblRevFail", [{t: "Zaman", f: x => x.at ? when(x.at) : "veri yok"}, {t: "Hata", c: "note small", f: x => txt(x.error)}], fq, none || "Kayıtlı başarısız sorgu yok");
+  simpleTable("tblRevUnm", [{t: "Ad", f: x => txt(x.name)}, {t: "Neden", c: "note small", f: x => txt(x.reason)},
+    {t: "Konum", c: "mono", f: x => typeof x.lat === "number" && typeof x.lon === "number" ? x.lat.toFixed(5) + ", " + x.lon.toFixed(5) : DASH}],
+    has ? arr(c.unmatched) : [], none || "Eşleşmeyen yorum kaydı yok");
+  // Durdur / Devam et + devre dışı nedenleri
+  const cat = {}; if (d) d.available_jobs.forEach(j => { cat[j.job] = j; });
+  const why = [];
+  $("revStop").disabled = !run || run.stop_requested;
+  const target = r && r.last_job ? r.last_job.resume_job : null;
+  let rw = !d ? "iş durumu okunamadı" : !r ? "yorum özeti okunamadı" : !r.actions.resume.enabled ? r.actions.resume.reason
+    : !cat[target] ? "iş sunucuda tanımlı değil" : !cat[target].ready ? cat[target].reason : "";
+  $("revResume").disabled = !!rw || !!(d && d.running);
+  $("revResume").textContent = target && !rw ? "Devam et: " + (REV_BTN[target] || target) : "Devam et";
+  if (rw) why.push("Devam et: " + rw);
+  REV_JOBS.forEach(job => {
+    const j = cat[job], w = !d ? "" : !j ? "bu iş sunucuda tanımlı değil" : !j.ready ? (j.reason || "hazır değil") : revGate(job);
+    if (w) why.push(REV_BTN[job] + ": " + w);
+  });
+  const box = $("revWhy"); clear(box);
+  if (d && d.running) box.appendChild(el("div", "Bir iş çalışırken yeni iş başlatılamaz."));
+  why.forEach(x => box.appendChild(el("div", "Devre dışı — " + x)));
+}
+$("revStop").addEventListener("click", () => { if (window.confirm("Çalışan yorum işi durdurulsun mu? (SIGTERM)")) jobPost("/api/jobs/stop", {}, "Durdurma istendi (SIGTERM gönderildi)."); });
+$("revResume").addEventListener("click", () => { const j = state.rev && state.rev.last_job; if (j) startJob(j.resume_job, {}); });
+
 // ---- Hata kayıtları
 function renderErrors(d) {
   const cols = [{t: "Kaynak"}, {t: "Tür / iş"}, {t: "Zaman"}, {t: "Başarısız", n: 1}, {t: "Çıkış kodu", n: 1}, {t: "Ayrıntı"}];
@@ -1492,12 +1634,13 @@ async function loadAll() {
   $("status").textContent = "Yükleniyor";
   const safe = p => api(p).catch(() => null);
   try {
-    const [sum, prov, cat, src, miss, runs, speed, prog, ctl, stor, errs, git, live, over, cov, bak] = await Promise.all(
+    const [sum, prov, cat, src, miss, runs, speed, prog, ctl, stor, errs, git, live, over, cov, bak, rev] = await Promise.all(
       ["/api/summary", "/api/provinces", "/api/categories", "/api/sources", "/api/missing", "/api/runs?limit=30",
        "/api/speed", "/api/progress", "/api/control", "/api/storage", "/api/errors", "/api/git", "/api/live",
-       "/api/overview", "/api/coverage", "/api/backups"].map(safe));
+       "/api/overview", "/api/coverage", "/api/backups", "/api/reviews"].map(safe));
     if (sum === null) { $("status").textContent = "Sunucuya ulaşılamadı (" + new Date().toLocaleTimeString("tr-TR") + ")"; return; }
-    renderSummary(sum, stor, runs);
+    state.rev = rev;
+    renderSummary(sum, stor, runs); renderReviews();
     state.prov = (prov && prov.available && prov.items) || [];
     if (state.selIl && !state.prov.some(p => p.il === state.selIl)) state.selIl = null;
     renderProvinces();

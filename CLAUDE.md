@@ -19,15 +19,15 @@ Yeni oturumda ÖNCE `docs/PROJECT_STATUS.md`, `docs/BUG_TRACKER.md` ve `CHANGELO
 - Yerel sunucu: `python3 -m http.server <boş_port> --bind 127.0.0.1` (8765 portu başka bir uygulamaya aittir, kullanma).
 - Her hata `docs/BUG_TRACKER.md`'ye YK-NNN ile yazılır; düzeltme `docs/IMPROVEMENT_LOG.md` ve `CHANGELOG.md`'ye işlenir.
 
-## Durum (2026-12-25, v4.0 canlı)
+## Durum (2026-12-25, v4.1 canlı)
 - Kaynaklar: OpenStreetMap (Geofabrik PBF, ODbL) + Overture Maps Places (güven ≥ 0,9) → `pipeline/` → yerel SQLite `data_local/yokla.db` → `data/` (il/ilçe bölümlü). Biçim: `docs/DATA_CONTRACT.md`. Atıflar alt bilgide zorunlu.
 - Çalıştırma: `.venv/bin/python -m pipeline.run discover update` (`--il SLUG [--ilce SLUG]` kısmi; `--ci` bulut kipi). Kapsam: `-m pipeline.coverage [--fill]`. Yedek: `-m pipeline.backup`.
 - Yayın: `main`'e push → `.github/workflows/pages.yml` yalnız `index.html` + `data/` yayınlar (Pages kaynağı = GitHub Actions). `admin/` siteye GİRMEZ.
 - Otomasyon: `gunluk.yml` her gün 03:00 TSİ veri commit'i atar → yerelde çalışmadan önce `git pull --rebase`. Yerel zamanlayıcı: `scripts/otomatik_guncelleme_kur.sh`. Ayrıntı: `docs/OTOMASYON.md`.
 - Güncelleme tarihleri elle yazılmaz (`pipeline/status.py`). Başarısız işlem son başarılı tarihi değiştirmez.
-- Yorum: yalnız Mangrove Reviews (CC BY 4.0). Google/Yelp/TripAdvisor yorumları SAKLANMAZ. Analiz: yerel Ollama `gemma3:4b` (8 GB bellek sınırı).
+- Yorum: yalnız Mangrove Reviews (CC BY 4.0); `-m pipeline.reviews [--full|--retry|--summary]`. Kaynak izinleri: `docs/YORUM_KAYNAKLARI.md`. Google/Yelp/Tripadvisor/Foursquare yorumları TOPLANMAZ, SAKLANMAZ. Web sitesi alan adıyla eşleştirme yasak (yanlış eşleşme). Analiz: yerel Ollama `gemma3:4b` (8 GB bellek sınırı).
 - Yönetim paneli: `YOKLA_ADMIN.command` ya da `.venv/bin/python admin/server.py` (127.0.0.1:8790).
-- Testler: `.venv/bin/python -m unittest tests.test_status tests.test_pipeline tests.test_scraper tests.test_coverage tests.test_admin`; `node tests/validate.mjs`; `cd tests && node frontend_v4.mjs <URL> && node update_info.mjs <URL>`.
+- Testler: `.venv/bin/python -m unittest tests.test_status tests.test_pipeline tests.test_scraper tests.test_coverage tests.test_reviews tests.test_admin`; `node tests/validate.mjs`; `cd tests && node frontend_v4.mjs <URL> && node update_info.mjs <URL>`.
 - Kullanıcı 2026-12-25'te YOKLA için geliştirme, commit, push ve canlı yayın onayını verdi (bütçe 0 TL; ücretli API, sahte veri yok; ALKANTEKS'e dokunulmaz).
 - `index.html` tek dosya: aynı anda yalnız bir ajan düzenler. PBF okuyan süreçler `.cache/osm/pbf.lock` kilidini kullanır.
 - Açık kararlar: `docs/PROJECT_STATUS.md`.

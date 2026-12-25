@@ -1,5 +1,30 @@
 # Değişiklik Günlüğü
 
+## [4.1 — Türkiye geneli yorum taraması] — 2026-12-25
+
+### Yorum toplama
+- Kaynak izin denetimi: 27 kaynak incelendi (`docs/YORUM_KAYNAKLARI.md`, `pipeline/review_sources.json`). Metni saklamaya ve
+  yeniden yayınlamaya izin veren tek toplanabilir kaynak Mangrove Reviews (CC BY 4.0). Google Haritalar, Tripadvisor,
+  Foursquare ve Yelp izinsiz; bu kaynaklara istek atılmaz.
+- `pipeline/reviews.py`: kaynak adaptörlerini çalıştırır, özet üretir (`data_local/reviews/summary.json`).
+- `pipeline/reviews_mangrove.py`: yalnız ilk sayfa değil, kaynağın tamamı sayfalanarak okunur (1.000'lik sayfalar, istekler arası
+  1 sn, kesintide kaldığı sayfadan devam). Tarama durumu işletme başına saklanır (`review_scan`).
+- Eşleştirme: (1) OSM kimliği birebir, (2) en çok 100 m + ad benzerliği ≥ 0,85. Web sitesi alan adıyla eşleştirme denendi,
+  8/8 yanlış çıktığı için kaldırıldı. Farklı şubeler karışmaz (test edildi).
+- Mükerrer yorum ve aynı metin engellenir; şikâyet edilen yorum gizlenir; düzenlenen yorumun eski sürümü gizlenir.
+  Yaş, cinsiyet, ad-soyad gibi alanlar saklanmaz.
+- Sonuç: 521.465 işletmenin 521.464'ü tarandı; kaynakta 29.944 yorum var, 35'i Türkiye'deki 35 işletmeyle eşleşti.
+
+### Analiz
+- Konu başlıkları işletme türüne göre (yeme-içme, konaklama, sağlık, perakende, bakım, araç, gezi, genel).
+- Yeterlilik düzeyi: < 3 yorum "yetersiz" (oran hesaplanmaz), 3–9 "sınırlı", ≥ 10 "yeterli".
+- Konu kümesi değişmedikçe aynı yorum yeniden analiz edilmez.
+
+### Site, panel, denetim
+- İşletme detayı: konu bazlı tablo (yorum adedi), yeterlilik düzeyi, yorum başına kaynak + lisans + toplanma tarihi.
+- Yönetim paneli: Yorum Kontrol Merkezi (başlat, durdur, devam et, yeniden dene).
+- `validate.py`: depolama sınırı (site 900 MB, dosya 50 MB) ve analiz tutarlılığı denetimi. `tests/test_reviews.py` (12 test).
+
 ## [4.0 — canlı yayın] — 2026-12-25
 
 ### Yayın ve otomasyon

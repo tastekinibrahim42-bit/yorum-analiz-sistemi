@@ -1,0 +1,764 @@
+{
+ "checked": "2026-12-25",
+ "method": "Yalnız herkese açık koşul/belge sayfaları okundu; hiçbir siteden yorum indirilmedi, hesap açılmadı, anahtar alınmadı. Alıntılar sayfalardan WebFetch özetleyicisi aracılığıyla alındı; yayın öncesi kritik alıntılar URL'den gözle teyit edilmelidir. needs_billing/max_reviews_per_place/pagination değeri null ise sayfadan doğrulanamadı demektir.",
+ "summary": {
+  "collect_true": [
+   "mangrove",
+   "libreviews",
+   "yokla_kullanici"
+  ],
+  "sonuc": "Türkiye geneli için 0 TL ve izinli biçimde yorum METNİ saklayıp yeniden yayınlamaya izin veren büyük bir kaynak yok. İzinli açık kaynaklar (Mangrove, lib.reviews) Türkiye'de yalnız onlarca yorum içeriyor."
+ },
+ "sources": [
+  {
+   "key": "mangrove",
+   "name": "Mangrove Reviews",
+   "status": "izinli",
+   "collect": true,
+   "reason": "Yorumlar CC BY 4.0 ile açık veri; anahtarsız açık API ve limit+offset sayfalaması var, saklama ve atıfla yeniden yayın serbest; ancak Türkiye'de yalnız 78 yorum var (ana ajan ölçümü).",
+   "license": "CC BY 4.0 (içe aktarılan yorumlarda yorumun kendi `license` alanı geçerli, ör. lib.reviews CC BY-SA 4.0)",
+   "free_api": true,
+   "needs_billing": false,
+   "store_text": "izinli",
+   "republish": "izinli",
+   "scraping": "izinli",
+   "max_reviews_per_place": null,
+   "pagination": true,
+   "evidence": [
+    {
+     "url": "https://mangrove.reviews/terms",
+     "quote": "Creative Commons Attribution 4.0 International Public License (CC BY 4.0)"
+    },
+    {
+     "url": "https://mangrove.reviews/terms",
+     "quote": "This information will be public and freely available to copy in the open data set."
+    },
+    {
+     "url": "https://docs.mangrove.reviews/",
+     "quote": "Number of reviews to skip before returning results."
+    }
+   ],
+   "verified": true,
+   "note": "Yeniden yayında yazar/kaynak atfı ve lisans bağlantısı gerekir; her yorumun `license` alanı saklanmalı. Hız sınırı belgede yazmıyor; 5,8 MB üstü yanıt 413 döner. Kapsam sayıları ana ajanın ölçümüdür, burada yeniden ölçülmedi."
+  },
+  {
+   "key": "google",
+   "name": "Google Haritalar / Places API (New)",
+   "status": "izinsiz",
+   "collect": false,
+   "reason": "Koşullar yorumların kopyalanıp saklanmasını ve Hizmet dışında yeniden barındırılmasını açıkça yasaklıyor; API işletme başına en çok 5 yorum döndürüyor, sayfalama yok ve yorum alanı ücretli Enterprise+Atmosphere SKU'sunda.",
+   "license": "Tescilli (Google Maps Platform ToS)",
+   "free_api": false,
+   "needs_billing": true,
+   "store_text": "yasak",
+   "republish": "yasak",
+   "scraping": "yasak",
+   "max_reviews_per_place": 5,
+   "pagination": false,
+   "evidence": [
+    {
+     "url": "https://cloud.google.com/maps-platform/terms",
+     "quote": "Customer will not export, extract, or otherwise scrape Google Maps Content for use outside the Services."
+    },
+    {
+     "url": "https://cloud.google.com/maps-platform/terms",
+     "quote": "(i) pre-fetch, index, store, reshare, or rehost Google Maps Content outside the services; ... (iii) copy and save business names, addresses, or user reviews"
+    },
+    {
+     "url": "https://cloud.google.com/maps-platform/terms",
+     "quote": "Customer will not cache Google Maps Content except as expressly permitted under the Maps Service Specific Terms."
+    },
+    {
+     "url": "https://cloud.google.com/maps-platform/terms",
+     "quote": "use Google Maps Content to improve machine learning and artificial intelligence models, including to train, test, validate or fine-tune the models"
+    },
+    {
+     "url": "https://developers.google.com/maps/documentation/places/web-service/policies",
+     "quote": "The place ID, used to uniquely identify a place, is exempt from the caching restrictions."
+    },
+    {
+     "url": "https://cloud.google.com/maps-platform/terms/maps-service-terms",
+     "quote": "Customer may temporarily cache latitude and longitude values from the Places API for up to 30 consecutive calendar days, after which Customer must delete the cached latitude and longitude values."
+    },
+    {
+     "url": "https://developers.google.com/maps/documentation/places/web-service/reference/rest/v1/places",
+     "quote": "List of reviews about this place, sorted by relevance. A maximum of 5 reviews can be returned."
+    },
+    {
+     "url": "https://developers.google.com/maps/documentation/places/web-service/data-fields",
+     "quote": "Reviews | reviews | Place Details Enterprise + Atmosphere"
+    },
+    {
+     "url": "https://www.google.com/intl/en/help/terms_maps/",
+     "quote": "mass download or create bulk feeds of the content (or let anyone else do so);"
+    }
+   ],
+   "verified": true,
+   "note": "Saklanabilen tek şey place_id (süresiz) ve 30 güne kadar enlem/boylam. Ücretsiz kota: Enterprise SKU başına ayda 1.000 çağrı (faturalandırma sayfası); kullandıkça-öde için Cloud Billing hesabı gerekir; faturalandırmasız 'Maps Demo Key' yorumları desteklemiyor (sayfadan özet, birebir alıntı değil). Kredi kartı zorunluluğu sayfada ayrıca yazmıyor. Yalnız canlı gösterim (yazar atfıyla, saklamadan) mümkündür; YOKLA'nın sakla+analiz et+yayınla modeli uymaz."
+  },
+  {
+   "key": "tripadvisor",
+   "name": "Tripadvisor Content API / Terra",
+   "status": "izinsiz",
+   "collect": false,
+   "reason": "Önbellek politikası Location ID dışında hiçbir içeriğin saklanmasına izin vermiyor, yapay zekâ/ML kullanımı ayrı sözleşme istiyor ve ücretsiz kota hesap ömrü boyunca yalnız 1.000 çağrı.",
+   "license": "Tescilli (API Master Terms)",
+   "free_api": false,
+   "needs_billing": null,
+   "store_text": "yasak",
+   "republish": "sinirli",
+   "scraping": "yasak",
+   "max_reviews_per_place": 5,
+   "pagination": true,
+   "evidence": [
+    {
+     "url": "https://docs.terra.tripadvisor.com/docs/caching-policy.md",
+     "quote": "except that the Location ID attribute can be cached solely to improve the speed of your application."
+    },
+    {
+     "url": "https://docs.terra.tripadvisor.com/docs/usage-based-pricing.md",
+     "quote": "the free allowance is granted once per account lifetime and does not repeat monthly."
+    },
+    {
+     "url": "https://docs.terra.tripadvisor.com/docs/api-master-terms.md",
+     "quote": "in connection with any use of artificial intelligence or machine learning"
+    },
+    {
+     "url": "https://docs.terra.tripadvisor.com/docs/api-master-terms.md",
+     "quote": "display all Licensed Content returned in the applicable Service application programming interface(s) response as-is"
+    },
+    {
+     "url": "https://tripadvisor-content-api.readme.io/reference/getlocationreviews",
+     "quote": "The Location Reviews request returns up to 5 of the most recent reviews for a specific location."
+    },
+    {
+     "url": "https://docs.terra.tripadvisor.com/docs/faq.md",
+     "quote": "The previous 5,000-call free tier was a legacy Content API offering that has been updated"
+    },
+    {
+     "url": "https://tripadvisor.mediaroom.com/us-terms-of-use",
+     "quote": "using any robot, spider, scraper or other automated means or any manual process"
+    }
+   ],
+   "verified": true,
+   "note": "Eski Content API (en çok 5 yorum) anahtarları SSS sayfasına göre 31.08.2026'da kullanımdan kaldırıldı; yerine gelen Terra'da sayfalama (page/size) var ama erişilen yorum havuzu sözleşmeyle sınırlı ('the N most recent reviews or every review published in the last M months'). Ücret: 1.000 sonrası birim başına 0,015 USD. Kayıtta kart zorunluluğu sayfada yazmıyor (needs_billing doğrulanamadı). Yeniden yayın yalnız API yanıtı 'as-is', Tripadvisor markası ve geri bağlantıyla canlı gösterim biçiminde."
+  },
+  {
+   "key": "foursquare",
+   "name": "Foursquare Places API (tips)",
+   "status": "izinsiz",
+   "collect": false,
+   "reason": "Tips alanı Premium (ücretli) katmanda ve kullandıkça-öde/sandbox müşterileri için önbelleğe alma hiç izinli değil.",
+   "license": "Tescilli (Foursquare geliştirici koşulları)",
+   "free_api": false,
+   "needs_billing": null,
+   "store_text": "yasak",
+   "republish": "sinirli",
+   "scraping": null,
+   "max_reviews_per_place": 50,
+   "pagination": false,
+   "evidence": [
+    {
+     "url": "https://docs.foursquare.com/fsq-developers-places/reference/usage-guidelines",
+     "quote": "Pay as You Go & Sandbox Customers: no caching permitted."
+    },
+    {
+     "url": "https://docs.foursquare.com/fsq-developers-places/reference/usage-guidelines",
+     "quote": "Enterprise Customers: 24-hour local-device caching only (no server-based caching is permitted); or"
+    },
+    {
+     "url": "https://docs.foursquare.com/fsq-developers-places/reference/usage-guidelines",
+     "quote": "fsq_place_id: unlimited caching (solely to improve the performance of your application)."
+    },
+    {
+     "url": "https://docs.foursquare.com/fsq-developers-places/reference/place-tips",
+     "quote": "The specified number of tips per page. Returns 10 tips by default, up to a maximum number of 50."
+    },
+    {
+     "url": "https://docs.foursquare.com/fsq-developers-places/reference/response-fields",
+     "quote": "Includes all data from Places Pro and additional fields."
+    }
+   ],
+   "verified": true,
+   "note": "`tips` alanı Premium tablosunda listeleniyor. Resmî fiyat sayfası (foursquare.com/pricing) ve lisans sözleşmesi (foursquare.com/legal/...) zaman aşımına uğradı: Premium birim fiyatı, ücretsiz kredi ve kazıma maddesi DOĞRULANAMADI (arama sonuçlarına göre Premium ~18,75 USD/1.000 çağrı, Pro'da 10.000 ücretsiz çağrı — ikincil kaynak). Tips uç noktasında imleçli sayfalama belgelenmemiş. Kart: 'you are not being forced to add payment information' (pay-as-you-go SSS)."
+  },
+  {
+   "key": "foursquare_os",
+   "name": "Foursquare Open Source Places (veri seti)",
+   "status": "kosullu",
+   "collect": false,
+   "reason": "Apache-2.0 lisanslı ama şemada yorum, tip veya puan alanı yok; yalnız işletme kimlik/adres verisi içeriyor.",
+   "license": "Apache-2.0",
+   "free_api": true,
+   "needs_billing": false,
+   "store_text": "izinli",
+   "republish": "izinli",
+   "scraping": "belirtilmemiş",
+   "max_reviews_per_place": null,
+   "pagination": null,
+   "evidence": [
+    {
+     "url": "https://docs.foursquare.com/data-products/docs/places-os-data-schema",
+     "quote": "Licensed under the Apache License, Version 2.0 (the \"License\");"
+    }
+   ],
+   "verified": true,
+   "note": "26 sütun: fsq_place_id, name, latitude/longitude, address, ..., fsq_category_ids, placemaker_url, unresolved_flags, geom, bbox. Yorum içermediği şema sayfasından doğrulandı; yalnız eşleştirme için kullanılabilir."
+  },
+  {
+   "key": "yelp",
+   "name": "Yelp Places API (eski adıyla Fusion)",
+   "status": "izinsiz",
+   "collect": false,
+   "reason": "API ücretli (229 USD/ay'dan başlar, yalnız 30 günlük deneme), yorumun tam metnini vermiyor (3 adet ~160 karakterlik alıntı), 24 saatten uzun saklamayı ve üretken yapay zekâya vermeyi yasaklıyor.",
+   "license": "Tescilli (Yelp API Terms)",
+   "free_api": false,
+   "needs_billing": true,
+   "store_text": "yasak",
+   "republish": "sinirli",
+   "scraping": "yasak",
+   "max_reviews_per_place": 3,
+   "pagination": false,
+   "evidence": [
+    {
+     "url": "https://terms.yelp.com/developers/api_terms/",
+     "quote": "cache, record, pre-fetch, or otherwise store any portion of the Yelp Content for a period longer than twenty-four (24) hours from receipt"
+    },
+    {
+     "url": "https://terms.yelp.com/developers/api_terms/",
+     "quote": "attempt or provide a means to execute any scraping or \"bulk download\" operations"
+    },
+    {
+     "url": "https://terms.yelp.com/developers/api_terms/",
+     "quote": "any Yelp Content into any Generative AI Model"
+    },
+    {
+     "url": "https://docs.developer.yelp.com/docs/fusion-faq",
+     "quote": "The Yelp Places API does not return full review text."
+    },
+    {
+     "url": "https://docs.developer.yelp.com/docs/fusion-faq",
+     "quote": "Three review excerpts from individual business of approximately 160 characters each are returned by default"
+    },
+    {
+     "url": "https://docs.developer.yelp.com/docs/fusion-faq",
+     "quote": "You get up to 5,000 free API calls during your 30-day trial."
+    },
+    {
+     "url": "https://business.yelp.com/data/products/places-api/",
+     "quote": "$229 per month"
+    },
+    {
+     "url": "https://docs.developer.yelp.com/docs/resources-supported-locales",
+     "quote": "tr_TR | Turkey | Turkish"
+    },
+    {
+     "url": "https://terms.yelp.com/tos/en_us/20200101_en_us/",
+     "quote": "Use any robot, spider, Service search/retrieval application, or other automated device, process or means to access"
+    }
+   ],
+   "verified": true,
+   "note": "tr_TR yerel ayarı listede var ama Türkiye'deki işletme/yorum kapsamı hiçbir resmî sayfada doğrulanamadı. Üretken YZ maddesindeki alıntı sayfa özetinden; §9.1 ve §9.4."
+  },
+  {
+   "key": "libreviews",
+   "name": "lib.reviews",
+   "status": "izinli",
+   "collect": true,
+   "reason": "Yorum metinleri CC BY-SA 4.0 ve günlük tam veritabanı dökümü yayınlanıyor; saklama ve atıf+aynı lisansla yeniden yayın serbest, ancak içerik zaten Mangrove'a aktarılmış (904 yorum) ve Türkiye işletmesi kapsamı yok denecek kadar az.",
+   "license": "CC BY-SA 4.0 (yorum metni), CC0 (üstveri)",
+   "free_api": true,
+   "needs_billing": false,
+   "store_text": "izinli",
+   "republish": "izinli",
+   "scraping": "belirtilmemiş",
+   "max_reviews_per_place": null,
+   "pagination": null,
+   "evidence": [
+    {
+     "url": "https://lib.reviews/terms",
+     "quote": "made available under the Creative Commons Attribution/Share-Alike License"
+    },
+    {
+     "url": "https://lib.reviews/static/downloads/",
+     "quote": "The dumps directory contains a full download of all lib.reviews database content which is generated daily."
+    }
+   ],
+   "verified": true,
+   "note": "free_api=true burada ücretsiz günlük dökümü ifade eder; ayrı bir REST API belgesi bulunamadı (lib.reviews/api 404). Yazar kullanıcı adıyla atıf ve aynı lisans (ShareAlike) şartı var. Ayrıca toplamak gereksiz: Mangrove içe aktarımıyla zaten geliyor (ana ajan ölçümü). Türkiye kapsamı ölçülmedi."
+  },
+  {
+   "key": "yokla_kullanici",
+   "name": "YOKLA üzerinden doğrudan kullanıcı yorumu (Mangrove'a yazma)",
+   "status": "izinli",
+   "collect": true,
+   "reason": "Mangrove JS kitaplığıyla tarayıcıda anahtar üretip imzalı yorum göndermek sunucusuz mümkün; yorum CC BY 4.0 ile açık veri olur ve YOKLA onu saklayıp yayınlayabilir.",
+   "license": "CC BY 4.0 (yorum), Apache-2.0 (kitaplık/sunucu kodu)",
+   "free_api": true,
+   "needs_billing": false,
+   "store_text": "izinli",
+   "republish": "izinli",
+   "scraping": "izinli",
+   "max_reviews_per_place": null,
+   "pagination": true,
+   "evidence": [
+    {
+     "url": "https://raw.githubusercontent.com/open-reviews/mangrove/master/libraries/mangrove-reviews-js/README.md",
+     "quote": "import { generateKeypair, keypairToJwk, jwkToKeypair, signAndSubmitReview } from 'mangrove-reviews'"
+    },
+    {
+     "url": "https://mangrove.reviews/terms",
+     "quote": "when a user accesses the Mangrove website, their browser creates a cryptographic key pair: a public and a private key."
+    },
+    {
+     "url": "https://mangrove.reviews/terms",
+     "quote": "Neither Mangrove nor any third party can delete a review."
+    },
+    {
+     "url": "https://mangrove.reviews/terms",
+     "quote": "you are fully responsible for safeguarding your private key, and that there is no recovery method in case of loss."
+    }
+   ],
+   "verified": true,
+   "note": "Gönderim: PUT /submit/{jwt} (ES256 imzalı JWT, `kid` = açık anahtar PEM). Anahtar yönetimi: anahtar çifti tarayıcıda üretilir; YOKLA sunucuda özel anahtar TUTMAMALI; kullanıcıya JWK'yi dışa aktarma/saklama seçeneği sunulmalı (keypairToJwk/jwkToKeypair). Yorumu yalnız yazarı silebilir; kopyalar geri çekilemez — bu, gönderimden önce kullanıcıya açıkça söylenmeli. README'deki import satırı iki ayrı satırdan birleştirilerek alıntılandı."
+  },
+  {
+   "key": "mapcomplete",
+   "name": "OpenStreetMap ekosistemi (MapComplete → Mangrove)",
+   "status": "kosullu",
+   "collect": false,
+   "reason": "OSM'nin kendisi yorum tutmaz; MapComplete yorumları Mangrove'a yazar, dolayısıyla ayrı bir kaynak değil — `mangrove` anahtarıyla zaten toplanıyor.",
+   "license": "CC BY 4.0 (Mangrove üzerinden)",
+   "free_api": true,
+   "needs_billing": false,
+   "store_text": "izinli",
+   "republish": "izinli",
+   "scraping": "izinli",
+   "max_reviews_per_place": null,
+   "pagination": true,
+   "evidence": [
+    {
+     "url": "https://docs.mangrove.reviews/",
+     "quote": "whose location lies within the `u` radius around the given coordinates."
+    }
+   ],
+   "verified": false,
+   "note": "MapComplete'in Mangrove kullandığı bu oturumda resmî sayfadan doğrulanamadı (mapcomplete.org yalnız başlık döndürdü); geo: şemasıyla (koordinat + ad) eşleştirme Mangrove API belgesinden doğrulandı."
+  },
+  {
+   "key": "wikivoyage",
+   "name": "Wikivoyage",
+   "status": "kosullu",
+   "collect": false,
+   "reason": "CC BY-SA 4.0 ile yeniden kullanılabilir ama içerik müşteri yorumu değil gezi rehberi metni; 'müşteri yorumu' olarak sunulamaz, olsa olsa ayrı 'rehber notu' alanı olur.",
+   "license": "CC BY-SA 4.0",
+   "free_api": true,
+   "needs_billing": false,
+   "store_text": "izinli",
+   "republish": "izinli",
+   "scraping": "belirtilmemiş",
+   "max_reviews_per_place": null,
+   "pagination": null,
+   "evidence": [
+    {
+     "url": "https://en.wikivoyage.org/wiki/Wikivoyage:Copyleft",
+     "quote": "All written contributions to Wikivoyage are and must be licensed under Creative Commons Attribution-ShareAlike 4.0"
+    }
+   ],
+   "verified": true,
+   "note": "Kullanılırsa atıf + aynı lisans şartı; puan/yorum tarihi/yorum kimliği yok, işletme düzeyinde kapsam çok seyrek (ölçülmedi)."
+  },
+  {
+   "key": "wikidata",
+   "name": "Wikidata",
+   "status": "kosullu",
+   "collect": false,
+   "reason": "CC0 ama yorum veya müşteri puanı içermez; yalnız kimlik eşleştirmede yararlı.",
+   "license": "CC0",
+   "free_api": true,
+   "needs_billing": false,
+   "store_text": "izinli",
+   "republish": "izinli",
+   "scraping": "belirtilmemiş",
+   "max_reviews_per_place": null,
+   "pagination": null,
+   "evidence": [
+    {
+     "url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+     "quote": "is released into the public domain under Creative Commons Zero"
+    }
+   ],
+   "verified": true
+  },
+  {
+   "key": "overture",
+   "name": "Overture Maps (places)",
+   "status": "kosullu",
+   "collect": false,
+   "reason": "Place şemasında yorum, puan veya yorum metni alanı yok.",
+   "license": "Overture veri lisansları (yer teması için bu oturumda okunmadı)",
+   "free_api": true,
+   "needs_billing": false,
+   "store_text": "izinli",
+   "republish": "izinli",
+   "scraping": "belirtilmemiş",
+   "max_reviews_per_place": null,
+   "pagination": null,
+   "evidence": [
+    {
+     "url": "https://docs.overturemaps.org/schema/reference/places/place/",
+     "quote": "confidence"
+    }
+   ],
+   "verified": true,
+   "note": "Şema alanları: id, geometry, names, basic_category/taxonomy, confidence, websites, socials, emails, phones, brand, addresses, sources, operating_status. Alıntı yalnız alan adıdır; yorum alanı bulunmadığı sayfadan doğrulandı."
+  },
+  {
+   "key": "trustpilot",
+   "name": "Trustpilot",
+   "status": "izinsiz",
+   "collect": false,
+   "reason": "Tüketici koşulları her türlü kazıma, veri/metin madenciliği ve yetkisiz içerik kullanımını yasaklıyor; ücretsiz yeniden yayın lisansı yok.",
+   "license": "Tescilli",
+   "free_api": false,
+   "needs_billing": null,
+   "store_text": "yasak",
+   "republish": "yasak",
+   "scraping": "yasak",
+   "max_reviews_per_place": null,
+   "pagination": null,
+   "evidence": [
+    {
+     "url": "https://corporate.trustpilot.com/legal/for-reviewers/terms-of-use-for-consumers",
+     "quote": "any text mining, data mining or web scraping of our platform for any purpose without our express permission."
+    },
+    {
+     "url": "https://corporate.trustpilot.com/legal/for-reviewers/terms-of-use-for-consumers",
+     "quote": "You must not access, search or collect content from our platform by any means (automated or otherwise)"
+    }
+   ],
+   "verified": true,
+   "note": "Ayrıca yerel fiziksel işletmeden çok çevrimiçi markaları kapsar. İş API'sinin ücret koşulları okunmadı."
+  },
+  {
+   "key": "sikayetvar",
+   "name": "Şikayetvar",
+   "status": "izinsiz",
+   "collect": false,
+   "reason": "Açık lisans veya herkese açık API yok, site 'Her hakkı saklıdır' diyor; kazıma maddesi doğrulanamadı ama yeniden yayın izni de yok.",
+   "license": "Tescilli",
+   "free_api": false,
+   "needs_billing": null,
+   "store_text": "yasak",
+   "republish": "yasak",
+   "scraping": "belirtilmemiş",
+   "max_reviews_per_place": null,
+   "pagination": null,
+   "evidence": [
+    {
+     "url": "https://www.sikayetvar.com/",
+     "quote": "© 2026 Şikayetvar . Her hakkı saklıdır."
+    },
+    {
+     "url": "https://www.sikayetvar.com/uyelik-sozlesmesi",
+     "quote": "başkalarının fikri ve telif haklarına tecavüz edecek şekilde kullanamaz"
+    }
+   ],
+   "verified": false,
+   "note": "'Kullanım Şartları' sayfasının URL'si bulunamadı (denenen /kullanim-sartlari 403, /kullanim-kosullari şikâyet listesine düştü); kazıma yasağı maddesi görülemedi. İzin kanıtı olmadığı için collect=false."
+  },
+  {
+   "key": "yemeksepeti",
+   "name": "Yemeksepeti",
+   "status": "izinsiz",
+   "collect": false,
+   "reason": "Koşul sayfası açılamadı (403); açık lisans veya herkese açık yorum API'si bilinmiyor, izin kanıtı olmadığından toplanamaz.",
+   "license": "Tescilli (doğrulanamadı)",
+   "free_api": false,
+   "needs_billing": null,
+   "store_text": "yasak",
+   "republish": "yasak",
+   "scraping": "belirtilmemiş",
+   "max_reviews_per_place": null,
+   "pagination": null,
+   "evidence": [],
+   "verified": false,
+   "note": "https://www.yemeksepeti.com/contents/terms-and-conditions.htm → HTTP 403. Engeli aşmaya çalışılmadı."
+  },
+  {
+   "key": "getir",
+   "name": "Getir / GetirYemek",
+   "status": "izinsiz",
+   "collect": false,
+   "reason": "Koşul sayfası açılamadı (403); izin kanıtı yok, toplanamaz.",
+   "license": "Tescilli (doğrulanamadı)",
+   "free_api": false,
+   "needs_billing": null,
+   "store_text": "yasak",
+   "republish": "yasak",
+   "scraping": "belirtilmemiş",
+   "max_reviews_per_place": null,
+   "pagination": null,
+   "evidence": [],
+   "verified": false,
+   "note": "https://getir.com/yardim/kullanim-kosullari/ → HTTP 403."
+  },
+  {
+   "key": "booking",
+   "name": "Booking.com",
+   "status": "izinsiz",
+   "collect": false,
+   "reason": "Koşullar ticari olsun olmasın kazıma, kopyalama ve otomatik erişimi yasaklıyor.",
+   "license": "Tescilli",
+   "free_api": false,
+   "needs_billing": null,
+   "store_text": "yasak",
+   "republish": "yasak",
+   "scraping": "yasak",
+   "max_reviews_per_place": null,
+   "pagination": null,
+   "evidence": [
+    {
+     "url": "https://www.booking.com/content/terms.html",
+     "quote": "Whether or not you have a commercial purpose, you're not allowed to access, monitor, copy, scrape/crawl, download, reproduce"
+    }
+   ],
+   "verified": true,
+   "note": "Sayfanın yalnız ilk 100.000 karakteri okundu. Ortaklık (affiliate) API'si incelenmedi."
+  },
+  {
+   "key": "meta",
+   "name": "Facebook / Instagram",
+   "status": "izinsiz",
+   "collect": false,
+   "reason": "Meta, yazılı izin olmadan otomatik veri toplamayı yasaklıyor; üçüncü taraf sayfalarının yorum/önerilerini veren ücretsiz açık API yok.",
+   "license": "Tescilli",
+   "free_api": false,
+   "needs_billing": null,
+   "store_text": "yasak",
+   "republish": "yasak",
+   "scraping": "yasak",
+   "max_reviews_per_place": null,
+   "pagination": null,
+   "evidence": [
+    {
+     "url": "https://www.facebook.com/apps/site_scraping_tos_terms.php",
+     "quote": "You will not engage in Automated Data Collection without first obtaining Meta’s express written permission."
+    }
+   ],
+   "verified": true,
+   "note": "Graph API'de sayfa değerlendirmelerinin yalnız sayfa yöneticisi jetonuyla okunabildiği bilgisi bu oturumda resmî sayfadan doğrulanmadı."
+  },
+  {
+   "key": "apple",
+   "name": "Apple Maps (MapKit JS / Maps Server API)",
+   "status": "izinsiz",
+   "collect": false,
+   "reason": "Ücretsiz kota Apple Developer Program üyeliğine bağlı ve belgelerde yorum metni döndüren bir alan görülmedi (tam doğrulanamadı).",
+   "license": "Tescilli",
+   "free_api": false,
+   "needs_billing": true,
+   "store_text": "yasak",
+   "republish": "yasak",
+   "scraping": "belirtilmemiş",
+   "max_reviews_per_place": null,
+   "pagination": null,
+   "evidence": [
+    {
+     "url": "https://developer.apple.com/maps/web/",
+     "quote": "MapKit JS provides a free daily limit of 250,000 map views and 25,000 service calls per Apple Developer Program membership."
+    }
+   ],
+   "verified": false,
+   "note": "Place nesnesi belge sayfası JS ile yüklendiği için okunamadı; üyelik ücreti ve saklama koşulları sayfada görülmedi."
+  },
+  {
+   "key": "yandex",
+   "name": "Yandex Haritalar API",
+   "status": "izinsiz",
+   "collect": false,
+   "reason": "Koşullar API verisinin saklanmasını yasaklıyor (yalnız 30 güne kadar geçici önbellek); yorumlar yalnız Yandex'in kendi 'Reviews Widget'ı ile gösterilebiliyor.",
+   "license": "Tescilli",
+   "free_api": true,
+   "needs_billing": false,
+   "store_text": "yasak",
+   "republish": "sinirli",
+   "scraping": "belirtilmemiş",
+   "max_reviews_per_place": null,
+   "pagination": null,
+   "evidence": [
+    {
+     "url": "https://yandex.com/dev/commercial/doc/en/",
+     "quote": "You may not store the data you receive from the API."
+    },
+    {
+     "url": "https://yandex.ru/legal/maps_api/en/",
+     "quote": "except for cases of temporary storage (caching) of response results"
+    },
+    {
+     "url": "https://yandex.ru/legal/maps_api/en/",
+     "quote": "for a period not exceeding 30 days."
+    }
+   ],
+   "verified": true,
+   "note": "Ücretsiz sürüm yalnız herkese açık siteler için, Geocoder 1.000 istek/gün. Yorum metni döndüren bir API uç noktası koşul sayfasında geçmiyor. Web sitesi kazıma maddesi okunmadı."
+  },
+  {
+   "key": "zomato",
+   "name": "Zomato",
+   "status": "izinsiz",
+   "collect": false,
+   "reason": "Koşul sayfası zaman aşımına uğradı; izin kanıtı yok, toplanamaz.",
+   "license": "Tescilli (doğrulanamadı)",
+   "free_api": false,
+   "needs_billing": null,
+   "store_text": "yasak",
+   "republish": "yasak",
+   "scraping": "belirtilmemiş",
+   "max_reviews_per_place": null,
+   "pagination": null,
+   "evidence": [],
+   "verified": false,
+   "note": "https://www.zomato.com/policies/terms-of-service/ → yanıt yok. Türkiye'de hizmet durumu ve herkese açık API durumu doğrulanmadı."
+  },
+  {
+   "key": "here",
+   "name": "HERE Geocoding & Search",
+   "status": "izinsiz",
+   "collect": false,
+   "reason": "Yorum metni döndürdüğüne dair belge bulunamadı (doğrulanamadı); kaynak olarak kullanılamaz.",
+   "license": "Tescilli",
+   "free_api": false,
+   "needs_billing": null,
+   "store_text": "sinirli",
+   "republish": "sinirli",
+   "scraping": "belirtilmemiş",
+   "max_reviews_per_place": null,
+   "pagination": null,
+   "evidence": [],
+   "verified": false,
+   "note": "Giriş sayfası 2,3 MB; yalnız ilk 100.000 karakter okundu, yorum/puan ifadesi görülmedi."
+  },
+  {
+   "key": "tomtom",
+   "name": "TomTom Search API",
+   "status": "izinsiz",
+   "collect": false,
+   "reason": "Place by ID yanıtında yorum veya kullanıcı puanı alanı yok (score yalnız arama ilgililiği).",
+   "license": "Tescilli",
+   "free_api": false,
+   "needs_billing": null,
+   "store_text": "sinirli",
+   "republish": "sinirli",
+   "scraping": "belirtilmemiş",
+   "max_reviews_per_place": null,
+   "pagination": null,
+   "evidence": [
+    {
+     "url": "https://docs.tomtom.com/search-api/documentation/place-by-id-service/place-by-id",
+     "quote": "Score of the result. A larger score means there is a probability that a result meeting the query criteria is higher."
+    }
+   ],
+   "verified": true
+  },
+  {
+   "key": "ucsd_google_local",
+   "name": "Google Local Reviews (UCSD, McAuley Lab)",
+   "status": "izinsiz",
+   "collect": false,
+   "reason": "Yalnız ABD'yi kapsıyor, lisans belirtilmemiş ve kaynağı Google Haritalar yorumları olduğundan üst kaynağın koşulları yeniden yayına engel.",
+   "license": "Belirtilmemiş (yalnız atıf isteği)",
+   "free_api": true,
+   "needs_billing": false,
+   "store_text": "sinirli",
+   "republish": "yasak",
+   "scraping": "belirtilmemiş",
+   "max_reviews_per_place": null,
+   "pagination": null,
+   "evidence": [
+    {
+     "url": "https://cseweb.ucsd.edu/~jmcauley/datasets.html",
+     "quote": "This dataset contains review information from Google Maps (ratings, text, images, etc.)"
+    },
+    {
+     "url": "https://cseweb.ucsd.edu/~jmcauley/datasets.html",
+     "quote": "up to Sep 2021 in the United States"
+    }
+   ],
+   "verified": true
+  },
+  {
+   "key": "yelp_open_dataset",
+   "name": "Yelp Open Dataset",
+   "status": "izinsiz",
+   "collect": false,
+   "reason": "Yalnız eğitim amaçlı kullanım için sunuluyor ve 11 metropol alanıyla sınırlı; yeniden yayın izni yok, Türkiye içerdiğine dair bilgi yok.",
+   "license": "Yelp Dataset koşulları (eğitim amaçlı)",
+   "free_api": true,
+   "needs_billing": false,
+   "store_text": "sinirli",
+   "republish": "yasak",
+   "scraping": "belirtilmemiş",
+   "max_reviews_per_place": null,
+   "pagination": null,
+   "evidence": [
+    {
+     "url": "https://business.yelp.com/data/resources/open-dataset/",
+     "quote": "The Yelp Open Dataset is a subset of Yelp data that is intended for educational use."
+    }
+   ],
+   "verified": true,
+   "note": "Kapsanan şehirlerin adları sayfada yazmıyor; veri seti sözleşmesinin tam metni okunmadı."
+  },
+  {
+   "key": "hf_tr_google_maps",
+   "name": "Hugging Face: opdullah/turkish-google-maps-15M (ve -reviews)",
+   "status": "izinsiz",
+   "collect": false,
+   "reason": "Türkiye işletmelerini (place_id, place_name) içeriyor ama Google Haritalar yorumlarından türetilmiş; kendi lisansı üçüncü taraf içerik için hak vermediğini söylüyor, Google koşulları yeniden yayına engel.",
+   "license": "other (Dataset Usage and Attribution Terms)",
+   "free_api": true,
+   "needs_billing": false,
+   "store_text": "yasak",
+   "republish": "yasak",
+   "scraping": "belirtilmemiş",
+   "max_reviews_per_place": null,
+   "pagination": null,
+   "evidence": [
+    {
+     "url": "https://huggingface.co/datasets/opdullah/turkish-google-maps-15M/raw/main/LICENSE.md",
+     "quote": "The underlying Google Maps reviews may be subject to third-party intellectual property rights and platform terms."
+    },
+    {
+     "url": "https://huggingface.co/datasets/opdullah/turkish-google-maps-15M/raw/main/LICENSE.md",
+     "quote": "These terms do not grant rights over third-party content. Users are responsible for establishing lawful permission for their intended use and complying with applicable laws and platform terms."
+    }
+   ],
+   "verified": true,
+   "note": "Şemada `reviewer_info` (kullanıcı bilgisi) da var → KVKK riski. Veri indirilmedi; yalnız kart ve lisans dosyası okundu."
+  },
+  {
+   "key": "hf_tr_sentiment",
+   "name": "Hugging Face/Kaggle: Türkçe duygu analizi ve ürün yorumu setleri",
+   "status": "izinsiz",
+   "collect": false,
+   "reason": "Bulunan setler ürün/film/tweet yorumları; kayıtlar belirli bir fiziksel işletmeye bağlı değil, çoğunun lisansı 'unknown' ve kaynağı e-ticaret sitelerinden derlenmiş veri.",
+   "license": "Karışık (unknown, CC BY-SA 4.0, Apache-2.0)",
+   "free_api": true,
+   "needs_billing": false,
+   "store_text": "sinirli",
+   "republish": "sinirli",
+   "scraping": "belirtilmemiş",
+   "max_reviews_per_place": null,
+   "pagination": null,
+   "evidence": [
+    {
+     "url": "https://huggingface.co/datasets/winvoker/turkish-sentiment-analysis-dataset/raw/main/README.md",
+     "quote": "Notr examples are extraced from turkish wiki dump."
+    }
+   ],
+   "verified": false,
+   "note": "HF API araması (25.12.2026): fthbrmnby/turkish_product_reviews (license:unknown), winvoker/turkish-sentiment-analysis-dataset (cc-by-sa-4.0; kaynakları Kaggle ürün yorumları, tweet, Wikipedia), kmkarakaya/turkishReviews-ds (lisans yok) vb. Kaggle ayrıca taranmadı. Hiçbiri YOKLA işletme kimliğine eşlenebilir alan bildirmiyor (kartlardan tam doğrulanmadı)."
+  }
+ ]
+}

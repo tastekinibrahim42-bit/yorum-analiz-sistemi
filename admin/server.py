@@ -62,13 +62,18 @@ JOB_ARGS = {
     "analyze": ("-m", "pipeline.analyze"),
     "export": ("-m", "pipeline.export"),
     "full": ("-m", "pipeline.run", "discover", "update"),
-    "reviews": ("-m", "pipeline.reviews_mangrove"),
+    "reviews": ("-m", "pipeline.reviews"),
+    "reviews_full": ("-m", "pipeline.reviews", "--full"),
+    "reviews_retry": ("-m", "pipeline.reviews", "--retry"),
     "backup": ("-m", "pipeline.backup"),
     "coverage": ("-m", "pipeline.coverage"),
     "coverage_fill": ("-m", "pipeline.coverage", "--fill"),
 }
 # Bölge işleri: temel işin komutuna YALNIZ beyaz listedeki (provinces.json) slug değerleri eklenir.
 REGION_JOBS = {"discover_il": ("discover", ("il",)), "discover_ilce": ("discover", ("il", "ilce"))}
+# Yorum Kontrol Merkezi işleri. Bu işlerde hattın yazdığı `rate` DAKİKADA işlenen yorumdur (diğerlerinde saniyede kayıt).
+REVIEW_JOBS = ("reviews", "reviews_full", "reviews_retry", "analyze")
+REVIEW_RESUME = {"reviews": "reviews", "reviews_full": "reviews_full", "reviews_retry": "reviews_full", "analyze": "analyze"}
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,79}\Z")
 JOB_LABELS = {
     "discover": "Keşif: OpenStreetMap işletmeleri + yineleme ayıklama",
@@ -78,7 +83,9 @@ JOB_LABELS = {
     "analyze": "Yerel yapay zekâ ile yorum analizi",
     "export": "Yayın dosyalarını (data/) üret",
     "full": "Tam hat: keşif + güncelleme",
-    "reviews": "Yeni yorumları topla (Mangrove Reviews)",
+    "reviews": "Yorum toplama (izinli kaynaklar, artımlı)",
+    "reviews_full": "Tüm yorumları tara (sayfalama)",
+    "reviews_retry": "Yorum taramasını yeniden dene (baştan)",
     "backup": "Veri yedeği oluştur",
     "coverage": "Türkiye veri kapsamı denetimi",
     "coverage_fill": "Eksik verileri tamamla (kapsam denetimi kurallarıyla)",
@@ -171,7 +178,9 @@ def _num(v):
 def api_summary(con, qs):
     r = con.execute(
         "SELECT COUNT(*) n, COUNT(DISTINCT il) iller, SUM(reviews_accessed) acc, SUM(reviews_analyzed) ana,"
-        " SUM(reliability='supheli') sup, MAX(updated_at) son FROM businesses").fetchone()
+        " SUM(reliability='supheli') sup, MAX(updated_at) son,"
+        " SUM(CASE WHEN COALESCE(status,'') NOT IN ('yinelenen','kaynakta_yok') THEN 1 ELSE 0 END) pub"
+        " FROM businesses").fetchone()
     ilce = con.execute("SELECT COUNT(*) FROM (SELECT DISTINCT il, ilce FROM businesses"
                        " WHERE ilce IS NOT NULL AND ilce<>'')").fetchone()[0]
     kuyruk = con.execute("SELECT COUNT(*) FROM review_queue WHERE COALESCE(resolved,0)=0").fetchone()[0]
@@ -184,7 +193,7 @@ def api_summary(con, qs):
             return con.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
         except sqlite3.OperationalError:
             return None
-    return {"total_businesses": r["n"], "provinces": r["iller"], "districts": ilce, "categories": kat,
+    return {"total_businesses": r["n"], "published_businesses": r["pub"] if r["n"] else 0, "provinces": r["iller"], "districts": ilce, "categories": kat,
             "reviews_accessed": r["acc"], "reviews_analyzed": r["ana"],
             "businesses_with_reviews": yorumlu, "businesses_without_reviews": r["n"] - yorumlu,
             "review_rows": count("reviews"), "analysis_rows": count("review_analysis"),
@@ -770,8 +779,14 @@ def app_jobs(app, qs=None):
         d, t = st["done"], st["total"]
         st["percent"] = round(min(100.0, d / t * 100), 1) if d is not None and t else None
         # Kalan süre yalnız hattın yazdığı toplam + hız varsa hesaplanır; yoksa null.
+        # Hız birimi: yorum işlerinde dakikada yorum, diğerlerinde saniyede kayıt. Panel dışı işte iş adı
+        # bilinmediğinden birim aşama adından ("yorum" / "analiz") anlaşılır.
+        stage = (st["stage"] or "").lower()
+        review = run["job"] in REVIEW_JOBS if run else ("yorum" in stage or "analiz" in stage)
+        st["rate_unit"] = "min" if review else "s"
         rate = st["rate"]
-        st["eta_s"] = round((t - d) / rate) if t and d is not None and t >= d and rate and rate > 0 else None
+        st["eta_s"] = (round((t - d) / rate * (60 if review else 1))
+                       if t and d is not None and t >= d and rate and rate > 0 else None)
         if run:
             started = _aware(_ts(run["started_at"]))
             if upd and started and (upd - started).total_seconds() >= -1:
@@ -1180,6 +1195,43 @@ def app_overview(app, qs=None):
             "now": jobs["now"]}
 
 
+def app_reviews(app, qs=None):
+    """Yorum Kontrol Merkezi: pipeline.reviews'un yazdığı özet (aynen aktarılır) + düğme durumları.
+    Panel sayı üretmez; düğme durumları yalnız özet dosyası, iş geçmişi ve Ollama denetiminden türetilir."""
+    doc, err = app.json_file(app.reviews_path)
+    ok = not err and isinstance(doc, dict)
+    last = next((j for j in app.jobs.history(200) if j.get("job") in REVIEW_JOBS), None)
+    last_job = None
+    if last:
+        failed = last.get("state") == "lost" or (last.get("state") == "finished" and last.get("exit_code") not in (0, None))
+        last_job = {"job": last["job"], "state": last.get("state"), "exit_code": last.get("exit_code"),
+                    "started_at": last.get("started_at"), "finished_at": last.get("finished_at"), "failed": failed,
+                    "resume_job": REVIEW_RESUME[last["job"]]}
+    none = "Henüz yorum taraması yapılmadı" if (err == "dosya_yok") else "Yorum özeti okunamadı"
+
+    def action(enabled, reason):
+        return {"enabled": bool(enabled), "reason": None if enabled else reason}
+    if not ok:
+        actions = {k: action(False, none) for k in ("full", "resume", "retry", "analyze")}
+    else:
+        fq = doc.get("failed_queries")
+        collect_failed = bool(last_job and last_job["failed"] and last_job["job"] != "analyze")
+        pending = _num(doc.get("reviews_pending"))
+        ollama = app.ollama()
+        actions = {
+            "full": action(True, None),
+            "resume": action(last_job is not None, "Panelden başlatılmış bir yorum işi yok"),
+            "retry": action((isinstance(fq, list) and len(fq) > 0) or collect_failed,
+                            "Kayıtlı başarısız sorgu yok ve son yorum işi hatayla bitmedi"),
+            "analyze": (action(False, "Analiz bekleyen yorum sayısı özet dosyasında yok") if pending is None
+                        else action(False, "Analiz bekleyen yorum yok") if pending <= 0
+                        else action(ollama.get("reachable") is True,
+                                    "Ollama erişilemiyor (%s:%d); analiz yapılamaz" % OLLAMA_ADDR)),
+        }
+    return {"available": ok, "reason": None if ok else (err or "dosya_bozuk"), "path": str(app.reviews_path),
+            "data": doc if ok else None, "last_job": last_job, "actions": actions}
+
+
 def app_coverage(app, qs=None):
     """Kapsam denetimi çıktısı (pipeline.coverage üretir). Panel bu dosyayı yalnız OKUR:
     yüzde hesaplamaz, eksik alanı doldurmaz."""
@@ -1332,7 +1384,7 @@ def post_business_edit(app, body):
 
 APP_GET = {"/api/jobs": app_jobs, "/api/jobs/log": app_job_log, "/api/errors": app_errors,
            "/api/git": app_git, "/api/live": app_live, "/api/regions": app_regions, "/api/backups": app_backups,
-           "/api/overview": app_overview, "/api/coverage": app_coverage, "/api/map": app_map,
+           "/api/overview": app_overview, "/api/coverage": app_coverage, "/api/reviews": app_reviews, "/api/map": app_map,
            "/api/business": app_business}
 
 POST_API = {"/api/control/pause": post_pause, "/api/control/priority": post_priority,
@@ -1360,6 +1412,7 @@ class App:
         self.map_path = Path(map_path or MAP_PATH)
         self.coverage_path = self.db_path.parent / "coverage" / "coverage.json"
         self.backups_dir = self.db_path.parent / "backups"
+        self.reviews_path = self.db_path.parent / "reviews" / "summary.json"
         self._files, self._ollama = {}, None
 
     def json_file(self, path):

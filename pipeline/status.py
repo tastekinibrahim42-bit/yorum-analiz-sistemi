@@ -9,7 +9,7 @@ import json
 
 from . import common
 
-VERSION = "4.0"
+VERSION = "4.1"
 GROUP = {"discover": "businesses", "overture": "businesses", "coverage": "businesses",
          "reviews": "reviews", "analyze": "analysis"}
 MAX_HISTORY = 300

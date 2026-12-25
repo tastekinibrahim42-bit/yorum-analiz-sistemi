@@ -112,7 +112,7 @@ def run():
             "google-manuel": {"name": "Elle doğrulanmış kayıtlar (yalnız ad, adres ve Google Haritalar bağlantısı)", "license": None,
                               "attribution": None, "url": "https://www.google.com/maps", "snapshot": "2026-12-16"}}
     write(DATA_DIR / "metadata" / "manifest.json", {
-        "version": "4.0", "generated_at": now,
+        "version": status.VERSION, "generated_at": now,
         "totals": {"businesses": total, "provinces": len(provinces),
                    "districts": sum(len(p["districts"]) for p in provinces),
                    "categories": len({c for (c,) in con.execute(

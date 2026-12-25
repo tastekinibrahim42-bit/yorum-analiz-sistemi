@@ -1,6 +1,6 @@
 {
- "url": "http://127.0.0.1:8811/",
- "tarih": "2026-12-25T10:49:38.531Z",
+ "url": "http://127.0.0.1:8812/",
+ "tarih": "2026-12-25T12:22:35.119Z",
  "toplam": 101,
  "gecti": 101,
  "kaldi": 0,
@@ -9,25 +9,25 @@
    "istek_toplam": 8,
    "istek_kendi": 4,
    "istek_harici": 4,
-   "bayt_kendi": 224465,
+   "bayt_kendi": 227781,
    "bayt_harici": 346526,
    "kendi": [
-    "index.html 200 159047B",
+    "index.html 200 162363B",
     "data/metadata/manifest.json 200 2721B",
     "data/indexes/provinces.json 200 54912B",
     "reviews_database.json 200 7785B"
    ],
    "harici": [
-    "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;40 200 10152B",
     "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.glo 200 287414B",
-    "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4 200 21688B",
-    "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4 200 27272B"
+    "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;40 200 10152B",
+    "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4 200 27272B",
+    "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4 200 21688B"
    ],
-   "hazir_ms": 739
+   "hazir_ms": 496
   },
   "il_secimi_ms": {
-   "medyan": 25,
-   "en_yavas": 451
+   "medyan": 28,
+   "en_yavas": 538
   },
   "tarama_81_il": {
    "ilce_dosyasi_istegi": 388,
@@ -36,23 +36,23 @@
   },
   "istanbul_arama": {
    "satir": 130243,
-   "suz_çiçek": 4,
-   "suz_şişli": 4.7,
+   "suz_çiçek": 4.4,
+   "suz_şişli": 4.6,
    "suz_eczane": 5.4,
    "suz_a": 0.4,
-   "suz_kadıköy kahve": 4.5,
+   "suz_kadıköy kahve": 4.4,
    "uctan_uca_ms": [
     12.9,
-    14.7,
-    15.5
+    14.8,
+    14.8
    ],
-   "yazim_ilk_ms": 85.1,
-   "yazim_sonraki_ms": 19,
-   "dizin_kurma_ms": 172,
+   "yazim_ilk_ms": 77.8,
+   "yazim_sonraki_ms": 19.6,
+   "dizin_kurma_ms": 172.3,
    "olcek_satir": 455850,
-   "olcek_dizin_kurma_ms": 627.8,
-   "olcek_suz_ms": 12.5,
-   "olcek_yazim_ilk_ms": 241.9
+   "olcek_dizin_kurma_ms": 645.6,
+   "olcek_suz_ms": 12.7,
+   "olcek_yazim_ilk_ms": 239.8
   },
   "analiz_dosyasi": 35,
   "konsol": {
@@ -80,7 +80,7 @@
    "area": "Açılış",
    "name": "Ölçüm: istek sayısı ve bayt (yerel sunucu, sıkıştırmasız)",
    "ok": true,
-   "detail": "toplam 8 istek; kendi 4 istek 219.2 KB; harici 4 istek 338.4 KB; hazır 739 ms"
+   "detail": "toplam 8 istek; kendi 4 istek 222.4 KB; harici 4 istek 338.4 KB; hazır 496 ms"
   },
   {
    "no": 4,
@@ -157,7 +157,7 @@
    "area": "Veri yükleme",
    "name": "Her il için yalnız ilk sayfanın gerektirdiği sınırlı ilçe dosyası (tümü indirilmez)",
    "ok": true,
-   "detail": "{\"ilce_dosyasi_istegi\":388,\"toplam_ilce_dosyasi\":1001,\"indirilen_MB\":93}; il seçimi medyan 25 ms, en yavaş 451 ms"
+   "detail": "{\"ilce_dosyasi_istegi\":388,\"toplam_ilce_dosyasi\":1001,\"indirilen_MB\":93}; il seçimi medyan 28 ms, en yavaş 538 ms"
   },
   {
    "no": 15,
@@ -353,14 +353,14 @@
    "area": "Performans",
    "name": "Ölçek denemesi (dizin bellekte ~2,5 kat): süzme < 50 ms, dizin kurma < 1000 ms",
    "ok": true,
-   "detail": "satır 455850; süzme 12.5 ms; dizin kurma 627.8 ms; yazım düzeltme ilk 241.9 ms"
+   "detail": "satır 455850; süzme 12.7 ms; dizin kurma 645.6 ms; yazım düzeltme ilk 239.8 ms"
   },
   {
    "no": 43,
    "area": "Performans",
    "name": "İstanbul araması (süzme medyanı < 50 ms, uçtan uca < 200 ms)",
    "ok": true,
-   "detail": "{\"satir\":130243,\"suz_çiçek\":4,\"suz_şişli\":4.7,\"suz_eczane\":5.4,\"suz_a\":0.4,\"suz_kadıköy kahve\":4.5,\"uctan_uca_ms\":[12.9,14.7,15.5],\"yazim_ilk_ms\":85.1,\"yazim_sonraki_ms\":19,\"dizin_kurma_ms\":172,\"olcek_satir\":455850,\"olcek_dizin_kurma_ms\":627.8,\"olcek_suz_ms\":12.5,\"olcek_yazim_ilk_ms\":241.9}"
+   "detail": "{\"satir\":130243,\"suz_çiçek\":4.4,\"suz_şişli\":4.6,\"suz_eczane\":5.4,\"suz_a\":0.4,\"suz_kadıköy kahve\":4.4,\"uctan_uca_ms\":[12.9,14.8,14.8],\"yazim_ilk_ms\":77.8,\"yazim_sonraki_ms\":19.6,\"dizin_kurma_ms\":172.3,\"olcek_satir\":455850,\"olcek_dizin_kurma_ms\":645.6,\"olcek_suz_ms\":12.7,\"olcek_yazim_ilk_ms\":239.8}"
   },
   {
    "no": 44,
@@ -584,7 +584,7 @@
    "area": "Proje Hakkında",
    "name": "Sayılar manifest'ten okunur (toplam, il, ilçe, kategori, kaynak dağılımı)",
    "ok": true,
-   "detail": "V4.0 YOKLA SÜRÜMÜ 521.465 İŞLETME KAYDI 81 İL 1.001 İLÇE 29 KATEGORİ 35 YORUMU OLAN İŞLETME 35 ERİŞİLEN YORUM 32 ANALİZ EDİLEN YORUM 24.12.2026 KAYNAK VERİ TARİHİ 25.12.2026 13:45 SON VERİ GÜNCELLEME "
+   "detail": "V4.1 YOKLA SÜRÜMÜ 521.465 İŞLETME KAYDI 81 İL 1.001 İLÇE 29 KATEGORİ 35 YORUMU OLAN İŞLETME 35 ERİŞİLEN YORUM 32 ANALİZ EDİLEN YORUM 24.12.2026 KAYNAK VERİ TARİHİ 25.12.2026 15:12 SON VERİ GÜNCELLEME "
   },
   {
    "no": 76,

@@ -24,7 +24,7 @@ for (const [w, h] of [[1280, 900], [390, 800]]) {
   await p.waitForFunction(() => !document.getElementById('homeStats').hidden);
   const hs = await p.textContent('#homeStats'), ft = await p.textContent('#footerData');
   for (const [where, t] of [['ana sayfa', hs], ['alt bilgi', ft]]) {
-    ok(`${w}px ${where}: YOKLA V4.0`, t.includes('YOKLA V4.0'));
+    ok(`${w}px ${where}: YOKLA V4.1`, t.includes('YOKLA V4.1'));
     ok(`${w}px ${where}: toplam işletme`, t.includes(nf(m.totals.businesses)), nf(m.totals.businesses));
     ok(`${w}px ${where}: il ve ilçe`, t.includes(`${m.totals.provinces} il`) && t.includes(`${nf(m.totals.districts)} ilçe`));
     ok(`${w}px ${where}: gerçek yorum / analiz`, t.includes(nf(m.totals.reviews_accessed)) && t.includes(nf(m.totals.reviews_analyzed)));
@@ -42,6 +42,18 @@ for (const [w, h] of [[1280, 900], [390, 800]]) {
   ok(`${w}px detay: yorum güncelleme tarihi`, info.includes(tr(a.reviews_updated)), tr(a.reviews_updated));
   ok(`${w}px detay: analiz güncelleme tarihi`, info.includes(tr(a.analyzed_at)), tr(a.analyzed_at));
   ok(`${w}px detay: veri kaynağı ve işletme bilgisi tarihi`, info.includes('Veri kaynağı') && info.includes('İşletme bilgisi son güncelleme') && info.includes(tr(m.updates.businesses)));
+  // V4.1: konu tablosu, yeterlilik düzeyi, yorum başına kaynak + toplanma tarihi; az yorumda yüzde yok
+  const v = await p.evaluate(() => { const g = id => document.getElementById(id); const vis = e => !e.hidden && getComputedStyle(e).display !== 'none';
+    return { aspect: vis(g('aspectCard')), level: g('aspectLevel').innerText, table: g('aspectTable').innerText, score: g('sentimentScoreText').innerText,
+      bars: vis(g('sentimentBarRow')), ratios: vis(g('sentimentRatioRow')), sample: g('sentimentSample').innerText, list: g('reviewsList').innerText, sum: g('detailExecutiveSummary').innerText, ascard: g('aspectCard').hidden }; });
+  const asp = (a.aspects || []).filter(x => x.pos + x.neu + x.neg > 0);
+  ok(`${w}px detay: konu bazlı tablo gerçek sayılarla`, asp.length ? (v.aspect && asp.every(x => v.table.includes(x.title) && v.table.includes(`${x.pos} olumlu`))) : v.ascard, v.table.slice(0, 80));
+  if (a.analyzed < 3) {
+    ok(`${w}px detay: yetersiz yorumda yüzde/oran gösterilmez`, /Yetersiz yorum/.test(v.score) && !v.bars && !v.ratios && !/%/.test(v.score + v.sample) && /Yetersiz yorum/.test(v.level), v.score);
+    ok(`${w}px detay: genel değerlendirme kesin sonuç vermez`, v.sum.includes(a.overall.slice(0, 40)) && /Yetersiz yorum/.test(a.overall));
+  }
+  const r0 = a.reviews.find(r => r.text);
+  ok(`${w}px detay: yorumda kaynak, lisans, toplanma ve yorum tarihi`, v.list.includes('Kaynak: Mangrove Reviews (CC BY 4.0)') && v.list.includes('Toplanma: ' + tr(r0.collected)) && v.list.includes(r0.date.split('-').reverse().join('.')), v.list.slice(-160));
   // Yorumu olmayan işletme: sahte analiz/tarih yok
   const other = prov.rows.find(r => r[0] !== a.id && !fs.existsSync(path.join(ROOT, `data/analysis/${il}/${r[0]}.json`)));
   await p.goto(`${BASE}#/il/${il}/${prov.ilceler[other[2]]}/${other[0]}`);
@@ -49,7 +61,7 @@ for (const [w, h] of [[1280, 900], [390, 800]]) {
   await p.waitForTimeout(400);
   const i2 = await p.textContent('#detailInfo');
   ok(`${w}px yorumsuz işletme: yorum yok bilgisi`, i2.includes('Bu işletme için yorum bulunmuyor') && i2.includes('Analiz edilmiş yorum yok'));
-  ok(`${w}px yorumsuz işletme: analiz kartı gizli`, await p.evaluate(() => document.getElementById('sentimentCard').hidden && document.getElementById('reviewsCard').hidden));
+  ok(`${w}px yorumsuz işletme: analiz kartı gizli`, await p.evaluate(() => document.getElementById('sentimentCard').hidden && document.getElementById('reviewsCard').hidden && document.getElementById('aspectCard').hidden));
   ok(`${w}px konsol hatası yok`, errs.length === 0, errs.join(' | ').slice(0, 300));
   await p.context().close();
 }

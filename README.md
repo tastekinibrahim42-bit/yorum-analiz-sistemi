@@ -56,7 +56,7 @@ open YOKLA_ADMIN.command                                 # yönetim paneli (macO
 
 ## Test
 ```bash
-.venv/bin/python -m unittest tests.test_status tests.test_pipeline tests.test_scraper tests.test_coverage tests.test_admin
+.venv/bin/python -m unittest tests.test_status tests.test_pipeline tests.test_scraper tests.test_coverage tests.test_reviews tests.test_admin
 node tests/validate.mjs && .venv/bin/python validate.py
 cd tests && node frontend_v4.mjs <URL> && node update_info.mjs <URL>
 ```
@@ -65,4 +65,5 @@ cd tests && node frontend_v4.mjs <URL> && node update_info.mjs <URL>
 - İşletme verileri: © OpenStreetMap katkıcıları — [ODbL 1.0](https://www.openstreetmap.org/copyright);
   © Overture Maps Foundation — [atıf ve lisanslar](https://docs.overturemaps.org/attribution/). `data/` klasörü ODbL ile sunulur.
 - Yorumlar: [Mangrove Reviews](https://mangrove.reviews) — CC BY 4.0; her yorum kaynağına bağlantıyla gösterilir.
-- Google, Yelp ve TripAdvisor yorum/puanları kullanım koşulları gereği saklanmaz.
+- Google, Yelp, Tripadvisor ve Foursquare yorum/puanları kullanım koşulları gereği toplanmaz ve saklanmaz. 27 kaynağın izin denetimi: [`docs/YORUM_KAYNAKLARI.md`](docs/YORUM_KAYNAKLARI.md).
+- Yorum taraması (V4.1): bütün işletmeler Mangrove'da tarandı; kaynaktaki yorumların tamamı sayfalanarak okundu. Türkiye'de eşleşen yorum sayısı çok düşüktür; sayılar sitede canlı gösterilir.

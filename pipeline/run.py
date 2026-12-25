@@ -17,7 +17,7 @@ import urllib.request
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 
-from . import analyze, common, dedupe, export, extract_osm, hydrate, import_legacy, reviews_mangrove, status
+from . import analyze, common, dedupe, export, extract_osm, hydrate, import_legacy, reviews, status
 from .common import PBF_PATH, ROOT, connect, job_status
 
 PBF_URL = "https://download.geofabrik.de/europe/turkey-latest.osm.pbf"
@@ -127,18 +127,18 @@ def main(argv):
         if "update" in lines:
             job_status(con, "Yorumlar denetleniyor")
             try:
-                reviews_mangrove.run()
+                reviews.run()
             except SystemExit as e:  # kaynak hatası kayda geçti; diğer adımlar sürer, yorum tarihi değişmez
                 print(e)
             model = "gemma3:4b"
             if ci:
-                n = con.execute("SELECT COUNT(*) FROM reviews WHERE text IS NOT NULL AND fetched_at>=?",
-                                (datetime.fromtimestamp(t0, timezone.utc).isoformat(timespec="seconds"),)).fetchone()[0]
+                n = len(analyze.pending(con, model))
                 print(f"Bulut kipi: yapay zekâ analizi yerel bilgisayarda yapılır. Yerel analizi bekleyen yeni yorum: {n}")
             elif any(m.startswith(model) for m in ollama_up()):
                 job_status(con, "Yapay zekâ analizi")
                 analyze.analyze(model)
                 analyze.export(model)
+                reviews.summary()
             else:
                 print("Ollama/model yok: yorum analizi ATLANDI (mevcut analizler korunur, analiz tarihi değişmez).")
                 analyze.export(model)

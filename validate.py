@@ -90,6 +90,9 @@ def check_row(o, cats):
     return e
 
 
+SITE_LIMIT, FILE_LIMIT = 900 * 10**6, 50 * 10**6
+
+
 def validate_data(data_dir):
     """data/ ağacı: (hata listesi, özet). Dizin sayıları dosyalarla tutarlı olmalı; kimlikler tekil olmalı."""
     errors, ids, counts = [], set(), {}
@@ -132,7 +135,26 @@ def validate_data(data_dir):
                 errors.append(f"analiz/{a['id']}: dayanaksız sayı ({item['key']})")
             if not all(any(squash(q) in t for t in texts) for q in item["quotes"]):
                 errors.append(f"analiz/{a['id']}: alıntı yorumda yok ({item['key']})")
-    return errors, {"toplam": total, "kod_sayilari": counts}
+        # V4.1: yeterlilik düzeyi ve konu sayıları gerçek yorum sayısıyla tutarlı olmalı (uydurma oran yok).
+        if "level" in a:
+            want = "yetersiz" if a["analyzed"] < 3 else "sinirli" if a["analyzed"] < 10 else "yeterli"
+            if a["level"] != want:
+                errors.append(f"analiz/{a['id']}: yeterlilik düzeyi yanlış")
+            for x in a.get("aspects", []):
+                if x["pos"] + x["neg"] + x["neu"] > a["analyzed"] or min(x["pos"], x["neg"], x["neu"]) < 0:
+                    errors.append(f"analiz/{a['id']}: konu sayısı yorum sayısını aşıyor ({x['key']})")
+            for r in a["reviews"]:
+                if not r.get("source") or not r.get("license") or not r.get("collected"):
+                    errors.append(f"analiz/{a['id']}: yorumda kaynak/lisans/toplanma tarihi eksik")
+    # Depolama sınırı: GitHub Pages sitesi 1 GB, tek dosya 100 MB. Güvenlik payıyla denetlenir.
+    sizes = [(f.stat().st_size, f) for f in data_dir.rglob("*") if f.is_file()]
+    size, big = sum(s for s, _ in sizes), max(sizes, default=(0, None))
+    if size > SITE_LIMIT:
+        errors.append(f"depolama: data/ {size / 1e6:.0f} MB, sınır {SITE_LIMIT / 1e6:.0f} MB")
+    if big[0] > FILE_LIMIT:
+        errors.append(f"depolama: {big[1].relative_to(data_dir)} {big[0] / 1e6:.0f} MB, sınır {FILE_LIMIT / 1e6:.0f} MB")
+    return errors, {"toplam": total, "kod_sayilari": counts, "boyut_mb": round(size / 1e6, 1), "dosya": len(sizes),
+                    "en_buyuk_mb": round(big[0] / 1e6, 2)}
 
 
 def squash(s):
@@ -147,6 +169,7 @@ if __name__ == "__main__":
     if (ROOT / "data" / "metadata" / "manifest.json").exists():
         e2, summary = validate_data(ROOT / "data")
         errors += e2
-        msg += f"; data/: {summary['toplam']} işletme geçerli"
+        msg += (f"; data/: {summary['toplam']} işletme geçerli; depolama {summary['boyut_mb']} MB / {summary['dosya']} dosya "
+                f"(en büyük {summary['en_buyuk_mb']} MB; sınır {SITE_LIMIT // 10**6} MB, dosya {FILE_LIMIT // 10**6} MB)")
     print("\n".join(errors[:50]) + (f"\n… toplam {len(errors)} hata" if len(errors) > 50 else "") if errors else msg)
     sys.exit(1 if errors else 0)

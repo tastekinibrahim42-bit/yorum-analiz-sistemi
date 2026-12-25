@@ -101,7 +101,7 @@
         <div>
           <div class="flex items-center space-x-1.5">
             <span class="font-extrabold text-lg tracking-tight text-slate-900">Yokla</span>
-            <span class="text-[10px] font-semibold text-slate-400 border border-slate-200 rounded px-1.5 py-0.2">v4.0</span>
+            <span class="text-[10px] font-semibold text-slate-400 border border-slate-200 rounded px-1.5 py-0.2">v4.1</span>
           </div>
           <p class="text-[11px] font-medium text-slate-500 leading-none">Gitmeden Önce Yokla</p>
         </div>
@@ -343,17 +343,28 @@
           <span>Müşteri Memnuniyeti ve Duygu Durumu Skoru</span>
           <span id="sentimentScoreText" class="text-slate-900 font-extrabold">%93 Olumlu Deneyim</span>
         </div>
-        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
+        <div id="sentimentBarRow" class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
           <div id="sentimentPositiveBar" class="bg-emerald-500 h-full" style="width: 90%;"></div>
           <div id="sentimentNeutralBar" class="bg-amber-400 h-full" style="width: 7%;"></div>
           <div id="sentimentNegativeBar" class="bg-rose-500 h-full" style="width: 3%;"></div>
         </div>
-        <div class="flex items-center justify-between text-[11px] text-slate-400 pt-0.5">
+        <div id="sentimentRatioRow" class="flex items-center justify-between text-[11px] text-slate-400 pt-0.5">
           <span id="positiveRatio" class="text-emerald-700 font-semibold">90% Olumlu</span>
           <span id="neutralRatio" class="text-amber-700 font-semibold">7% Nötr</span>
           <span id="negativeRatio" class="text-rose-700 font-semibold">3% Geliştirilebilir</span>
         </div>
         <p id="sentimentSample" class="text-[11px] text-slate-500 empty:hidden"></p>
+      </div>
+
+      <!-- Konu bazlı değerlendirme: yalnız gerçek yorumlardan, sayı olarak (yüzde değil) -->
+      <div id="aspectCard" hidden class="bg-white p-6 rounded-3xl diffused-shadow border border-slate-100 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="text-sm font-bold text-slate-900">Konu Bazlı Değerlendirme</h4>
+          <span id="aspectLevel" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700"></span>
+        </div>
+        <p id="aspectOverall" class="text-xs text-slate-600 leading-relaxed empty:hidden"></p>
+        <div id="aspectTable" class="divide-y divide-slate-100"></div>
+        <p class="text-[11px] text-slate-400">Sayılar, ilgili konudan söz eden gerçek yorum adedidir. Yorumlarda geçmeyen konu listelenmez.</p>
       </div>
 
       <!-- Executive Summary -->
@@ -555,8 +566,9 @@
           <ul>
             <li>OpenStreetMap'te puan ve yorum bulunmaz; bu kayıtlarda puan gösterilmez.</li>
             <li id="aboutFill">Alan doluluğu sınırlıdır; oranlar veri özetinden okunur.</li>
-            <li>Yorum kaynağı yalnız Mangrove Reviews'tur ve Türkiye için yorum sayısı azdır.</li>
-            <li>Google, Yelp ve TripAdvisor kullanım koşulları yorum ve puanların saklanmasına izin vermediğinden bu veriler tutulmaz.</li>
+            <li>Yorum kaynağı yalnız Mangrove Reviews'tur. V4.1'de bütün işletmeler bu kaynakta tarandı; kaynağın tamamı sayfalanarak okundu ve Türkiye'deki işletmelerin çok küçük bir bölümü için yorum bulundu. Güncel sayılar ana sayfada gösterilir.</li>
+            <li>Google Haritalar, Tripadvisor, Foursquare ve Yelp kullanım koşulları yorum metninin saklanmasına ve yeniden yayınlanmasına izin vermediğinden bu kaynaklardan yorum toplanmaz; erişim engelleri aşılmaz.</li>
+            <li>Analiz edilen yorum sayısı 3'ten azsa memnuniyet oranı hesaplanmaz ve "Yetersiz yorum" yazılır; 3–9 yorumda sonuçlar "sınırlı örneklem" notuyla verilir. Konu başlıkları işletme türüne göre değişir.</li>
             <li>Kapsam, OpenStreetMap ve Overture Maps kaynaklarının kapsamı kadardır; Türkiye'deki bütün işletmeleri içerdiği iddia edilmez. Kaynak kapsamı ile gerçek işletme kapsamı ayrı kavramlardır.</li>
             <li>Sayfadaki işletmeler altlık haritası olmayan bir konum krokisiyle gösterilir; etkileşimli çok işaretli harita yoktur.</li>
           </ul>
@@ -951,7 +963,7 @@
           const t = manifest.totals, lu = fmtDT(lastUpdateISO());
           const cell = (v, l) => `<div class="bg-white rounded-2xl border border-slate-100 diffused-shadow px-3 py-3 min-w-0"><dd class="text-base sm:text-lg font-extrabold text-slate-900 tabular-nums leading-tight">${esc(v)}</dd><dt class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mt-1">${esc(l)}</dt></div>`;
           hs.innerHTML = [
-            cell('YOKLA V' + (manifest.version || '4.0'), 'Sürüm'),
+            cell('YOKLA V' + (manifest.version || '4.1'), 'Sürüm'),
             cell(nf(t.businesses), 'Kayıtlı işletme'),
             cell(`${nf(t.provinces ?? provinces.length)} il · ${t.districts !== null ? nf(t.districts) : '—'} ilçe`, 'Kapsam'),
             cell(t.reviews_accessed !== null ? nf(t.reviews_accessed) : '—', 'Gerçek yorum'),
@@ -979,7 +991,7 @@
       }).join(' · ');
       if (!manifest || manifest.totals.businesses === null) { el.textContent = 'Veri özeti yüklenemedi.'; return; }
       const t = manifest.totals;
-      el.textContent = [`YOKLA V${manifest.version || '4.0'}`, `${nf(t.businesses)} kayıtlı işletme`,
+      el.textContent = [`YOKLA V${manifest.version || '4.1'}`, `${nf(t.businesses)} kayıtlı işletme`,
         `${nf(t.provinces ?? provinces.length)} il${t.districts !== null ? ', ' + nf(t.districts) + ' ilçe' : ''}`,
         t.reviews_accessed !== null ? `${nf(t.reviews_accessed)} gerçek yorum` : '', t.reviews_analyzed !== null ? `${nf(t.reviews_analyzed)} analiz edilen yorum` : '',
         dataDateText() ? `Kaynak veri tarihi: ${dataDateText()}` : '',
@@ -1459,7 +1471,7 @@
       if (t.reviews_analyzed !== null) tiles.push([nf(t.reviews_analyzed), 'Analiz edilen yorum']);
       if (dataDateText()) tiles.push([dataDateText(), 'Kaynak veri tarihi']);
       if (fmtDT(lastUpdateISO())) tiles.push([fmtDT(lastUpdateISO()), 'Son veri güncelleme (TSİ)']);
-      tiles.unshift(['V' + (manifest.version || '4.0'), 'YOKLA sürümü']);
+      tiles.unshift(['V' + (manifest.version || '4.1'), 'YOKLA sürümü']);
       $('aboutStats').innerHTML = tiles.map(x => tile(x[0], x[1])).join('');
       const f = manifest.filled, pct = v => (v !== null && t.businesses > 0) ? '%' + Math.round(v * 100 / t.businesses) : null;
       const fl = [['adres', pct(f.address)], ['telefon', pct(f.phone)], ['çalışma saati', pct(f.opening_hours)], ['web sitesi', pct(f.website)]].filter(x => x[1]);
@@ -1652,14 +1664,15 @@
           const s = (a.sentiment && typeof a.sentiment === 'object') ? a.sentiment : null;
           const cnt = v => sInt(v) || 0;
           const lst = x => (Array.isArray(x) ? x : []).filter(i => i && typeof i === 'object').slice(0, 12).map(i => ({ title: sStr(i.title, 120) || '', count: cnt(i.count), quotes: (Array.isArray(i.quotes) ? i.quotes : []).map(q => sStr(q, 600)).filter(Boolean).slice(0, 3) })).filter(i => i.title);
-          const reviews = (Array.isArray(a.reviews) ? a.reviews : []).filter(r => r && typeof r === 'object').slice(0, 20).map(r => ({ text: sStr(r.text, 2000), author: sStr(r.author, 80), date: fmtDate(r.date), rating: (sNum(r.rating) !== null && r.rating >= 0 && r.rating <= 100) ? Math.round(r.rating) : null, url: /^https:\/\//i.test(String(r.url || '')) ? safeHttpUrl(r.url) : null })).filter(r => r.text);
+          const reviews = (Array.isArray(a.reviews) ? a.reviews : []).filter(r => r && typeof r === 'object').slice(0, 20).map(r => ({ text: sStr(r.text, 2000), author: sStr(r.author, 80), date: fmtDate(r.date), rating: (sNum(r.rating) !== null && r.rating >= 0 && r.rating <= 100) ? Math.round(r.rating) : null, url: /^https:\/\//i.test(String(r.url || '')) ? safeHttpUrl(r.url) : null, source: sStr(r.source, 40), license: sStr(r.license, 40), collected: fmtDT(r.collected) })).filter(r => r.text);
           const stat = { ...biz, accessed: sInt(a.accessed) ?? biz.accessed, analyzed: sInt(a.analyzed) ?? biz.analyzed };
           const ru = fmtDT(a.reviews_updated) || fmtDT(a.generated_at), au = stat.analyzed > 0 ? (fmtDT(a.analyzed_at) || fmtDT(a.generated_at)) : '';
           if ($('detailRevUpd')) $('detailRevUpd').textContent = ru ? ru + ' (TSİ)' : 'Kayıtlı değil';
           if ($('detailAiUpd')) $('detailAiUpd').textContent = au ? au + ' (TSİ)' : 'Bu işletmenin yorumları henüz analiz edilmedi';
           renderAnalysis(stat, { sent: s ? { pos: cnt(s.pos), neu: cnt(s.neu), neg: cnt(s.neg) } : null, likes: lst(a.likes), complaints: lst(a.complaints), neutral: lst(a.neutral), reviews,
-            source: sStr(a.source, 80), license: sStr(a.license, 40), sourceUrl: /^https:\/\//i.test(String(a.source_url || '')) ? safeHttpUrl(a.source_url) : null, basis: sStr(a.sentiment_basis, 200), model: sStr(a.model, 40) });
-          $('detailExecutiveSummary').textContent = `${sampleText(stat)}. Aşağıdaki başlıklar, alıntılar ve yorum metinleri yalnız bu gerçek yorum(lar)a dayanır; örneklem küçük olduğundan genelleme yapılmamalıdır. İşletme için ayrıca bir puan verisi yoktur.`;
+            source: sStr(a.source, 80), license: sStr(a.license, 40), sourceUrl: /^https:\/\//i.test(String(a.source_url || '')) ? safeHttpUrl(a.source_url) : null, basis: sStr(a.sentiment_basis, 200), model: sStr(a.model, 40), level: sStr(a.level, 20), overall: sStr(a.overall, 600),
+            aspects: (Array.isArray(a.aspects) ? a.aspects : []).filter(i => i && typeof i === 'object').slice(0, 16).map(i => ({ title: sStr(i.title, 80) || '', pos: cnt(i.pos), neu: cnt(i.neu), neg: cnt(i.neg) })).filter(i => i.title && i.pos + i.neu + i.neg > 0) });
+          $('detailExecutiveSummary').textContent = `${sampleText(stat)}. ${sStr(a.overall, 600) || 'Aşağıdaki başlıklar, alıntılar ve yorum metinleri yalnız bu gerçek yorum(lar)a dayanır; örneklem küçük olduğundan genelleme yapılmamalıdır.'} İşletme için ayrıca bir puan verisi yoktur.`;
         }).catch(() => { if (my === detailSeq) { ['detailRevUpd', 'detailAiUpd'].forEach(i => { if ($(i)) $(i).textContent = 'Yüklenemedi'; }); renderAnalysis(biz, { likes: [], complaints: [], note: 'Yorum analizi dosyası yüklenemedi.' }); $('detailExecutiveSummary').textContent = `${sampleText(biz)}. Yorum analizi dosyası yüklenemedi; daha sonra yeniden deneyin.`; } });
       }
     }
@@ -1667,13 +1680,33 @@
       const sent = a.sent, likes = a.likes || [], complaints = a.complaints || [], neutral = a.neutral || [], reviews = a.reviews || [], note = a.note || '';
       const tot = sent ? sent.pos + sent.neu + sent.neg : 0;
       $('sentimentCard').hidden = !(tot > 0);
-      if (tot > 0) {
+      // Yeterlilik: <3 analiz edilmiş yorumda yüzde/oran GÖSTERİLMEZ (kesin sonuç üretilmez).
+      const nA = Math.max(tot, sInt(biz.analyzed) || 0);
+      const level = ['yetersiz', 'sinirli', 'yeterli'].includes(a.level) ? a.level : (nA < 3 ? 'yetersiz' : nA < 10 ? 'sinirli' : 'yeterli');
+      const firm = level !== 'yetersiz';
+      $('sentimentBarRow').style.display = firm ? '' : 'none'; $('sentimentRatioRow').style.display = firm ? '' : 'none';
+      if (tot > 0 && !firm) {
+        $('sentimentScoreText').textContent = 'Yetersiz yorum';
+        $('sentimentSample').textContent = `${sampleText(biz) || `${nf(tot)} yoruma dayanır`} · Bu sayıyla memnuniyet oranı hesaplanmaz; yorumcu puanları: ${nf(sent.pos)} olumlu, ${nf(sent.neu)} nötr, ${nf(sent.neg)} olumsuz.`;
+      } else if (tot > 0) {
         const pc = v => Math.round(v * 100 / tot);
-        $('sentimentScoreText').textContent = `%${pc(sent.pos)} Olumlu Deneyim`;
+        $('sentimentScoreText').textContent = `%${pc(sent.pos)} Olumlu Deneyim${level === 'sinirli' ? ' (sınırlı örneklem)' : ''}`;
         $('sentimentPositiveBar').style.width = pc(sent.pos) + '%'; $('sentimentNeutralBar').style.width = pc(sent.neu) + '%'; $('sentimentNegativeBar').style.width = pc(sent.neg) + '%';
         $('positiveRatio').textContent = `${pc(sent.pos)}% Olumlu`; $('neutralRatio').textContent = `${pc(sent.neu)}% Nötr`; $('negativeRatio').textContent = `${pc(sent.neg)}% Geliştirilebilir`;
         $('sentimentSample').textContent = [sampleText(biz) || `${nf(tot)} yoruma dayanır`, a.basis ? `Ölçüt: ${a.basis}` : ''].filter(Boolean).join(' · ');
       }
+      const aspects = a.aspects || [];
+      $('aspectCard').hidden = !aspects.length;
+      $('aspectLevel').textContent = level === 'yeterli' ? 'Yeterli yorum' : level === 'sinirli' ? 'Sınırlı yorum: temkinli okuyun' : 'Yetersiz yorum: kesin sonuç yok';
+      $('aspectOverall').textContent = a.overall || '';
+      $('aspectTable').innerHTML = aspects.map(x => `
+        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 text-xs">
+          <span class="font-semibold text-slate-800">${esc(x.title)}</span>
+          <span class="flex flex-wrap gap-x-3 text-[11px] font-semibold">
+            <span class="text-emerald-700">${esc(x.pos)} olumlu</span><span class="text-amber-700">${esc(x.neu)} nötr</span><span class="text-rose-700">${esc(x.neg)} olumsuz</span>
+          </span>
+        </div>`).join('');
+      const SRC_NAMES = { mangrove: 'Mangrove Reviews' };
       const none = `<p class="text-xs text-slate-400">${esc(note || 'Bu işletme için analiz edilmiş yorum bulunmuyor.')}</p>`;
       const item = (x, k) => `
         <div class="p-3.5 bg-${k}-50/50 rounded-xl border border-${k}-100/70">
@@ -1696,6 +1729,8 @@
             <span class="font-semibold text-slate-700">${r.author ? esc(r.author) : 'Yazar belirtilmemiş'}</span>
             <span>${r.date ? esc(r.date) : 'tarih yok'}</span>
             ${r.rating !== null ? `<span>Yorumcunun puanı: ${esc(r.rating)}/100</span>` : ''}
+            <span>Kaynak: ${esc(SRC_NAMES[r.source] || a.source || 'Mangrove Reviews')}${r.license ? ' (' + esc(r.license) + ')' : ''}</span>
+            ${r.collected ? `<span>Toplanma: ${esc(r.collected)} (TSİ)</span>` : ''}
             ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" class="${linkCls}">Mangrove'da gör</a>` : ''}
           </p>
         </article>`).join('');

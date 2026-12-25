@@ -32,3 +32,14 @@
 - `rel` (güvenilirlik): `dogrulandi` (elle/kaynakta doğrulanmış), `kaynak` (tek açık kaynak), `supheli` (kalite kontrolünden uyarı).
 - `src`: `osm` (© OpenStreetMap katkıcıları, ODbL), `google-manuel` (13 eski doğrulanmış kayıt), ileride diğerleri.
 - Atıf: arayüz alt bilgisinde "© OpenStreetMap katkıcıları (ODbL)" ZORUNLU.
+
+## Yorumlar (V4.1)
+- Yerel tablolar: `reviews` (review_id = kaynak yorum kimliği, source, yokla_id, rating 0–100, text, text_hash, author = yalnız takma ad,
+  created_at = yorum tarihi, fetched_at = toplanma tarihi, url, license, lang, issuer_hash, match_rule, hidden),
+  `review_scan` (işletme × kaynak tarama durumu), `review_unmatched` (eşleşmeyen yorumlar ve nedeni).
+  Yaş, cinsiyet, ad-soyad saklanmaz.
+- `data/analysis/<il>/<id>.json` ek alanları: `level` (yetersiz | sinirli | yeterli), `thresholds`, `overall`, `aspect_group`,
+  `aspects[] {key,title,pos,neg,neu}` (yorum adedi; yüzde değil), `sources[]`; her yorumda `source`, `license`, `collected`, `lang`.
+- `pipeline/review_sources.json`: kaynak izin kaydı. Yalnız `collect: true` VE adaptörü olan kaynak sorgulanır.
+- `data_local/reviews/summary.json`: panelin okuduğu özet (yayınlanmaz).
+- Depolama: `validate.py` `data/` toplamı 900 MB'ı ya da tek dosya 50 MB'ı aşarsa yayını durdurur (Pages sınırı 1 GB / 100 MB).

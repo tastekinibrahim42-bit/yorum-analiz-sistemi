@@ -558,13 +558,13 @@ class TestJobs(ServerCase):
         # varsayılan komut haritası sabittir ve yalnız python -m pipeline.* içerir
         cmds = admin_server.default_job_commands(ROOT)
         self.assertEqual(set(cmds), {"discover", "update", "overture", "export", "dedupe", "analyze", "full",
-                                     "reviews", "backup", "coverage", "coverage_fill"})
+                                     "reviews", "reviews_full", "reviews_retry", "backup", "coverage", "coverage_fill"})
         for argv in cmds.values():
             self.assertEqual(argv[1], "-m")
             self.assertTrue(argv[2].startswith("pipeline."))
         self.assertEqual(cmds["full"][2:], ["pipeline.run", "discover", "update"])
         self.assertEqual(cmds["overture"][2:], ["pipeline.import_overture"])
-        self.assertEqual(cmds["reviews"][2:], ["pipeline.reviews_mangrove"])
+        self.assertEqual(cmds["reviews"][2:], ["pipeline.reviews"])
         self.assertEqual(cmds["backup"][2:], ["pipeline.backup"])
         self.assertEqual(cmds["coverage"][2:], ["pipeline.coverage"])
         self.assertEqual(cmds["coverage_fill"][2:], ["pipeline.coverage", "--fill"])
@@ -1115,7 +1115,7 @@ class TestModuleReadiness(NewCase):
         import re
         html = (ROOT / "admin" / "index.html").read_text(encoding="utf-8")
         wired = set(re.findall(r'data-job="([a-z_]+)"', html))
-        self.assertEqual(wired, {"discover", "discover_il", "discover_ilce", "reviews", "analyze", "dedupe", "backup",
+        self.assertEqual(wired, {"discover", "discover_il", "discover_ilce", "reviews", "reviews_full", "reviews_retry", "analyze", "dedupe", "backup",
                                  "export", "coverage", "coverage_fill"})
         known = set(admin_server.JOB_ARGS) | set(admin_server.REGION_JOBS)
         self.assertTrue(wired <= known)
@@ -1425,6 +1425,156 @@ class TestBackupsOverviewMap(NewCase):
         if index.is_file():
             want = {p["slug"] for p in json.loads(index.read_text(encoding="utf-8"))["provinces"]}
             self.assertEqual(set(slugs), want)
+
+
+REVIEW_SUMMARY = {
+    "generated_at": "2026-12-25T12:04:43+00:00", "total_businesses": 6, "scanned": 5, "not_scannable": 1,
+    "with_reviews": 2, "without_reviews": 3, "no_access_businesses": 1, "blocked_sources": ["google", "yelp"],
+    "reviews_total": 9, "reviews_with_text": 7, "reviews_analyzed": 2, "reviews_pending": 5, "reviews_hidden": 0,
+    "sources": [{"key": "mangrove", "name": "Mangrove Reviews", "status": "izinli", "collect": True, "adapter": True,
+                 "reason": "CC BY 4.0, açık API", "license": "CC BY 4.0", "reviews": 9, "businesses": 2, "scanned": 5,
+                 "last_success": "2026-12-25T12:03:09+00:00"},
+                {"key": "google", "name": "Google Haritalar", "status": "izinsiz", "collect": False, "adapter": False,
+                 "reason": "<script>alert(1)</script>", "license": None, "reviews": 0, "businesses": 0, "scanned": 0,
+                 "last_success": None}],
+    "last_run": {"at": "2026-12-25T12:04:41+00:00", "mode": "full", "requests": 30, "fetched": 100, "matched": 9,
+                 "new": 0, "outside_turkey": 80, "unmatched": 4, "no_location": 7, "rules": {"osm_id": 2, "konum_ad": 7},
+                 "seconds": 92.7, "reviews_per_min": 64.7},
+    "unmatched": [{"name": "Test Mekân", "reason": "yakında aynı adlı işletme yok", "lat": 39.9, "lon": 32.8}],
+    "last_success": "2026-12-25T12:04:41+00:00", "failed_queries": [],
+    "analysis": {"model": "gemma3:4b", "last_success": None},
+}
+FAIL_JOB = [sys.executable, "-c", "import sys; print('hata'); sys.exit(7)"]
+
+
+class TestReviews(NewCase):
+    ollama_up = False
+
+    @classmethod
+    def prepare(cls):
+        con = sqlite3.connect(cls.db)
+        con.execute("UPDATE businesses SET status='yinelenen' WHERE yokla_id='t2'")
+        con.execute("UPDATE businesses SET status='kaynakta_yok' WHERE yokla_id='t3'")
+        con.commit()
+        con.close()
+
+    @classmethod
+    def extras(cls):
+        return {**super().extras(), "ollama_probe": lambda: {"reachable": cls.ollama_up, "version": None},
+                "job_commands": {"reviews": ARGV_JOB, "reviews_full": ARGV_JOB, "reviews_retry": FAIL_JOB,
+                                 "analyze": FAIL_JOB, "export": ARGV_JOB}}
+
+    def path(self):
+        return self.tmp / "reviews" / "summary.json"
+
+    def reviews(self, ollama=False):
+        type(self).ollama_up = ollama
+        self.srv.app._ollama = None  # 10 sn'lik Ollama önbelleğini sıfırla
+        st, d = self.get("/api/reviews")
+        self.assertEqual(st, 200)
+        return d
+
+    def test_1_missing_then_present_then_corrupt(self):
+        d = self.reviews()
+        self.assertEqual((d["available"], d["reason"], d["data"], d["last_job"]), (False, "dosya_yok", None, None))
+        self.assertEqual(Path(d["path"]), self.path())
+        for k in ("full", "resume", "retry", "analyze"):  # özet yokken yalnız "Başlat" etkin
+            self.assertEqual(d["actions"][k], {"enabled": False, "reason": "Henüz yorum taraması yapılmadı"}, k)
+        write_json(self.path(), REVIEW_SUMMARY)
+        d = self.reviews()
+        self.assertEqual((d["available"], d["reason"]), (True, None))
+        self.assertEqual(d["data"], REVIEW_SUMMARY)  # aynen aktarılır; panel sayı eklemez
+        self.assertTrue(d["actions"]["full"]["enabled"])
+        self.assertFalse(d["actions"]["resume"]["enabled"])  # henüz panelden yorum işi başlatılmadı
+        self.path().write_text("{bozuk", encoding="utf-8")
+        d = self.reviews()
+        self.assertEqual((d["available"], d["reason"], d["data"]), (False, "dosya_bozuk", None))
+        self.assertFalse(d["actions"]["retry"]["enabled"])
+        self.path().write_text("[1]", encoding="utf-8")
+        self.assertFalse(self.reviews()["available"])
+        self.path().unlink()
+        st, _h, _raw = self.request("GET", "/api/reviews", host=f"evil.example:{self.port}")
+        self.assertEqual(st, 403)
+
+    def test_2_retry_and_analyze_button_states(self):
+        write_json(self.path(), REVIEW_SUMMARY)
+        d = self.reviews(ollama=False)
+        self.assertEqual(d["actions"]["retry"]["enabled"], False)
+        self.assertIn("başarısız sorgu yok", d["actions"]["retry"]["reason"])
+        self.assertFalse(d["actions"]["analyze"]["enabled"])
+        self.assertIn("Ollama", d["actions"]["analyze"]["reason"])
+        d = self.reviews(ollama=True)
+        self.assertEqual(d["actions"]["analyze"], {"enabled": True, "reason": None})
+        write_json(self.path(), {**REVIEW_SUMMARY, "reviews_pending": 0})
+        d = self.reviews(ollama=True)
+        self.assertEqual(d["actions"]["analyze"], {"enabled": False, "reason": "Analiz bekleyen yorum yok"})
+        write_json(self.path(), {k: v for k, v in REVIEW_SUMMARY.items() if k != "reviews_pending"})
+        self.assertFalse(self.reviews(ollama=True)["actions"]["analyze"]["enabled"])  # sayı yoksa varsayılmaz
+        write_json(self.path(), {**REVIEW_SUMMARY, "failed_queries": [{"at": "2026-12-25T12:01:52+00:00", "error": "x"}]})
+        self.assertEqual(self.reviews()["actions"]["retry"], {"enabled": True, "reason": None})
+        self.path().unlink()
+
+    def test_3_jobs_commands_resume_and_retry_after_failure(self):
+        write_json(self.path(), REVIEW_SUMMARY)
+        st, d = self.post("/api/jobs/start", {"job": "reviews_full"})
+        self.assertEqual(st, 200, d)
+        self.wait_idle()
+        d = self.reviews()
+        self.assertEqual((d["last_job"]["job"], d["last_job"]["failed"], d["last_job"]["resume_job"]),
+                         ("reviews_full", False, "reviews_full"))
+        self.assertTrue(d["actions"]["resume"]["enabled"])
+        self.assertFalse(d["actions"]["retry"]["enabled"])
+        st, d = self.post("/api/jobs/start", {"job": "analyze"})  # analiz hatası "yeniden dene"yi açmaz
+        self.wait_idle()
+        d = self.reviews()
+        self.assertEqual((d["last_job"]["job"], d["last_job"]["failed"]), ("analyze", True))
+        self.assertFalse(d["actions"]["retry"]["enabled"])
+        st, d = self.post("/api/jobs/start", {"job": "reviews_retry"})  # sahte komut 7 koduyla biter
+        self.assertEqual(st, 200, d)
+        self.wait_idle()
+        d = self.reviews()
+        self.assertEqual((d["last_job"]["job"], d["last_job"]["exit_code"], d["last_job"]["failed"]), ("reviews_retry", 7, True))
+        self.assertEqual(d["last_job"]["resume_job"], "reviews_full")  # yeniden denemeden sonra "devam" tam taramayı sürdürür
+        self.assertEqual(d["actions"]["retry"], {"enabled": True, "reason": None})
+        st, d = self.post("/api/jobs/start", {"job": "export"})  # yorum dışı iş son yorum işini değiştirmez
+        self.wait_idle()
+        self.assertEqual(self.reviews()["last_job"]["job"], "reviews_retry")
+        for body in ({"job": "reviews_full", "args": ["--x"]}, {"job": "reviews --full"}, {"job": "reviews_retry", "il": "ankara"}):
+            st, d = self.post("/api/jobs/start", body)
+            self.assertEqual(st, 400, body)
+        st, d = self.post("/api/jobs/start", {"job": "reviews_full"}, origin="http://evil.example")
+        self.assertEqual((st, d["error"]), (403, "origin_reddedildi"))
+        self.path().unlink()
+        cmds = admin_server.default_job_commands(ROOT)
+        self.assertEqual(cmds["reviews"][1:], ["-m", "pipeline.reviews"])
+        self.assertEqual(cmds["reviews_full"][1:], ["-m", "pipeline.reviews", "--full"])
+        self.assertEqual(cmds["reviews_retry"][1:], ["-m", "pipeline.reviews", "--retry"])
+        self.assertEqual(cmds["analyze"][1:], ["-m", "pipeline.analyze"])
+
+    def test_4_review_rate_is_per_minute_and_summary_counts_published(self):
+        con = sqlite3.connect(self.db)
+        now = (datetime.now(timezone.utc) + timedelta(seconds=3)).isoformat()
+        base = {"done": 50, "total": 200, "rate": 12.5, "ok": 50, "failed": 0, "pending": 150, "updated_at": now}
+        try:
+            for stage, unit, eta in (("Yapay zekâ analizi", "min", 720), ("Yorum toplama: mangrove", "min", 720),
+                                     ("OSM keşfi", "s", 12)):
+                con.execute("INSERT OR REPLACE INTO progress VALUES('job.status', ?)", (json.dumps({**base, "stage": stage}),))
+                con.commit()
+                st, d = self.get("/api/jobs")
+                self.assertEqual((d["status"]["rate_unit"], d["status"]["eta_s"]), (unit, eta), stage)
+            con.execute("INSERT OR REPLACE INTO progress VALUES('job.status', '')")
+            con.commit()
+        finally:
+            con.close()
+        st, d = self.get("/api/summary")
+        self.assertEqual((d["total_businesses"], d["published_businesses"]), (6, 4))
+
+    def test_5_page_has_review_centre(self):
+        html = (ROOT / "admin" / "index.html").read_text(encoding="utf-8")
+        for text in ("Yorum Kontrol Merkezi", "Henüz yorum taraması yapılmadı", "Erişim izni bulunmayan işletme",
+                     "izinli kaynaklarda aranamayan", "İzinsiz kaynaklara hiç istek gönderilmez", "Kayıtlı başarısız sorgu yok",
+                     "Yeniden dene", "Tüm yorumları tara (sayfalama)", "Yayınlanan işletme"):
+            self.assertIn(text, html, text)
 
 
 class TestConfig(unittest.TestCase):

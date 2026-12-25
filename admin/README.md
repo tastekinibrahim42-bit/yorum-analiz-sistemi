@@ -18,6 +18,7 @@ Seçenekler: `--port N` (8765 reddedilir), `--db YOL`, `--data-dir YOL` (ya da `
 |---|---|
 | Genel Kontrol Merkezi | Sistem durumu (çalışıyor / boşta / duraklatıldı / panel dışı iş), son başarılı güncelleme, son hata, Ollama erişimi, zamanlayıcı kurulu mu; toplam işletme, toplam yorum, analiz edilen yorum, veri bulunan il ve ilçe, kategori ve kaynak dağılımı, veritabanı boyutu |
 | Veri Yönetimi | Gerçek işlere bağlı düğmeler (aşağıdaki tablo), işletme arama ve düzeltme formu, yedek listesi |
+| Yorum Kontrol Merkezi | Yorum özeti (`data_local/reviews/summary.json`): toplam / taranan / yorum bulunan / bulunamayan / erişim izni bulunmayan işletme, toplanan, analiz edilen ve bekleyen yorum, kaynak tablosu, dakikada yorum, tahmini kalan süre, son başarılı güncelleme, başarısız sorgular, eşleşmeyen yorumlar; Başlat / Tümünü tara / Durdur / Devam et / Yeniden dene / Analiz düğmeleri |
 | Canlı İşlem Takibi | İş seçici, Başlat / Durdur / Devam et, ilerleme yüzdesi, işlenen kayıt, yeni eklenen, güncellenen, saniyede işlenen kayıt, geçen ve tahmini kalan süre, başarısız işlemler, canlı log; duraklatma ve bölge önceliği |
 | Türkiye Veri Kapsamı | Kapsam denetimi sonucu: kaynak kapsamı ve gerçek kapsam (ayrı kutular), kaynaklara göre uygun / aktarılmamış kayıt, il haritası, il ve ilçe tabloları, eksik bölgeler ve kategoriler, yorumu olan / olmayan işletme, resmî istatistik karşılaştırması |
 | İller ve İlçeler, Kategoriler | İl, ilçe ve kategori bazında veritabanı sayıları |
@@ -37,7 +38,11 @@ Komutlar `server.py` içindeki sabit `JOB_ARGS` sözlüğünden gelir. Aynı and
 | Türkiye genelinde yeni işletme topla (Veri Yönetimi) | `discover` | `-m pipeline.run discover` |
 | Seçilen ili güncelle | `discover_il` | `-m pipeline.run discover --il <il-slug>` |
 | Seçilen ilçeyi güncelle | `discover_ilce` | `-m pipeline.run discover --il <il-slug> --ilce <ilce-slug>` |
-| Yeni yorumları topla | `reviews` | `-m pipeline.reviews_mangrove` |
+| Yeni yorumları topla (Veri Yönetimi) · Yorum toplamayı başlat (Yorum Kontrol Merkezi) | `reviews` | `-m pipeline.reviews` |
+| Tüm yorumları tara (sayfalama) | `reviews_full` | `-m pipeline.reviews --full` |
+| Yeniden dene | `reviews_retry` | `-m pipeline.reviews --retry` |
+| Devam et (Yorum Kontrol Merkezi) | son yorum işi | `reviews` → `reviews`, `reviews_full` / `reviews_retry` → `reviews_full`, `analyze` → `analyze` |
+| Durdur (Yorum Kontrol Merkezi) | — | `POST /api/jobs/stop` (yalnız çalışan iş bir yorum işiyse etkin) |
 | Yapay zekâ analizini başlat | `analyze` | `-m pipeline.analyze` |
 | Mükerrer kayıtları kontrol et | `dedupe` | `-m pipeline.dedupe` |
 | Veri yedeği oluştur | `backup` | `-m pipeline.backup` → `data_local/backups/yokla_<UTC>.db` |
@@ -62,6 +67,18 @@ Arama veritabanında salt okunur yapılır (en çok 30 sonuç). Kayıt veritaban
 
 İzinli alanlar ve sınırlar: `name` (150), `address` (300), `phone` (40; rakam, boşluk ve `+ ( ) - . /`), `website` (300; `http://` ya da `https://`), `opening_hours` (300), `category` (manifest'teki anahtarlardan biri). Kontrol karakteri ve satır sonu reddedilir. Ad ve kategori boş olamaz; diğer alanlarda boş değer "bu alanı boş yayınla" anlamına gelir. Modül yoksa form açılır ama kayıt devre dışıdır (HTTP 503 + açıklama). Kayıtlı bir düzeltmeyi tümüyle silme işlemi panelde yoktur.
 
+## Yorum Kontrol Merkezi
+
+Bölüm `data_local/reviews/summary.json` dosyasını (`pipeline.reviews` her toplama/analiz sonunda yazar) ve çalışan işin `job.status` kaydını okur; panel sayı üretmez, eksik alan "veri yok" görünür. `GET /api/reviews` dosyayı `data` alanında aynen aktarır ve şunları ekler: `available`, `reason`, `last_job` (panelden başlatılan son yorum işi), `actions` (düğme durumları ve nedenleri).
+
+- Özet dosyası yoksa "Henüz yorum taraması yapılmadı" yazar ve yalnız "Yorum toplamayı başlat" etkindir.
+- **Yeniden dene** yalnız `failed_queries` boş değilse ya da panelden başlatılan son yorum toplama işi hatayla bittiyse (sıfırdan farklı çıkış kodu ya da sonucu bilinmeyen iş) etkindir.
+- **Yapay zekâ analizini başlat** bu bölümde, `reviews_pending` 0 ise ("Analiz bekleyen yorum yok") ya da Ollama erişilemiyorsa devre dışıdır. Veri Yönetimi'ndeki aynı adlı düğmede bu ek koşullar yoktur; orada hat Ollama kapalıysa bunu loga yazar.
+- **Devam et** panelden başlatılmış son yorum işini aynı kiple yeniden başlatır; iş geçmişinde yorum işi yoksa devre dışıdır.
+- Hız birimi: yorum işlerinde `job.status.rate` dakikada işlenen yorumdur; kalan süre `(total - done) / rate` dakika olarak hesaplanır. Panel dışından başlatılan işte iş adı bilinmediği için birim aşama adından ("yorum" ya da "analiz" geçiyorsa dakika) anlaşılır.
+- İzinsiz kaynaklara (`blocked_sources`) hiç istek gönderilmez; bölümde bu kaynakların adları ve gerekçeleri listelenir.
+- Genel Kontrol Merkezi'ndeki yorum kutuları özet dosyası varsa aynı özetten, yoksa veritabanı alan toplamlarından okunur (hangisi olduğu kutunun altında yazar). "Yayınlanan işletme" kutusu `status` değeri `yinelenen` / `kaynakta_yok` olmayan kayıtları sayar; veritabanı toplamı ikinci satırdadır.
+
 ## Türkiye Veri Kapsamı
 
 Bölüm `data_local/coverage/coverage.json` dosyasını (`pipeline.coverage` üretir) yalnız okur. Dosya yoksa "Henüz kapsam denetimi yapılmadı" yazar; harita ve il tablosu yalnız veritabanındaki işletme sayılarını gösterir. Panel yüzde hesaplamaz: `source_coverage_pct` ve `real_coverage_pct` dosyada ne ise o gösterilir (yüzde birimi, 0-100); `real_coverage_pct` boşsa "Hesaplanamıyor: güvenilir payda yok" ve dosyadaki not yazılır. Kaynakların uygun kayıt sayıları toplanmaz (kaynaklar örtüşür); kaynak kaynak gösterilir.
@@ -84,7 +101,7 @@ Canlı site kontrolü yalnız düğmeyle yapılır: yayındaki `data/metadata/ma
 
 ## Uçlar
 
-GET: `/api/summary`, `/api/provinces`, `/api/districts?il=`, `/api/categories`, `/api/sources`, `/api/missing`, `/api/runs`, `/api/speed`, `/api/queue`, `/api/control`, `/api/progress`, `/api/storage`, `/api/jobs`, `/api/jobs/log?name=&tail=`, `/api/errors`, `/api/git`, `/api/live[?check=1]`, `/api/overview`, `/api/regions`, `/api/backups`, `/api/coverage`, `/api/map`, `/api/business/search?q=&il=`, `/api/business?id=`
+GET: `/api/summary`, `/api/provinces`, `/api/districts?il=`, `/api/categories`, `/api/sources`, `/api/missing`, `/api/runs`, `/api/speed`, `/api/queue`, `/api/control`, `/api/progress`, `/api/storage`, `/api/jobs`, `/api/jobs/log?name=&tail=`, `/api/errors`, `/api/git`, `/api/live[?check=1]`, `/api/overview`, `/api/regions`, `/api/backups`, `/api/coverage`, `/api/reviews`, `/api/map`, `/api/business/search?q=&il=`, `/api/business?id=`
 
 POST: `/api/control/pause`, `/api/control/priority`, `/api/jobs/start` (`{"job"}`; bölge işlerinde `{"job","il"}` ya da `{"job","il","ilce"}`), `/api/jobs/stop`, `/api/publish`, `/api/business/edit` (`{"id","fields"}`)
 
