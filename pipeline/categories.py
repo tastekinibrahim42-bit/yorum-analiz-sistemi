@@ -23,6 +23,11 @@ AMENITY = {
                      "music_school", "prep_school", "training", "childcare"), "egitim"),
     **dict.fromkeys(("events_venue", "conference_centre"), "dugun"), "marketplace": "market",
     **dict.fromkeys(("coworking_space", "post_office"), "ofis"),
+    # 2026-12-25 kapsam denetimi: eşlenmediği için atlanan gerçek işletme türleri (docs/KAPSAM_DENETIMI.md)
+    **dict.fromkeys(("public_bath", "spa"), "guzellik"), "studio": "ofis", "teahouse": "kafe",
+    **dict.fromkeys(("dancing_school", "driver_training"), "egitim"), "dive_centre": "spor",
+    **dict.fromkeys(("arts_centre", "music_venue", "concert_hall", "karaoke_box"), "eglence"),
+    "motorcycle_rental": "oto",
 }
 SHOP = {
     **dict.fromkeys(("supermarket", "convenience", "greengrocer", "grocery", "wholesale", "deli", "spices", "dairy", "seafood", "beverages", "water"), "market"),
@@ -41,6 +46,8 @@ LEISURE = {
     **dict.fromkeys(("fitness_centre", "sports_centre", "sports_hall", "swimming_pool", "dance", "golf_course", "horse_riding", "ice_rink"), "spor"),
     **dict.fromkeys(("water_park", "amusement_arcade", "bowling_alley", "escape_game", "adult_gaming_centre", "trampoline_park", "miniature_golf"), "eglence"),
     "resort": "otel",
+    **dict.fromkeys(("sauna", "turkish_bath"), "guzellik"), **dict.fromkeys(("beach_resort", "marina"), "turistik"),
+    "indoor_play": "eglence",
 }
 HEALTH = {"hospital": "hastane", "dentist": "dis", "pharmacy": "eczane"}
 SKIP = {"vacant", "no", "yes", "government", "diplomatic", "political_party", "religion", "association", "ngo"}

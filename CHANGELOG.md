@@ -1,5 +1,36 @@
 # Değişiklik Günlüğü
 
+## [4.0 — canlı yayın] — 2026-12-25
+
+### Yayın ve otomasyon
+- V4.0 GitHub Pages'te yayında. Yayın artık iş akışıyla yapılır (`.github/workflows/pages.yml`): yalnız `index.html`,
+  `reviews_database.json` ve `data/` siteye gider; `admin/`, `pipeline/`, `tests/` yayınlanmaz.
+- Günlük otomatik güncelleme (`gunluk.yml`, her gün 03:00 TSİ): bulut kipi (`pipeline.run --ci`, `pipeline/hydrate.py`)
+  yayın verisinden veritabanı kurar, yalnız değişeni işler, doğrular, commit eder ve yayınlar. İlk gerçek çalıştırma başarılı.
+- Yerel zamanlayıcı (`scripts/yokla_gunluk.sh`, launchd `com.yokla.guncelle`): yerel yapay zekâ analizi + yayın.
+- Koruma: doğrulama kalırsa ya da işletme sayısı %2'den fazla düşerse `data/` geri alınır, tarihler değişmez.
+### Güncelleme bilgisi
+- `pipeline/status.py`: son başarılı işlem tarihleri ve geçmiş yalnız gerçek `runs` kayıtlarından üretilir
+  (`manifest.updates`, `data/metadata/status.json`, `history.json`). Site ana sayfa, alt bilgi, Hakkında ve işletme
+  detayında Türkiye saatiyle gösterir. Analiz dosyalarına `reviews_updated` ve `analyzed_at` eklendi.
+- Alan doluluk oranları artık koda yazılmaz; `manifest.filled` üzerinden ölçülür.
+### Kapsam denetimi
+- `pipeline/coverage.py` (+ `docs/KAPSAM_DENETIMI.md`, `docs/KAPSAM_RESMI_ISTATISTIK.md`): OSM ve Overture'daki tüm Türkiye
+  kayıtları veritabanıyla karşılaştırılır. Kaynak kapsamı ekleme öncesi %99,93 idi; hattın okumadığı OSM ilişki
+  (çokgen) kayıtları ve eşlenmemiş işletme türleri (hamam, sanat merkezi, marina vb.) eklendi → kaynak kapsamı %100.
+- Overture güven < 0,9 kayıtları (1.142.854) ölçülen teyit oranı düşük olduğu için ALINMADI.
+- Türkiye'nin gerçek işletme kapsamı için güvenilir payda yoktur; yüzde verilmez (yalnız sektörel resmî sayılar raporlanır).
+- Yayınlanan toplam: **521.465** işletme (OSM 209.263, Overture 312.189, elle doğrulanmış 13),
+  81 il, 1.001 ilçe, 29 kategori; 35 gerçek yorum, 32 analiz edilen yorum.
+### Yönetim paneli
+- "YOKLA ADMIN PANEL" (yalnız 127.0.0.1; `YOKLA_ADMIN.command`): kontrol merkezi, veri yönetimi (Türkiye/il/ilçe
+  güncelleme, yorum, analiz, mükerrer, yedek, işletme düzeltme, yayın), canlı işlem takibi, Türkiye Veri Kapsamı (harita).
+- Yeni modüller: `pipeline/backup.py`, `pipeline/overrides.py` (elle düzeltmeler `data/metadata/overrides.json`).
+### Düzeltildi
+- Overture kayıtlarının detay özetinde yanlışlıkla "elle doğrulanmıştır" yazıyordu.
+- İlçesi değişen/boşalan kayıtların eski ilçe dosyası artık kaldırılıyor (kopya kimlik oluşmaz).
+- OSM veri tarihi artık çalıştırma günü değil, indirilen dosyanın kaynak tarihi.
+
 ## [4.0] — 2026-12-22
 
 ### Overture Maps ve Data Center (22.12 akşam)

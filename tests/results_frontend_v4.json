@@ -1,6 +1,6 @@
 {
  "url": "http://127.0.0.1:8811/",
- "tarih": "2026-12-25T10:14:58.421Z",
+ "tarih": "2026-12-25T10:49:38.531Z",
  "toplam": 101,
  "gecti": 101,
  "kaldi": 0,
@@ -9,50 +9,50 @@
    "istek_toplam": 8,
    "istek_kendi": 4,
    "istek_harici": 4,
-   "bayt_kendi": 224198,
+   "bayt_kendi": 224465,
    "bayt_harici": 346526,
    "kendi": [
-    "index.html 200 158976B",
-    "data/metadata/manifest.json 200 2720B",
-    "data/indexes/provinces.json 200 54717B",
+    "index.html 200 159047B",
+    "data/metadata/manifest.json 200 2721B",
+    "data/indexes/provinces.json 200 54912B",
     "reviews_database.json 200 7785B"
    ],
    "harici": [
     "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;40 200 10152B",
     "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.glo 200 287414B",
-    "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4 200 27272B",
-    "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4 200 21688B"
+    "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4 200 21688B",
+    "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4 200 27272B"
    ],
-   "hazir_ms": 631
+   "hazir_ms": 739
   },
   "il_secimi_ms": {
-   "medyan": 35,
-   "en_yavas": 751
+   "medyan": 25,
+   "en_yavas": 451
   },
   "tarama_81_il": {
    "ilce_dosyasi_istegi": 388,
-   "toplam_ilce_dosyasi": 998,
-   "indirilen_MB": 92.82
+   "toplam_ilce_dosyasi": 1001,
+   "indirilen_MB": 93
   },
   "istanbul_arama": {
-   "satir": 129956,
-   "suz_çiçek": 3.8,
+   "satir": 130243,
+   "suz_çiçek": 4,
    "suz_şişli": 4.7,
-   "suz_eczane": 5.6,
-   "suz_a": 0.5,
+   "suz_eczane": 5.4,
+   "suz_a": 0.4,
    "suz_kadıköy kahve": 4.5,
    "uctan_uca_ms": [
-    13.4,
-    15.9,
-    16
+    12.9,
+    14.7,
+    15.5
    ],
-   "yazim_ilk_ms": 89.2,
-   "yazim_sonraki_ms": 21.8,
-   "dizin_kurma_ms": 185.4,
-   "olcek_satir": 454845,
-   "olcek_dizin_kurma_ms": 662.2,
-   "olcek_suz_ms": 13.1,
-   "olcek_yazim_ilk_ms": 256.6
+   "yazim_ilk_ms": 85.1,
+   "yazim_sonraki_ms": 19,
+   "dizin_kurma_ms": 172,
+   "olcek_satir": 455850,
+   "olcek_dizin_kurma_ms": 627.8,
+   "olcek_suz_ms": 12.5,
+   "olcek_yazim_ilk_ms": 241.9
   },
   "analiz_dosyasi": 35,
   "konsol": {
@@ -80,7 +80,7 @@
    "area": "Açılış",
    "name": "Ölçüm: istek sayısı ve bayt (yerel sunucu, sıkıştırmasız)",
    "ok": true,
-   "detail": "toplam 8 istek; kendi 4 istek 218.9 KB; harici 4 istek 338.4 KB; hazır 631 ms"
+   "detail": "toplam 8 istek; kendi 4 istek 219.2 KB; harici 4 istek 338.4 KB; hazır 739 ms"
   },
   {
    "no": 4,
@@ -157,49 +157,49 @@
    "area": "Veri yükleme",
    "name": "Her il için yalnız ilk sayfanın gerektirdiği sınırlı ilçe dosyası (tümü indirilmez)",
    "ok": true,
-   "detail": "{\"ilce_dosyasi_istegi\":388,\"toplam_ilce_dosyasi\":998,\"indirilen_MB\":92.82}; il seçimi medyan 35 ms, en yavaş 751 ms"
+   "detail": "{\"ilce_dosyasi_istegi\":388,\"toplam_ilce_dosyasi\":1001,\"indirilen_MB\":93}; il seçimi medyan 25 ms, en yavaş 451 ms"
   },
   {
    "no": 15,
    "area": "İlçe filtresi",
    "name": "İstanbul / Şişli: sayı dizinle aynı, tüm kartlar o ilçede, ilçe listesi sayılı, yalnız o ilçenin dosyası",
    "ok": true,
-   "detail": "6.157 İşletme (dizin 6157); ilçe seçeneği 40; indirilen: istanbul/sisli.json"
+   "detail": "6.161 İşletme (dizin 6161); ilçe seçeneği 40; indirilen: istanbul/sisli.json"
   },
   {
    "no": 16,
    "area": "İlçe filtresi",
    "name": "Ankara / Çankaya: sayı dizinle aynı, tüm kartlar o ilçede, ilçe listesi sayılı, yalnız o ilçenin dosyası",
    "ok": true,
-   "detail": "13.540 İşletme (dizin 13540); ilçe seçeneği 25; indirilen: önbellekten"
+   "detail": "13.570 İşletme (dizin 13570); ilçe seçeneği 25; indirilen: önbellekten"
   },
   {
    "no": 17,
    "area": "İlçe filtresi",
    "name": "İzmir / Konak: sayı dizinle aynı, tüm kartlar o ilçede, ilçe listesi sayılı, yalnız o ilçenin dosyası",
    "ok": true,
-   "detail": "6.153 İşletme (dizin 6153); ilçe seçeneği 31; indirilen: izmir/konak.json"
+   "detail": "6.172 İşletme (dizin 6172); ilçe seçeneği 31; indirilen: izmir/konak.json"
   },
   {
    "no": 18,
    "area": "İlçe filtresi",
    "name": "Antalya / Muratpaşa: sayı dizinle aynı, tüm kartlar o ilçede, ilçe listesi sayılı, yalnız o ilçenin dosyası",
    "ok": true,
-   "detail": "8.460 İşletme (dizin 8460); ilçe seçeneği 20; indirilen: önbellekten"
+   "detail": "8.473 İşletme (dizin 8473); ilçe seçeneği 20; indirilen: önbellekten"
   },
   {
    "no": 19,
    "area": "İlçe filtresi",
    "name": "Konya / Meram: sayı dizinle aynı, tüm kartlar o ilçede, ilçe listesi sayılı, yalnız o ilçenin dosyası",
    "ok": true,
-   "detail": "1.875 İşletme (dizin 1875); ilçe seçeneği 31; indirilen: konya/meram.json"
+   "detail": "1.882 İşletme (dizin 1882); ilçe seçeneği 31; indirilen: konya/meram.json"
   },
   {
    "no": 20,
    "area": "İlçe filtresi",
    "name": "Yozgat / Sorgun: sayı dizinle aynı, tüm kartlar o ilçede, ilçe listesi sayılı, yalnız o ilçenin dosyası",
    "ok": true,
-   "detail": "186 İşletme (dizin 186); ilçe seçeneği 15; indirilen: önbellekten"
+   "detail": "187 İşletme (dizin 187); ilçe seçeneği 15; indirilen: önbellekten"
   },
   {
    "no": 21,
@@ -255,14 +255,14 @@
    "area": "Arama",
    "name": "ı/I katlama: \"ışık\" = \"ISIK\"; ö/ğ: \"öğrenci yurdu\" = \"ogrenci yurdu\"; ş/İ: \"şişli eczanesi\" = \"SISLI ECZANESI\"",
    "ok": true,
-   "detail": "ışık 292 İşletme / öğrenci yurdu 127 İşletme / şişli eczanesi 171 İşletme"
+   "detail": "ışık 294 İşletme / öğrenci yurdu 127 İşletme / şişli eczanesi 171 İşletme"
   },
   {
    "no": 29,
    "area": "Arama",
    "name": "İstanbul \"şişli\" / \"sisli\" / \"ŞİŞLİ\": ilçe adı tanınır, Şişli işletmeleri listelenir",
    "ok": true,
-   "detail": "6.157 İşletme / 6.157 İşletme / 6.157 İşletme (dizin 6157)"
+   "detail": "6.161 İşletme / 6.161 İşletme / 6.161 İşletme (dizin 6161)"
   },
   {
    "no": 30,
@@ -332,7 +332,7 @@
    "area": "Aynı ad",
    "name": "\"A101\": aynı adlı çok kayıt, her biri ayrı kimlikle",
    "ok": true,
-   "detail": "880 İşletme; ilk sayfada 30 adet \"A101\""
+   "detail": "881 İşletme; ilk sayfada 30 adet \"A101\""
   },
   {
    "no": 40,
@@ -353,14 +353,14 @@
    "area": "Performans",
    "name": "Ölçek denemesi (dizin bellekte ~2,5 kat): süzme < 50 ms, dizin kurma < 1000 ms",
    "ok": true,
-   "detail": "satır 454845; süzme 13.1 ms; dizin kurma 662.2 ms; yazım düzeltme ilk 256.6 ms"
+   "detail": "satır 455850; süzme 12.5 ms; dizin kurma 627.8 ms; yazım düzeltme ilk 241.9 ms"
   },
   {
    "no": 43,
    "area": "Performans",
    "name": "İstanbul araması (süzme medyanı < 50 ms, uçtan uca < 200 ms)",
    "ok": true,
-   "detail": "{\"satir\":129956,\"suz_çiçek\":3.8,\"suz_şişli\":4.7,\"suz_eczane\":5.6,\"suz_a\":0.5,\"suz_kadıköy kahve\":4.5,\"uctan_uca_ms\":[13.4,15.9,16],\"yazim_ilk_ms\":89.2,\"yazim_sonraki_ms\":21.8,\"dizin_kurma_ms\":185.4,\"olcek_satir\":454845,\"olcek_dizin_kurma_ms\":662.2,\"olcek_suz_ms\":13.1,\"olcek_yazim_ilk_ms\":256.6}"
+   "detail": "{\"satir\":130243,\"suz_çiçek\":4,\"suz_şişli\":4.7,\"suz_eczane\":5.4,\"suz_a\":0.4,\"suz_kadıköy kahve\":4.5,\"uctan_uca_ms\":[12.9,14.7,15.5],\"yazim_ilk_ms\":85.1,\"yazim_sonraki_ms\":19,\"dizin_kurma_ms\":172,\"olcek_satir\":455850,\"olcek_dizin_kurma_ms\":627.8,\"olcek_suz_ms\":12.5,\"olcek_yazim_ilk_ms\":241.9}"
   },
   {
    "no": 44,
@@ -584,7 +584,7 @@
    "area": "Proje Hakkında",
    "name": "Sayılar manifest'ten okunur (toplam, il, ilçe, kategori, kaynak dağılımı)",
    "ok": true,
-   "detail": "V4.0 YOKLA SÜRÜMÜ 520.037 İŞLETME KAYDI 81 İL 998 İLÇE 29 KATEGORİ 35 YORUMU OLAN İŞLETME 35 ERİŞİLEN YORUM 32 ANALİZ EDİLEN YORUM 22.12.2026 KAYNAK VERİ TARİHİ 22.12.2026 16:32 SON VERİ GÜNCELLEME (T"
+   "detail": "V4.0 YOKLA SÜRÜMÜ 521.465 İŞLETME KAYDI 81 İL 1.001 İLÇE 29 KATEGORİ 35 YORUMU OLAN İŞLETME 35 ERİŞİLEN YORUM 32 ANALİZ EDİLEN YORUM 24.12.2026 KAYNAK VERİ TARİHİ 25.12.2026 13:45 SON VERİ GÜNCELLEME "
   },
   {
    "no": 76,
@@ -654,7 +654,7 @@
    "area": "Ağ hatası",
    "name": "\"Yeniden dene\" sonrası liste yüklenir",
    "ok": true,
-   "detail": "2.595 İşletme"
+   "detail": "2.602 İşletme"
   },
   {
    "no": 86,
@@ -675,7 +675,7 @@
    "area": "Eski akış",
    "name": "reviews_database.json bozuksa site çalışır; eski kayıtlar ilçe dosyasından yine listelenir",
    "ok": true,
-   "detail": "969 İşletme "
+   "detail": "979 İşletme "
   },
   {
    "no": 89,

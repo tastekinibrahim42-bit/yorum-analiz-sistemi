@@ -140,7 +140,9 @@ def run(pbf, only_il=None, only_ilce=None):
         r.append(hashlib.sha1(json.dumps(r, ensure_ascii=False).encode()).hexdigest()[:16])
         keep.append(r)
     t_loc = time.time() - t0 - t_read
-    where, args = "source='osm'", []
+    # İlişki (çokgen alan, osm-r…) kayıtlarını pipeline.coverage --fill ekler; bu hat ilişki okumadığından
+    # onları "kaynakta_yok" diye işaretlememesi için kapsam dışında tutulur.
+    where, args = "source='osm' AND source_id NOT LIKE 'r%'", []
     if only_il:
         keep = [r for r in keep if slug(r[5]) == only_il and (not only_ilce or slug(r[6] or "") == only_ilce)]
         names = {r[0]: r[0] for r in con.execute("SELECT DISTINCT il FROM businesses WHERE il IS NOT NULL")}

@@ -982,6 +982,7 @@
       el.textContent = [`YOKLA V${manifest.version || '4.0'}`, `${nf(t.businesses)} kayıtlı işletme`,
         `${nf(t.provinces ?? provinces.length)} il${t.districts !== null ? ', ' + nf(t.districts) + ' ilçe' : ''}`,
         t.reviews_accessed !== null ? `${nf(t.reviews_accessed)} gerçek yorum` : '', t.reviews_analyzed !== null ? `${nf(t.reviews_analyzed)} analiz edilen yorum` : '',
+        dataDateText() ? `Kaynak veri tarihi: ${dataDateText()}` : '',
         `Son veri güncelleme: ${fmtDT(lastUpdateISO()) ? fmtDT(lastUpdateISO()) + ' (TSİ)' : 'kayıtlı değil'}`].filter(Boolean).join(' · ');
     }
 
