@@ -12,6 +12,10 @@
 ## Yayınlanan statik veri: `data/` (GitHub Pages)
 - `data/metadata/manifest.json`:
   `{version, generated_at, totals:{businesses,provinces,districts}, sources:[{key,name,license,attribution,url,snapshot}], categories:[{key,label}]}`
+  Ek alanlar: `updates:{businesses,reviews,analysis}` (son BAŞARILI işlem zamanları, ISO-UTC; `pipeline/status.py` üretir),
+  `filled:{address,phone,website,opening_hours}` (dolu alan sayıları), `totals.reviews_accessed/reviews_analyzed`.
+- `data/metadata/status.json`, `data/metadata/history.json`: güncelleme durumu ve geçmişi (bkz. `docs/OTOMASYON.md`).
+- `data/metadata/overrides.json` (varsa): yöneticinin elle düzeltmeleri `{id:{fields,edited_at}}`; dışa aktarmada satıra uygulanır.
 - `data/indexes/provinces.json`:
   `[{slug,name,plate,count,districts:[{slug,name,count}]}]` (81 il, alfabetik)
 - `data/provinces/<il-slug>/<ilce-slug>.json` (sütunlu, küçük boyut):
@@ -20,7 +24,7 @@
 - `data/provinces/<il-slug>/_search.json` (il içi arama; ilçe dosyaları ihtiyaç halinde):
   `{il, ilceler:[slug...], ilce_adlari:[...], cats:[key...], cols:["id","name","ilce_i","cat_i"], rows:[[...]]}`
 - `data/analysis/<il-slug>/<id>.json` (yalnız gerçek yorumu analiz edilmiş işletmeler):
-  `{id, analyzed, accessed, total, model, generated_at, sentiment:{pos,neg,neu}, likes:[{title,count,review_ids}], complaints:[...]}`
+  `{id, analyzed, accessed, total, model, generated_at, reviews_updated, analyzed_at, sentiment:{pos,neg,neu}, likes:[{title,count,review_ids}], complaints:[...]}`
 
 ## Kurallar
 - slug: Türkçe harfler ASCII'ye (ç→c, ğ→g, ı→i, İ→i, ö→o, ş→s, ü→u), küçük harf, harf/rakam dışı → `-`.

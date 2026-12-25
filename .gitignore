@@ -7,5 +7,5 @@ node_modules/
 .cache/
 .venv/
 data_local/
-admin/
-tests/test_admin.py
+rapor.md
+_site/

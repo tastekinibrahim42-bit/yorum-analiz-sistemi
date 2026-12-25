@@ -1,0 +1,51 @@
+name: Web sitesini yayınla
+
+# Yalnız kullanıcı sitesinin dosyaları yayınlanır (index.html + data/). Yönetim paneli, veri hattı ve testler
+# depoda durur ama GitHub Pages'e KOPYALANMAZ; herkese açık sitede yönetim yetkisi bulunmaz.
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'data/**', 'reviews_database.json', '.github/workflows/pages.yml']
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Yayın öncesi doğrulama (kalırsa eski site yayında kalır)
+        run: python validate.py
+      - name: Site klasörü
+        run: |
+          mkdir _site
+          cp index.html reviews_database.json _site/
+          cp -R data _site/data
+          touch _site/.nojekyll
+          test ! -e _site/admin
+          du -sh _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -125,6 +125,10 @@ def export(model):
                            "LEFT JOIN review_analysis a ON a.text_hash=r.text_hash AND a.model=? WHERE r.yokla_id=? "
                            "ORDER BY r.created_at DESC", (model, yid)).fetchall()
         analyzed, conflicts = 0, 0
+        # Bu işletmenin yorumlarının son başarılı çekilme ve analiz zamanı (gerçek kayıtlardan)
+        fetched = con.execute("SELECT MAX(fetched_at) FROM reviews WHERE yokla_id=?", (yid,)).fetchone()[0]
+        analyzed_at = con.execute("SELECT MAX(a.created_at) FROM reviews r JOIN review_analysis a ON a.text_hash=r.text_hash "
+                                  "AND a.model=? WHERE r.yokla_id=? AND NOT a.flagged", (model, yid)).fetchone()[0]
         for i, (rid, rating, text, author, created, url, result, flagged) in enumerate(rows):
             revs.append({"i": i, "rating": rating, "text": text, "author": author, "date": created, "url": url})
             c = rating_class(rating)
@@ -146,12 +150,18 @@ def export(model):
                             "quotes": v["quotes"][:3]} for (k, d), v in topics.items() if d == duygu),
                           key=lambda x: -x["count"])
         obj = {"id": yid, "accessed": len(rows), "analyzed": analyzed, "total": total, "model": model if analyzed else None,
-               "generated_at": now, "source": "Mangrove Reviews", "license": "CC BY 4.0",
+               "generated_at": now, "reviews_updated": fetched, "analyzed_at": analyzed_at if analyzed else None,
+               "source": "Mangrove Reviews", "license": "CC BY 4.0",
                "source_url": "https://mangrove.reviews", "sentiment": sent, "excluded_conflicts": conflicts,
                "sentiment_basis": "yorumcuların verdiği puan (0-100): ≥70 olumlu, ≤40 olumsuz, arası nötr",
                "likes": pick("olumlu"), "complaints": pick("olumsuz"), "neutral": pick("notr"), "reviews": revs}
         p = DATA_DIR / "analysis" / slug(il) / f"{yid}.json"
         p.parent.mkdir(parents=True, exist_ok=True)
+        if p.exists():  # içerik aynıysa dosyaya dokunma (gereksiz git farkı olmasın)
+            old = json.loads(p.read_text(encoding="utf-8"))
+            if {k: v for k, v in old.items() if k != "generated_at"} == {k: v for k, v in obj.items() if k != "generated_at"}:
+                n += 1
+                continue
         p.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         n += 1
         tot_c += conflicts

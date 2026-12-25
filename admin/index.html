@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YOKLA ADMIN PANEL</title>
+<style>
+:root{--navy:#0f2747;--navy2:#17365f;--bg:#f3f5f8;--card:#fff;--line:#d9dfe7;--text:#17212e;--muted:#5a6878;--accent:#1d4f91;--bar:#2f6bbf;--warn:#a4550a;--bad:#b42318;--ok:#17734a}
+*{box-sizing:border-box}
+html{scroll-padding-top:104px}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.top{position:sticky;top:0;z-index:5}
+header{background:var(--navy);color:#fff;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.brand{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+h1{font-size:17px;margin:0;letter-spacing:.04em;font-weight:700}
+.sub{color:#c3cfdf;font-size:12px}
+.local{border:1px solid #7f95b3;color:#e6edf6;border-radius:4px;padding:2px 8px;font-size:12px;font-weight:600;white-space:nowrap}
+header .row{color:#d5deea}
+header button{background:transparent;color:#fff;border-color:#7f95b3}
+header button:hover:not(:disabled){background:var(--navy2)}
+nav{background:var(--navy2);display:flex;gap:2px;overflow-x:auto;padding:0 14px}
+nav a{color:#dbe4f0;text-decoration:none;padding:8px 10px;font-size:13px;white-space:nowrap;border-bottom:2px solid transparent}
+nav a:hover,nav a:focus-visible{color:#fff;border-bottom-color:#fff;outline:none}
+h2{font-size:16px;margin:0 0 12px;color:var(--navy)}
+h3{font-size:13px;margin:16px 0 6px;color:var(--muted);font-weight:600}
+main{max-width:1320px;margin:0 auto;padding:16px 20px 48px;display:grid;gap:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px 18px;min-width:0}
+.grid2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+.grid2>div{min-width:0}
+.tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.tile{border:1px solid var(--line);border-left:3px solid var(--navy);border-radius:4px;padding:10px 12px;min-width:0}
+.tile .v{font-size:21px;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tile .v.s{font-size:15px}
+.tile .l{color:var(--muted);font-size:12px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap;background:#f7f9fb}
+.scroll th{position:sticky;top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th.sort{cursor:pointer;user-select:none}
+th.sort:hover{color:var(--text)}
+tr.click{cursor:pointer}
+tr.click:hover td,tr.sel td{background:#ebf1f9}
+.scroll{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:4px}
+.scroll table th,.scroll table td{border-bottom:1px solid #e9edf2}
+.barcell{width:34%;min-width:80px}
+.bar{height:10px;background:var(--bar);border-radius:2px;min-width:1px}
+.bar.warn{background:#c98a2e}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;word-break:break-all}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input[type=text]{font:inherit;padding:6px 10px;border:1px solid #aeb9c6;border-radius:4px;background:#fff;color:var(--text)}
+input[type=text]{min-width:0}
+select{max-width:100%;min-width:0}
+button{cursor:pointer}
+button:hover:not(:disabled){background:#eef1f5}
+button:disabled{opacity:.5;cursor:default}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover:not(:disabled){background:#173f75}
+button.danger{background:#fff;border-color:var(--bad);color:var(--bad)}
+button.danger:hover:not(:disabled){background:#fdf1ef}
+button.link{border:0;background:none;color:var(--accent);padding:0;text-decoration:underline}
+.badge{display:inline-block;padding:1px 8px;border-radius:3px;font-size:12px;font-weight:600;border:1px solid}
+.badge.ok{color:var(--ok);border-color:var(--ok)}
+.badge.warn{color:var(--warn);border-color:var(--warn)}
+.badge.bad{color:var(--bad);border-color:var(--bad)}
+.badge.off{color:var(--muted);border-color:var(--line)}
+.msg{font-size:13px;min-height:18px}
+.msg.err{color:var(--bad)}
+.msg.good{color:var(--ok)}
+.msg.warn{color:var(--warn)}
+.empty{color:var(--muted);padding:10px 0}
+ol.prio{margin:6px 0;padding-left:22px}
+ol.prio li{margin:3px 0}
+ol.prio button{padding:0 7px;margin-left:6px;font-size:12px}
+.note{white-space:normal;max-width:360px}
+.mt{margin-top:16px}.mb{margin-bottom:8px}.mt8{margin-top:8px}
+.grow{flex:1 1 220px}
+#banner{display:none;border-color:var(--warn);color:var(--warn)}
+.progress{height:22px;background:#e6ebf1;border:1px solid var(--line);border-radius:3px;overflow:hidden;position:relative;margin:10px 0 4px}
+.progress>div{height:100%;background:var(--bar);width:0}
+.progress>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--text)}
+pre.log{margin:0;background:#0d1b2e;color:#dce5f0;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;padding:10px 12px;border-radius:4px;height:260px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+pre.out{margin:4px 0 0;background:#f4f6f9;border:1px solid var(--line);font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;padding:8px;border-radius:4px;max-height:180px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.confirm{border:1px solid var(--line);border-radius:4px;padding:12px;background:#f9fafc;display:grid;gap:8px}
+.confirm label{display:flex;gap:8px;align-items:flex-start}
+.hide{display:none}
+.acts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.act{border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.act h4{margin:0;font-size:14px;color:var(--navy)}
+.act p{margin:0;font-size:12.5px;color:var(--muted);flex:1 1 auto}
+.act .cmd{color:var(--muted);min-height:16px}
+.act .why{font-size:12px;color:var(--warn);min-height:16px}
+.act select{width:100%}
+.form{display:grid;gap:8px 12px;grid-template-columns:150px minmax(0,1fr);align-items:start;max-width:760px}
+.form label{padding-top:7px;font-size:13px;color:var(--muted)}
+.form input[type=text],.form select{width:100%}
+.form .cur{font-size:12px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.box{border:1px solid var(--line);border-radius:6px;padding:14px;background:#f9fafc}
+.kpi{border:1px solid var(--line);border-left:3px solid var(--navy);border-radius:6px;padding:14px 16px;min-width:0}
+.kpi .big{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--navy);overflow-wrap:anywhere}
+.kpi .big.na{font-size:17px;color:var(--muted)}
+.kpi .t{font-weight:600;font-size:13px;color:var(--muted)}
+.mapwrap{position:relative;border:1px solid var(--line);border-radius:6px;padding:10px;background:#fbfcfd}
+svg.map{display:block;width:100%;height:auto}
+svg.map path{stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke;cursor:pointer;fill:#e9edf2}
+svg.map path.nodata{stroke:#b8c2ce;stroke-dasharray:3 2}
+svg.map path.low{stroke:#b3540a;stroke-width:2.5}
+svg.map path.sel{stroke:#111;stroke-width:2.5}
+svg.map path:hover{opacity:.82}
+#mapTip{position:absolute;z-index:3;pointer-events:none;background:#fff;border:1px solid #aeb9c6;border-radius:4px;padding:8px 10px;font-size:12px;box-shadow:0 2px 8px rgba(15,39,71,.18);max-width:240px;display:none}
+#mapTip strong{display:block;font-size:13px;margin-bottom:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;margin-top:10px;align-items:center}
+.sw{display:inline-block;width:14px;height:14px;border-radius:2px;vertical-align:-2px;margin-right:5px;border:1px solid #c5ced9;background:#e9edf2}
+.sw.low{background:#fff;border:2.5px solid #b3540a}
+.sw.nodata{border:1px dashed #8b97a6}
+.seg{display:inline-flex;flex-wrap:wrap}
+.seg button{border-radius:0;margin-left:-1px}
+.seg button:first-child{border-radius:4px 0 0 4px;margin-left:0}
+.seg button:last-child{border-radius:0 4px 4px 0}
+.seg button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+a.ext{color:var(--accent)}
+.why{font-size:12px;color:var(--warn)}
+.wrap{overflow-wrap:anywhere}
+@media (max-width:640px){.form{grid-template-columns:1fr}.form label{padding-top:0}header{padding:10px 12px}main{padding:12px 10px 40px}section{padding:12px}html{scroll-padding-top:150px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="top">
+<header>
+  <div class="brand">
+    <h1>YOKLA ADMIN PANEL</h1>
+    <span class="sub">Veri toplama, kapsam denetimi, analiz ve yayın yönetimi</span>
+    <span class="local" title="Sunucu yalnız 127.0.0.1 adresine bağlanır; ağdaki başka cihazlar erişemez.">Yalnız bu bilgisayar</span>
+  </div>
+  <div class="row small">
+    <span id="status">Yükleniyor</span>
+    <label><input type="checkbox" id="auto" checked> 15 sn'de bir yenile</label>
+    <button id="refresh" type="button">Yenile</button>
+  </div>
+</header>
+<nav aria-label="Bölümler">
+  <a href="#genel">Kontrol Merkezi</a><a href="#veri">Veri Yönetimi</a><a href="#is">Canlı İşlem</a><a href="#kapsam">Türkiye Veri Kapsamı</a><a href="#bolge">İller ve İlçeler</a><a href="#kategori">Kategoriler</a><a href="#kalite">Veri Kalitesi</a><a href="#gecmis">İşlem Geçmişi</a><a href="#hatalar">Hata Kayıtları</a><a href="#yayin">Yayın</a><a href="#depolama">Depolama</a>
+</nav>
+</div>
+<main>
+  <section id="banner"></section>
+
+  <section id="genel">
+    <h2>Genel Kontrol Merkezi</h2>
+    <div class="tiles" id="sysTiles"></div>
+    <div class="small muted mt8 mb wrap" id="sysNote"></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="small muted mt8">Sayılar yerel veritabanından okunur. Erişilen yorum ve analiz edilen yorum, işletme kayıtlarındaki <span class="mono">reviews_accessed</span> ve <span class="mono">reviews_analyzed</span> alanlarının toplamıdır; değer yoksa "—" gösterilir.</div>
+    <div class="grid2">
+      <div>
+        <h3>Son başarılı güncellemeler</h3>
+        <table id="tblUpdates"></table>
+        <div class="small muted mt8">Tarihler hattın yazdığı durum dosyalarından okunur ve Türkiye saatiyle gösterilir. Kayıt yoksa "veri yok" yazar.</div>
+        <h3>Kaynak dağılımı</h3>
+        <div class="scroll"><table id="tblSrc"></table></div>
+      </div>
+      <div>
+        <h3>Kategori dağılımı (ilk 10; tümü Kategoriler bölümünde)</h3>
+        <div class="scroll"><table id="tblCatTop"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="veri">
+    <h2>Veri Yönetimi</h2>
+    <div class="small muted mb">Her düğme aşağıda yazan gerçek komutu başlatır ve ilerleme "Canlı İşlem Takibi" bölümünde izlenir. Aynı anda tek iş çalışır. Modülü ya da seçeneği henüz bulunmayan işlerin düğmesi devre dışıdır ve nedeni yazılır.</div>
+    <div class="msg mb" id="veriMsg" role="status"></div>
+    <div class="acts">
+      <div class="act">
+        <h4>Türkiye genelinde yeni işletme topla</h4>
+        <p>OpenStreetMap Türkiye verisini okur, yeni işletmeleri ekler, değişenleri günceller ve yineleme denetimi yapar.</p>
+        <div class="cmd mono" data-cmd="discover"></div>
+        <div class="why" data-why="discover"></div>
+        <div><button type="button" class="primary" data-job="discover">İşletme toplamayı başlat</button></div>
+      </div>
+      <div class="act">
+        <h4>Seçilen ili güncelle</h4>
+        <p>Yalnız seçilen ilin işletmelerini yeniden toplar. İl listesi yayınlanan il dizininden gelir.</p>
+        <select id="selIl" aria-label="Güncellenecek il"></select>
+        <div class="cmd mono" data-cmd="discover_il"></div>
+        <div class="why" data-why="discover_il"></div>
+        <div><button type="button" class="primary" data-job="discover_il">İli güncelle</button></div>
+      </div>
+      <div class="act">
+        <h4>Seçilen ilçeyi güncelle</h4>
+        <p>Yalnız seçilen ilçenin işletmelerini yeniden toplar.</p>
+        <select id="selIl2" aria-label="İlçenin bulunduğu il"></select>
+        <select id="selIlce" aria-label="Güncellenecek ilçe"></select>
+        <div class="cmd mono" data-cmd="discover_ilce"></div>
+        <div class="why" data-why="discover_ilce"></div>
+        <div><button type="button" class="primary" data-job="discover_ilce">İlçeyi güncelle</button></div>
+      </div>
+      <div class="act">
+        <h4>Yeni yorumları topla</h4>
+        <p>İzinli açık kaynaktan (Mangrove Reviews, CC BY 4.0) yeni yorumları alır.</p>
+        <div class="cmd mono" data-cmd="reviews"></div>
+        <div class="why" data-why="reviews"></div>
+        <div><button type="button" class="primary" data-job="reviews">Yorum toplamayı başlat</button></div>
+      </div>
+      <div class="act">
+        <h4>Yapay zekâ analizini başlat</h4>
+        <p>Toplanan yorumları yerel modelle (Ollama) analiz eder. Ollama kapalıysa hat bunu loga yazar ve analiz yapılmaz.</p>
+        <div class="cmd mono" data-cmd="analyze"></div>
+        <div class="why" data-why="analyze"></div>
+        <div><button type="button" class="primary" data-job="analyze">Analizi başlat</button></div>
+      </div>
+      <div class="act">
+        <h4>Mükerrer kayıtları kontrol et</h4>
+        <p>Yinelenen işletme kayıtlarını ayıklar; belirsiz eşleşmeleri inceleme kuyruğuna yazar.</p>
+        <div class="cmd mono" data-cmd="dedupe"></div>
+        <div class="why" data-why="dedupe"></div>
+        <div><button type="button" class="primary" data-job="dedupe">Mükerrer denetimini başlat</button></div>
+      </div>
+      <div class="act">
+        <h4>Veri yedeği oluştur</h4>
+        <p>Yerel veritabanının tutarlı bir kopyasını yedek klasörüne yazar. Eski yedekler silinmez.</p>
+        <div class="cmd mono" data-cmd="backup"></div>
+        <div class="why" data-why="backup"></div>
+        <div><button type="button" class="primary" data-job="backup">Yedek oluştur</button></div>
+      </div>
+      <div class="act">
+        <h4>Web sitesini güncelle</h4>
+        <p>Yayın dosyalarını (<span class="mono">data/</span>) veritabanından yeniden üretir. Değişiklik siteye, ardından yapılan GitHub yayınıyla yansır.</p>
+        <div class="cmd mono" data-cmd="export"></div>
+        <div class="why" data-why="export"></div>
+        <div><button type="button" class="primary" data-job="export">Site verisini yeniden üret</button></div>
+      </div>
+      <div class="act">
+        <h4>GitHub'a veri yükle</h4>
+        <p>Doğrulamalı yayın akışını açar: <span class="mono">validate.py</span> geçmeden hiçbir şey gönderilmez; onay kutusu ve YAYINLA yazımı gerekir.</p>
+        <div class="cmd mono">git add data reviews_database.json · commit · push origin main</div>
+        <div class="why" id="pubWhy"></div>
+        <div><button type="button" id="gotoPub">Yayın adımına git</button></div>
+      </div>
+      <div class="act">
+        <h4>İşletme bilgilerini düzenle</h4>
+        <p>Bir işletmeyi arayıp ad, adres, telefon, web sitesi, çalışma saati ve kategori düzeltmesi kaydeder. Düzeltmeler kaynak yeniden okunsa da korunur.</p>
+        <div class="cmd mono">pipeline.overrides.set_override → data/metadata/overrides.json</div>
+        <div class="why"></div>
+        <div><button type="button" id="gotoEdit">İşletme ara ve düzenle</button></div>
+      </div>
+    </div>
+
+    <h3 id="duzenle">İşletme bilgilerini düzenle</h3>
+    <div class="row mb">
+      <input type="text" id="bizQ" class="grow" maxlength="80" placeholder="İşletme adı ya da YOKLA kimliği (en az 2 karakter)" aria-label="İşletme ara">
+      <select id="bizIl" aria-label="İl süzgeci"></select>
+      <button type="button" id="bizSearch">Ara</button>
+    </div>
+    <div class="msg" id="bizMsg" role="status"></div>
+    <div class="scroll"><table id="tblBiz"></table></div>
+    <div class="box mt hide" id="bizForm">
+      <div class="mb"><strong id="bizTitle"></strong> <span class="mono muted" id="bizId"></span></div>
+      <div class="small muted mb" id="bizMeta"></div>
+      <div class="form">
+        <label for="bf_name">Ad</label><div><input type="text" id="bf_name" maxlength="150"><div class="cur" id="bc_name"></div></div>
+        <label for="bf_address">Adres</label><div><input type="text" id="bf_address" maxlength="300"><div class="cur" id="bc_address"></div></div>
+        <label for="bf_phone">Telefon</label><div><input type="text" id="bf_phone" maxlength="40"><div class="cur" id="bc_phone"></div></div>
+        <label for="bf_website">Web sitesi</label><div><input type="text" id="bf_website" maxlength="300" placeholder="http(s) ile başlayan adres"><div class="cur" id="bc_website"></div></div>
+        <label for="bf_opening_hours">Çalışma saatleri</label><div><input type="text" id="bf_opening_hours" maxlength="300"><div class="cur" id="bc_opening_hours"></div></div>
+        <label for="bf_category">Kategori</label><div><select id="bf_category"></select><div class="cur" id="bc_category"></div></div>
+      </div>
+      <div class="row mt8">
+        <button type="button" class="primary" id="bizSave">Düzeltmeyi kaydet</button>
+        <button type="button" id="bizCancel">Vazgeç</button>
+      </div>
+      <div class="msg mt8" id="bizSaveMsg" role="status"></div>
+      <div class="small muted">Yalnız değiştirdiğiniz alanlar kaydedilir. Ad ve kategori boş bırakılamaz; diğer alanları boşaltmak o alanın boş yayınlanması demektir. Kayıt veritabanını değiştirmez; düzeltme dışa aktarmada uygulanır ve yayından sonra sitede görünür.</div>
+    </div>
+
+    <h3>Yedekler</h3>
+    <div class="scroll"><table id="tblBackups"></table></div>
+    <div class="small muted mt8 mono" id="bakDir"></div>
+  </section>
+
+  <section id="is">
+    <h2>Canlı İşlem Takibi</h2>
+    <div class="row">
+      <span id="jobState" class="badge off">—</span>
+      <span id="jobInfo" class="small muted"></span>
+    </div>
+    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="jobBarWrap"><div id="jobBar"></div><span id="jobPct">—</span></div>
+    <div class="tiles mt8" id="jobTiles"></div>
+    <div class="small muted mt8" id="jobStale"></div>
+    <div class="row mt">
+      <select id="jobSelect" aria-label="Başlatılacak iş" class="grow"></select>
+      <button id="jobStart" type="button" class="primary">Başlat</button>
+      <button id="jobStop" type="button" class="danger">Durdur</button>
+      <button id="jobResume" type="button">Devam et</button>
+    </div>
+    <div class="msg mt8" id="jobMsg" role="status"></div>
+    <div class="small muted">Aynı anda tek iş çalışır. "Durdur" yalnız bu panelin başlattığı sürece SIGTERM gönderir. "Devam et" son işi yeniden başlatır: hat artımlı çalışır, daha önce işlenmiş kayıtlar yeniden işlenmez. İlerleme değerleri hattın yazdığı <span class="mono">job.status</span> kaydından okunur; kayıt yoksa gösterilmez. Tahmini kalan süre yalnız hat toplam kayıt sayısını ve hızı yazdığında hesaplanır.</div>
+    <h3 id="logTitle">İş çıktısı</h3>
+    <pre class="log" id="jobLog" tabindex="0"></pre>
+    <h3>Hat denetimleri</h3>
+    <div class="row">
+      <span>Veri toplama:</span> <span id="pauseState" class="badge off">—</span>
+      <button id="btnPause" type="button">Duraklat</button>
+      <button id="btnResume" type="button">Duraklatmayı kaldır</button>
+    </div>
+    <div class="small muted mt8">Bölge önceliği (sıra önemlidir)</div>
+    <ol class="prio" id="prioList"></ol>
+    <div class="row">
+      <select id="prioSelect" aria-label="Öncelik listesine eklenecek il"></select>
+      <button id="prioAdd" type="button">Ekle</button>
+      <button id="prioSave" type="button">Önceliği kaydet</button>
+      <button id="prioReset" type="button">Kayıtlı listeye dön</button>
+    </div>
+    <div class="msg" id="ctlMsg" role="status"></div>
+    <div class="small muted">Bu denetimler yalnız <span class="mono">progress</span> tablosundaki <span class="mono">control.paused</span> ve <span class="mono">control.priority</span> anahtarlarını yazar. Duraklatma açıkken <span class="mono">pipeline.run</span> işleri başlamaz.</div>
+  </section>
+
+  <section id="kapsam">
+    <h2>Türkiye Veri Kapsamı</h2>
+    <div class="row mb">
+      <span>Son kapsam denetimi: <strong id="covDate">—</strong></span>
+      <button type="button" class="primary" data-job="coverage">Kapsam denetimini başlat</button>
+      <button type="button" data-job="coverage_fill">Eksik verileri tamamla</button>
+    </div>
+    <div class="why small" data-why="coverage"></div>
+    <div class="why small" data-why="coverage_fill"></div>
+    <div class="msg warn mb" id="covEmpty"></div>
+    <div class="grid2">
+      <div class="kpi">
+        <div class="t">Kaynak kapsamı (doğrulanabilir)</div>
+        <div class="big" id="covSrcPct">—</div>
+        <div class="small muted" id="covSrcNote">Açık kaynaklardaki (OpenStreetMap, Overture Maps) uygun kayıtların ne kadarının veritabanında olduğu.</div>
+      </div>
+      <div class="kpi">
+        <div class="t">Türkiye'nin gerçek işletme kapsamı</div>
+        <div class="big" id="covRealPct">—</div>
+        <div class="small muted" id="covRealNote">Türkiye'deki tüm işletmelere oran. Güvenilir bir toplam işletme sayısı yoksa hesaplanmaz.</div>
+      </div>
+    </div>
+    <div class="tiles mt" id="covTiles"></div>
+    <h3>Kaynaklara göre: uygun kayıt ve aktarılmamış işletme</h3>
+    <div class="scroll"><table id="tblCovSrc"></table></div>
+
+    <h3>Türkiye haritası: il bazında veri yoğunluğu</h3>
+    <div class="row mb">
+      <div class="seg" role="group" aria-label="Haritada gösterilen ölçü">
+        <button type="button" data-metric="count">İşletme sayısı</button>
+        <button type="button" data-metric="per_1000">1000 kişi başına</button>
+        <button type="button" data-metric="pct">Kaynak kapsamı %</button>
+      </div>
+      <span class="small muted" id="mapMetricNote"></span>
+    </div>
+    <div class="mapwrap" id="mapWrap">
+      <svg class="map" id="trMap" role="img" aria-label="İl bazında veri yoğunluğu haritası"></svg>
+      <div id="mapTip"></div>
+      <div class="legend" id="mapLegend"></div>
+    </div>
+    <div class="small muted mt8 wrap" id="mapInfo"></div>
+    <div class="small muted" id="mapAttr"></div>
+
+    <div class="grid2 mt">
+      <div>
+        <h3>İl bazında</h3>
+        <div class="scroll"><table id="tblCovProv"></table></div>
+        <div class="small muted mt8">Haritada ya da tabloda bir ile tıklayınca ilçeleri açılır. Yüzdeler kapsam denetimi dosyasından okunur; panel yüzde hesaplamaz.</div>
+      </div>
+      <div>
+        <h3 id="covDistTitle">İlçe bazında</h3>
+        <div class="scroll"><table id="tblCovDist"></table></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div>
+        <h3>Eksik bölgeler</h3>
+        <div class="scroll"><table id="tblCovMissReg"></table></div>
+      </div>
+      <div>
+        <h3>Eksik kategoriler</h3>
+        <div class="scroll"><table id="tblCovMissCat"></table></div>
+      </div>
+    </div>
+    <h3>Kategori bazında kapsam</h3>
+    <div class="scroll"><table id="tblCovCat"></table></div>
+    <h3>Resmî istatistiklerle karşılaştırma</h3>
+    <div class="scroll"><table id="tblCovRef"></table></div>
+    <div class="small muted mt8">Resmî rakamların tarihi, sektörü ve işletme tanımı YOKLA kayıtlarından farklı olabilir. "Karşılaştırılabilir" sütunu hayır ise rakam yalnız bilgi içindir; kapsam yüzdesine çevrilmez.</div>
+    <h3>Eksik veri tamamlama</h3>
+    <div class="small wrap" id="covFill">—</div>
+  </section>
+
+  <section id="bolge">
+    <h2>İller ve İlçeler</h2>
+    <div class="grid2">
+      <div>
+        <div class="scroll"><table id="tblProv"></table></div>
+        <div class="small muted mt8">Bir ile tıklayınca ilçe dağılımı açılır. Sütun başlığına tıklayarak sıralayın.</div>
+      </div>
+      <div>
+        <div class="small muted mb" id="distTitle">İlçe bazında sayılar</div>
+        <div class="scroll"><table id="tblDist"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="kategori">
+    <h2>Kategoriler</h2>
+    <div class="scroll"><table id="tblCat"></table></div>
+  </section>
+
+  <section id="kalite">
+    <h2>Veri Kalitesi</h2>
+    <div class="tiles" id="qualTiles"></div>
+    <h3>Eksik alanlar</h3>
+    <table id="tblMissing"></table>
+    <div class="small muted mt8">Eksik: NULL ya da boş metin. Oran = eksik kayıt / toplam işletme.</div>
+    <h3>Yinelenen ve şüpheli kayıtlar: inceleme kuyruğu</h3>
+    <div class="row mb">
+      <span>Çözülmemiş inceleme kuyruğu: <strong id="qTotal">—</strong></span>
+      <span>Güvenilirliği "şüpheli" işletme: <strong id="qSup">—</strong></span>
+    </div>
+    <div class="scroll"><table id="tblQueue"></table></div>
+    <div class="row mt8">
+      <button id="qPrev" type="button">Önceki</button>
+      <span id="qPage" class="small muted">—</span>
+      <button id="qNext" type="button">Sonraki</button>
+    </div>
+  </section>
+
+  <section id="gecmis">
+    <h2>İşlem Geçmişi</h2>
+    <h3>Panelden başlatılan işler</h3>
+    <div class="scroll"><table id="tblJobs"></table></div>
+    <div class="small muted mt8 mono" id="logsDir"></div>
+    <h3>Güncelleme geçmişi (history.json)</h3>
+    <div class="scroll"><table id="tblHist"></table></div>
+    <h3>Hat çalıştırmaları (runs tablosu)</h3>
+    <div class="scroll"><table id="tblRuns"></table></div>
+    <div class="small muted mt8" id="runsInfo"></div>
+    <h3>Ölçülen hız ve kalan süre</h3>
+    <div class="scroll"><table id="tblSpeed"></table></div>
+    <div class="small muted mt8">Yalnız <span class="mono">runs</span> tablosunda kayıtlı ölçümlerden hesaplanır (her türün son çalıştırması). Ölçüm yoksa "—" gösterilir; kalan süre = kalan / ölçülen hız.</div>
+    <h3>İlerleme kayıtları (progress)</h3>
+    <div class="scroll"><table id="tblProgress"></table></div>
+  </section>
+
+  <section id="hatalar">
+    <h2>Hata Kayıtları</h2>
+    <div class="scroll"><table id="tblErrors"></table></div>
+    <div class="small muted mt8">Kaynak: <span class="mono">runs</span> tablosundaki başarısız sayısı ve hata alanları ile sıfırdan farklı çıkış koduyla biten ya da durdurulan panel işleri.</div>
+  </section>
+
+  <section id="yayin">
+    <h2>Yayın</h2>
+    <div class="tiles" id="gitTiles"></div>
+    <div class="small muted mt8" id="gitNote"></div>
+    <h3>GitHub'a yayınla</h3>
+    <div class="confirm">
+      <div class="small">Sıra: <span class="mono">validate.py</span> doğrulaması, <span class="mono">git add data reviews_database.json</span>, değişiklik varsa commit, <span class="mono">git push origin main</span>. Doğrulama başarısız olursa hiçbir şey gönderilmez. Gönderilen veri herkese açık sitede yayınlanır.</div>
+      <input type="text" id="pubMsg" maxlength="200" placeholder="Commit iletisi (boş bırakılırsa tarihli varsayılan ileti kullanılır)" aria-label="Commit iletisi">
+      <label><input type="checkbox" id="pubCheck"> <span>Doğrulamadan geçen verinin GitHub'a gönderilip canlı sitede yayınlanacağını anlıyorum.</span></label>
+      <div class="row">
+        <input type="text" id="pubConfirm" autocomplete="off" spellcheck="false" placeholder="Onay için YAYINLA yazın" aria-label="Onay metni">
+        <button id="pubBtn" type="button" class="primary" disabled>Yayınla</button>
+      </div>
+      <div class="msg" id="pubMsgOut" role="status"></div>
+    </div>
+    <div id="pubSteps"></div>
+    <h3>Canlı site kontrolü</h3>
+    <div class="row mb">
+      <button id="liveBtn" type="button">Canlı siteyi kontrol et</button>
+      <span class="msg" id="liveMsg" role="status"></span>
+    </div>
+    <div class="scroll"><table id="tblLive"></table></div>
+    <div class="small muted mt8" id="liveNote"></div>
+  </section>
+
+  <section id="depolama">
+    <h2>Depolama</h2>
+    <div class="tiles" id="storTiles"></div>
+    <h3>En büyük 5 dosya (data/)</h3>
+    <table id="tblBig"></table>
+    <div class="small muted mono mt8" id="storPaths"></div>
+  </section>
+</main>
+<script>
+"use strict";
+// Bütün dinamik metin textContent ile yazılır; HTML olarak ayrıştırılan hiçbir API kullanılmaz.
+const $ = id => document.getElementById(id);
+const DASH = "—";
+const nf = new Intl.NumberFormat("tr-TR");
+const collator = new Intl.Collator("tr");
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined && text !== null) e.textContent = String(text);
+  if (cls) e.className = cls;
+  return e;
+}
+function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+function num(v) { return (v === null || v === undefined || typeof v !== "number") ? DASH : nf.format(v); }
+function txt(v) { return (v === null || v === undefined || v === "") ? DASH : String(v); }
+function pct(r) { return (typeof r !== "number") ? DASH : "%" + (r * 100).toLocaleString("tr-TR", {maximumFractionDigits: 1}); }
+function bytes(b) {
+  if (typeof b !== "number") return DASH;
+  const u = ["B", "KB", "MB", "GB", "TB"]; let i = 0, v = b;
+  while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+  return v.toLocaleString("tr-TR", {maximumFractionDigits: i ? 1 : 0}) + " " + u[i];
+}
+function dur(s) {
+  if (typeof s !== "number") return DASH;
+  if (s < 60) return s.toLocaleString("tr-TR", {maximumFractionDigits: 1}) + " sn";
+  const m = Math.floor(s / 60), h = Math.floor(m / 60), d = Math.floor(h / 24);
+  if (d) return d + " g " + (h % 24) + " sa";
+  if (h) return h + " sa " + (m % 60) + " dk";
+  return m + " dk " + Math.round(s % 60) + " sn";
+}
+function when(s) {
+  if (!s) return DASH;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s.split("-").reverse().join(".");  // yalnız tarih: saat uydurma
+  const d = new Date(s);
+  return isNaN(d) ? String(s) : d.toLocaleString("tr-TR", {dateStyle: "short", timeStyle: "medium", timeZone: "Europe/Istanbul"});
+}
+function flat(v) {
+  if (v === null || v === undefined) return DASH;
+  if (typeof v !== "object") return String(v);
+  if (Array.isArray(v)) return v.length ? v.map(flat).join("; ") : DASH;
+  const parts = Object.keys(v).map(k => k + ": " + (typeof v[k] === "object" && v[k] !== null ? JSON.stringify(v[k]) : v[k]));
+  return parts.length ? parts.join(" · ") : DASH;
+}
+function head(table, cols) {
+  clear(table);
+  const tr = el("tr");
+  cols.forEach(c => tr.appendChild(el("th", c.t, c.n ? "n" : "")));
+  const th = el("thead"); th.appendChild(tr); table.appendChild(th);
+  const tb = el("tbody"); table.appendChild(tb);
+  return tb;
+}
+function emptyRow(tb, cols, msg) {
+  const td = el("td", msg || "Veri yok", "empty"); td.colSpan = cols;
+  const tr = el("tr"); tr.appendChild(td); tb.appendChild(tr);
+}
+function barCell(value, max, warn) {
+  const td = el("td", null, "barcell");
+  const b = el("div", null, "bar" + (warn ? " warn" : ""));
+  b.style.width = (max > 0 ? Math.max(0, Math.min(100, value / max * 100)) : 0) + "%";
+  td.appendChild(b); return td;
+}
+async function api(path, opts) {
+  const r = await fetch(path, Object.assign({cache: "no-store"}, opts || {}));
+  let body = null;
+  try { body = await r.json(); } catch (e) { /* JSON değil */ }
+  if (!r.ok) throw new Error((body && body.message) || ("HTTP " + r.status));
+  return body;
+}
+
+const state = {prov: [], provSort: {key: "count", dir: -1}, selIl: null, qPage: 1, qPages: 0,
+               savedPrio: [], draftPrio: [], prioDirty: false};
+
+state.jobs = null; state.logName = null; state.logFollow = true; state.wasRunning = false; state.jobTimer = null;
+
+// ---- Genel bakış
+function tile(parent, label, value, small, sub) {
+  const t = el("div", null, "tile");
+  t.appendChild(el("div", value, "v" + (small ? " s" : ""))); t.appendChild(el("div", label, "l"));
+  if (sub) t.appendChild(el("div", sub, "l"));
+  parent.appendChild(t);
+  return t;
+}
+function renderSummary(s, stor, runs) {
+  const t = $("tiles"); clear(t);
+  const a = s && s.available;
+  tile(t, "Toplam işletme", a ? num(s.total_businesses) : DASH);
+  tile(t, "Toplam yorum (erişilen)", a ? num(s.reviews_accessed) : DASH);
+  tile(t, "Yapay zekâ ile analiz edilen yorum", a ? num(s.reviews_analyzed) : DASH);
+  tile(t, "Veri bulunan il", a ? num(s.provinces) : DASH);
+  tile(t, "Veri bulunan ilçe", a ? num(s.districts) : DASH);
+  tile(t, "Kategori", a ? num(s.categories) : DASH);
+  tile(t, "Yorumu olan işletme", a ? num(s.businesses_with_reviews) : DASH);
+  tile(t, "Yorumu olmayan işletme", a ? num(s.businesses_without_reviews) : DASH);
+  tile(t, "Veritabanı boyutu", stor && stor.db.exists ? bytes(stor.db.size) : DASH);
+  tile(t, "Son kayıt güncellemesi", a ? when(s.last_updated_at) : DASH, true);
+  const ends = ((runs && runs.available && runs.items) || []).map(x => x.finished_at).filter(x => x && !isNaN(new Date(x))).sort();
+  tile(t, "Son hat çalıştırması", ends.length ? when(ends[ends.length - 1]) : DASH, true);
+  const q = $("qualTiles"); clear(q);
+  tile(q, "Şüpheli kayıt", a ? num(s.suspicious) : DASH);
+  tile(q, "İnceleme kuyruğu (çözülmemiş)", a ? num(s.queue_open) : DASH);
+  tile(q, "Saklanan yorum satırı", a ? num(s.review_rows) : DASH);
+  tile(q, "Saklanan analiz satırı", a ? num(s.analysis_rows) : DASH);
+  const b = $("banner");
+  if (!a) {
+    b.style.display = "block";
+    b.textContent = s && s.reason === "db_yok"
+      ? "Veri yok: veritabanı dosyası bulunamadı. Toplama süreci çalıştığında veriler burada görünür."
+      : "Veri yok: veritabanında beklenen tablolar henüz oluşturulmamış.";
+  } else if (s.total_businesses === 0) {
+    b.style.display = "block"; b.textContent = "Veri yok: veritabanı boş (henüz işletme kaydı yok).";
+  } else { b.style.display = "none"; }
+}
+
+// ---- İl / ilçe
+const PROV_COLS = [{k: "il", t: "İl"}, {k: "count", t: "İşletme", n: 1}, {k: "districts", t: "İlçe", n: 1},
+                   {k: "reviews_accessed", t: "Erişilen yorum", n: 1}, {k: "reviews_analyzed", t: "Analiz edilen", n: 1}];
+function renderProvinces() {
+  const table = $("tblProv"); clear(table);
+  const thead = el("thead"), tr = el("tr");
+  PROV_COLS.forEach(c => {
+    const mark = state.provSort.key === c.k ? (state.provSort.dir > 0 ? " ▲" : " ▼") : "";
+    const th = el("th", c.t + mark, "sort" + (c.n ? " n" : ""));
+    th.tabIndex = 0;
+    const go = () => {
+      if (state.provSort.key === c.k) state.provSort.dir *= -1;
+      else state.provSort = {key: c.k, dir: c.k === "il" ? 1 : -1};
+      renderProvinces();
+    };
+    th.addEventListener("click", go);
+    th.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    tr.appendChild(th);
+  });
+  tr.appendChild(el("th", ""));
+  thead.appendChild(tr); table.appendChild(thead);
+  const tb = el("tbody"); table.appendChild(tb);
+  if (!state.prov.length) return emptyRow(tb, PROV_COLS.length + 1);
+  const {key, dir} = state.provSort;
+  const rows = state.prov.slice().sort((a, b) => {
+    const x = a[key], y = b[key];
+    if (x === null || x === undefined) return 1;
+    if (y === null || y === undefined) return -1;
+    return (typeof x === "string" ? collator.compare(x, y) : x - y) * dir;
+  });
+  const max = Math.max.apply(null, state.prov.map(p => p.count));
+  rows.forEach(p => {
+    const r = el("tr");
+    r.appendChild(el("td", p.il === null ? "(il bilgisi yok)" : p.il));
+    r.appendChild(el("td", num(p.count), "n"));
+    r.appendChild(el("td", num(p.districts), "n"));
+    r.appendChild(el("td", num(p.reviews_accessed), "n"));
+    r.appendChild(el("td", num(p.reviews_analyzed), "n"));
+    r.appendChild(barCell(p.count, max));
+    if (p.il !== null) {
+      r.className = "click" + (state.selIl === p.il ? " sel" : "");
+      r.addEventListener("click", () => { state.selIl = p.il; renderProvinces(); loadDistricts(); });
+    }
+    tb.appendChild(r);
+  });
+}
+async function loadDistricts() {
+  const table = $("tblDist");
+  if (!state.selIl) {
+    $("distTitle").textContent = "İlçe bazında sayılar";
+    return emptyRow(head(table, [{t: "İlçe"}, {t: "İşletme", n: 1}]), 3, "Soldaki tablodan bir il seçin");
+  }
+  $("distTitle").textContent = "İlçe bazında sayılar: " + state.selIl;
+  try {
+    const d = await api("/api/districts?il=" + encodeURIComponent(state.selIl));
+    const tb = head(table, [{t: "İlçe"}, {t: "İşletme", n: 1}, {t: ""}]);
+    const items = (d.available && d.items) || [];
+    if (!items.length) return emptyRow(tb, 3);
+    const max = Math.max.apply(null, items.map(i => i.count));
+    items.forEach(i => {
+      const r = el("tr");
+      r.appendChild(el("td", i.ilce === null || i.ilce === "" ? "(ilçe bilgisi yok)" : i.ilce));
+      r.appendChild(el("td", num(i.count), "n"));
+      r.appendChild(barCell(i.count, max));
+      tb.appendChild(r);
+    });
+  } catch (e) { emptyRow(head(table, [{t: "İlçe"}]), 1, "Okunamadı: " + e.message); }
+}
+function renderDist(tableId, d, label, emptyLabel) {
+  const tb = head($(tableId), [{t: label}, {t: "İşletme", n: 1}, {t: "Pay", n: 1}, {t: ""}]);
+  const items = (d && d.available && d.items) || [];
+  if (!items.length) return emptyRow(tb, 4);
+  const total = typeof d.total === "number" ? d.total : items.reduce((s, i) => s + i.count, 0), max = items[0].count;
+  items.forEach(i => {
+    const r = el("tr");
+    r.appendChild(el("td", i.key === null || i.key === "" ? emptyLabel : i.key));
+    r.appendChild(el("td", num(i.count), "n"));
+    r.appendChild(el("td", pct(total ? i.count / total : null), "n"));
+    r.appendChild(barCell(i.count, max));
+    tb.appendChild(r);
+  });
+}
+const FIELD_TR = {address: "Adres", phone: "Telefon", website: "Web sitesi", opening_hours: "Çalışma saatleri",
+                  ilce: "İlçe", mahalle: "Mahalle", rating: "Puan"};
+function renderMissing(m) {
+  const tb = head($("tblMissing"), [{t: "Alan"}, {t: "Eksik kayıt", n: 1}, {t: "Eksik oranı", n: 1}, {t: ""}]);
+  if (!m || !m.available || !m.total) return emptyRow(tb, 4);
+  m.fields.forEach(f => {
+    const r = el("tr");
+    r.appendChild(el("td", FIELD_TR[f.field] || f.field));
+    r.appendChild(el("td", num(f.missing), "n"));
+    r.appendChild(el("td", pct(f.ratio), "n"));
+    r.appendChild(barCell(f.ratio || 0, 1, true));
+    tb.appendChild(r);
+  });
+}
+
+// ---- Çalıştırmalar, hız
+function renderRuns(d) {
+  const cols = [{t: "No", n: 1}, {t: "Tür"}, {t: "Başlangıç"}, {t: "Bitiş"}, {t: "Başarılı", n: 1}, {t: "Başarısız", n: 1},
+                {t: "Yeni", n: 1}, {t: "Güncellenen", n: 1}, {t: "Yinelenen", n: 1}, {t: "Kalan", n: 1},
+                {t: "Ölçülen değerler (note)"}, {t: "Hatalar"}];
+  const tb = head($("tblRuns"), cols);
+  const items = (d && d.available && d.items) || [];
+  $("runsInfo").textContent = d && d.available ? "Toplam çalıştırma: " + num(d.total) + " (son " + items.length + " gösteriliyor)" : "";
+  if (!items.length) return emptyRow(tb, cols.length);
+  items.forEach(x => {
+    const r = el("tr");
+    r.appendChild(el("td", num(x.id), "n"));
+    r.appendChild(el("td", txt(x.kind)));
+    r.appendChild(el("td", when(x.started_at)));
+    r.appendChild(el("td", x.finished_at ? when(x.finished_at) : "sürüyor / bitmedi"));
+    ["ok", "failed", "new_count", "updated_count", "duplicates", "remaining"].forEach(k => r.appendChild(el("td", num(x[k]), "n")));
+    r.appendChild(el("td", flat(x.note), "note small"));
+    r.appendChild(el("td", flat(x.errors), "note small"));
+    tb.appendChild(r);
+  });
+}
+function renderSpeed(d) {
+  const cols = [{t: "Tür"}, {t: "Çalıştırma", n: 1}, {t: "Bitiş"}, {t: "Süre", n: 1}, {t: "Kayıt / sn", n: 1},
+                {t: "Yorum / dk", n: 1}, {t: "Kalan", n: 1}, {t: "Tahmini kalan süre", n: 1}, {t: "Ölçüm kaynağı"}];
+  const tb = head($("tblSpeed"), cols);
+  const items = (d && d.available && d.items) || [];
+  if (!items.length) return emptyRow(tb, cols.length, "Ölçülmüş çalıştırma yok");
+  items.forEach(x => {
+    const r = el("tr");
+    r.appendChild(el("td", txt(x.kind)));
+    r.appendChild(el("td", num(x.run_id), "n"));
+    r.appendChild(el("td", x.finished_at ? when(x.finished_at) : "sürüyor / bitmedi"));
+    r.appendChild(el("td", dur(x.duration_s), "n"));
+    r.appendChild(el("td", num(x.items_per_s), "n"));
+    r.appendChild(el("td", num(x.reviews_per_min), "n"));
+    r.appendChild(el("td", num(x.remaining), "n"));
+    r.appendChild(el("td", x.eta_s === null ? (x.remaining === 0 ? "kalan yok" : DASH) : dur(x.eta_s), "n"));
+    r.appendChild(el("td", txt(x.rate_source || x.duration_source), "mono"));
+    tb.appendChild(r);
+  });
+}
+function renderProgress(d) {
+  const tb = head($("tblProgress"), [{t: "Anahtar"}, {t: "Değer"}]);
+  const items = (d && d.available && d.items) || [];
+  if (!items.length) return emptyRow(tb, 2);
+  items.forEach(x => {
+    const r = el("tr");
+    r.appendChild(el("td", x.key, "mono")); r.appendChild(el("td", txt(x.value), "mono"));
+    tb.appendChild(r);
+  });
+}
+
+// ---- Kuyruk
+async function loadQueue() {
+  const cols = [{t: "No", n: 1}, {t: "Kayıt A"}, {t: "Kayıt B"}, {t: "Neden"}, {t: "Skor", n: 1}, {t: "Eklenme"}];
+  try {
+    const d = await api("/api/queue?size=25&page=" + state.qPage);
+    const tb = head($("tblQueue"), cols);
+    if (!d.available) {
+      $("qTotal").textContent = DASH; $("qSup").textContent = DASH; $("qPage").textContent = DASH;
+      state.qPages = 0; emptyRow(tb, cols.length);
+    } else {
+      $("qTotal").textContent = num(d.total); $("qSup").textContent = num(d.suspicious);
+      state.qPages = d.pages;
+      if (d.pages && state.qPage > d.pages) { state.qPage = d.pages; return loadQueue(); }
+      $("qPage").textContent = d.pages ? "Sayfa " + d.page + " / " + d.pages : "Kayıt yok";
+      if (!d.items.length) emptyRow(tb, cols.length, "Çözülmemiş kayıt yok");
+      const side = (name, il, ilce, id) => {
+        const td = el("td");
+        td.appendChild(el("div", name === null ? "(işletme kaydı bulunamadı)" : name));
+        td.appendChild(el("div", [il, ilce].filter(Boolean).join(" / ") || DASH, "small muted"));
+        td.appendChild(el("div", txt(id), "mono muted"));
+        return td;
+      };
+      d.items.forEach(q => {
+        const r = el("tr");
+        r.appendChild(el("td", num(q.id), "n"));
+        r.appendChild(side(q.a_name, q.a_il, q.a_ilce, q.a_id));
+        r.appendChild(side(q.b_name, q.b_il, q.b_ilce, q.b_id));
+        r.appendChild(el("td", txt(q.reason)));
+        r.appendChild(el("td", typeof q.score === "number" ? q.score.toLocaleString("tr-TR", {maximumFractionDigits: 3}) : DASH, "n"));
+        r.appendChild(el("td", when(q.created_at)));
+        tb.appendChild(r);
+      });
+    }
+  } catch (e) { emptyRow(head($("tblQueue"), cols), cols.length, "Okunamadı: " + e.message); }
+  $("qPrev").disabled = state.qPage <= 1;
+  $("qNext").disabled = state.qPage >= state.qPages;
+}
+
+// ---- Depolama
+function renderStorage(s) {
+  const t = $("storTiles"); clear(t);
+  tile(t, "yokla.db boyutu", s && s.db.exists ? bytes(s.db.size) : DASH);
+  tile(t, "WAL dosyası", s ? bytes(s.db.wal_size) : DASH);
+  tile(t, "data/ toplam boyut", s && s.data.exists ? bytes(s.data.total_size) : DASH);
+  tile(t, "data/ dosya sayısı", s && s.data.exists ? num(s.data.file_count) : DASH);
+  const tb = head($("tblBig"), [{t: "Dosya"}, {t: "Boyut", n: 1}]);
+  const big = (s && s.data.largest) || [];
+  if (!big.length) emptyRow(tb, 2);
+  big.forEach(f => {
+    const r = el("tr");
+    r.appendChild(el("td", f.path, "mono")); r.appendChild(el("td", bytes(f.size), "n"));
+    tb.appendChild(r);
+  });
+  $("storPaths").textContent = s ? "DB: " + s.db.path + (s.db.exists ? "" : " (yok)") + "  |  data: " + s.data.path + (s.data.exists ? "" : " (yok)") : "";
+}
+
+// ---- Kontroller
+function msg(text, kind) { const m = $("ctlMsg"); m.textContent = text || ""; m.className = "msg" + (kind ? " " + kind : ""); }
+function renderControl(c) {
+  const b = $("pauseState"), a = c && c.available !== false && typeof c.paused === "boolean";
+  if (!a) { b.textContent = DASH; b.className = "badge off"; }
+  else if (c.paused) { b.textContent = "Duraklatıldı"; b.className = "badge warn"; }
+  else { b.textContent = c.paused_set ? "Devam ediyor (duraklatılmadı)" : "Duraklatma ayarı yok"; b.className = "badge " + (c.paused_set ? "ok" : "off"); }
+  $("btnPause").disabled = !a || c.paused;
+  $("btnResume").disabled = !a || !c.paused;
+  if (a) {
+    state.savedPrio = c.priority.slice();
+    if (!state.prioDirty) state.draftPrio = c.priority.slice();
+  }
+  renderPrio();
+}
+function renderPrio() {
+  const ol = $("prioList"); clear(ol);
+  if (!state.draftPrio.length) ol.appendChild(el("li", "Öncelik listesi boş", "muted"));
+  state.draftPrio.forEach((il, i) => {
+    const li = el("li", il);
+    const up = el("button", "Yukarı"); up.type = "button"; up.disabled = i === 0;
+    up.addEventListener("click", () => { state.draftPrio.splice(i - 1, 0, state.draftPrio.splice(i, 1)[0]); state.prioDirty = true; renderPrio(); });
+    const rm = el("button", "Kaldır"); rm.type = "button";
+    rm.addEventListener("click", () => { state.draftPrio.splice(i, 1); state.prioDirty = true; renderPrio(); });
+    li.appendChild(up); li.appendChild(rm); ol.appendChild(li);
+  });
+  const sel = $("prioSelect"), keep = sel.value; clear(sel);
+  const names = state.prov.map(p => p.il).filter(n => n !== null && !state.draftPrio.includes(n)).sort(collator.compare);
+  if (!names.length) { const o = el("option", "Eklenecek il yok"); o.value = ""; sel.appendChild(o); }
+  names.forEach(n => { const o = el("option", n); o.value = n; sel.appendChild(o); });
+  if (names.includes(keep)) sel.value = keep;
+  $("prioAdd").disabled = !names.length;
+  $("prioSave").textContent = state.prioDirty ? "Önceliği kaydet (kaydedilmemiş değişiklik var)" : "Önceliği kaydet";
+}
+async function post(path, body, okText) {
+  msg("Kaydediliyor");
+  try {
+    const c = await api(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    state.prioDirty = false;
+    renderControl(c);
+    msg(okText, "good");
+  } catch (e) { msg("Kaydedilemedi: " + e.message, "err"); }
+}
+$("btnPause").addEventListener("click", () => post("/api/control/pause", {paused: true}, "Duraklatma anahtarı yazıldı (control.paused = 1)."));
+$("btnResume").addEventListener("click", () => post("/api/control/pause", {paused: false}, "Devam anahtarı yazıldı (control.paused = 0)."));
+$("prioAdd").addEventListener("click", () => { const v = $("prioSelect").value; if (v) { state.draftPrio.push(v); state.prioDirty = true; renderPrio(); } });
+$("prioSave").addEventListener("click", () => post("/api/control/priority", {provinces: state.draftPrio}, "Bölge önceliği kaydedildi."));
+$("prioReset").addEventListener("click", () => { state.draftPrio = state.savedPrio.slice(); state.prioDirty = false; renderPrio(); msg(""); });
+
+$("qPrev").addEventListener("click", () => { if (state.qPage > 1) { state.qPage--; loadQueue(); } });
+$("qNext").addEventListener("click", () => { if (state.qPage < state.qPages) { state.qPage++; loadQueue(); } });
+
+// ---- Canlı iş
+const JOB_STATE = {running: "çalışıyor", finished: "tamamlandı", stopped: "durduruldu",
+                   lost: "sonuç bilinmiyor (panel kapalıyken bitti)", unknown: "kayıt yok (yalnız log dosyası)"};
+function jobMsg(text, kind) { const m = $("jobMsg"); m.textContent = text || ""; m.className = "msg mt8" + (kind ? " " + kind : ""); }
+function jobStateText(j) {
+  if (j.state === "finished" && j.exit_code !== 0) return "hata ile bitti";
+  return JOB_STATE[j.state] || txt(j.state);
+}
+function renderJobs(d) {
+  state.jobs = d;
+  const run = d.running, st = d.status;
+  const badge = $("jobState");
+  if (run) { badge.textContent = "Çalışıyor: " + run.job; badge.className = "badge ok"; }
+  else if (st && d.status_external) { badge.textContent = "Panel dışında başlatılmış iş çalışıyor"; badge.className = "badge warn"; }
+  else { badge.textContent = "Çalışan iş yok"; badge.className = "badge off"; }
+  $("jobInfo").textContent = run ? run.label + (run.orphan ? " (önceki panel oturumundan sürüyor)" : "") + (run.stop_requested ? " · durdurma istendi" : "") : "";
+  const p = st && typeof st.percent === "number" ? st.percent : null;
+  $("jobBar").style.width = (p === null ? 0 : p) + "%";
+  $("jobBarWrap").setAttribute("aria-valuenow", p === null ? 0 : p);
+  $("jobPct").textContent = p !== null ? "%" + p.toLocaleString("tr-TR", {maximumFractionDigits: 1})
+    : (run || st ? (st && st.done !== null ? num(st.done) + " kayıt işlendi (toplam bilinmiyor)" : "İlerleme kaydı henüz yok") : DASH);
+  const t = $("jobTiles"); clear(t);
+  tile(t, "Aşama", st ? txt(st.stage) : DASH, true);
+  tile(t, "İşlenen / toplam", st ? num(st.done) + " / " + num(st.total) : DASH, true);
+  const rc = d.run_counts;
+  tile(t, "Yeni eklenen", st && st.new !== null && st.new !== undefined ? num(st.new) : rc ? num(rc.new_count) : DASH);
+  tile(t, "Güncellenen", st && st.updated !== null && st.updated !== undefined ? num(st.updated) : rc ? num(rc.updated_count) : DASH);
+  tile(t, "Saniyede işlenen kayıt", st && typeof st.rate === "number" ? st.rate.toLocaleString("tr-TR", {maximumFractionDigits: 1}) : DASH);
+  tile(t, "Başarılı", st ? num(st.ok) : DASH);
+  tile(t, "Başarısız", st ? num(st.failed) : DASH);
+  tile(t, "Bekleyen", st ? num(st.pending) : DASH);
+  tile(t, "Geçen süre", run ? dur(run.elapsed_s) : DASH, true);
+  tile(t, "Tahmini kalan süre", st && typeof st.eta_s === "number" ? dur(st.eta_s) : DASH, true);
+  tile(t, "Süreç (PID)", run ? String(run.pid) : DASH, true);
+  const old = d.status_stale;
+  $("jobStale").textContent = old ? "Son kayıtlı durum (güncel değil): " + txt(old.stage) + ", " + num(old.done) + " / " + num(old.total) + ", güncelleme " + when(old.updated_at) : "";
+  // iş seçici
+  const sel = $("jobSelect"), keep = sel.value;
+  const plain = d.available_jobs.filter(j => !j.needs.length);
+  const sig = plain.map(j => j.job + (j.ready ? "+" : "-")).join(",");
+  if (sel.dataset.sig !== sig) {
+    sel.dataset.sig = sig; clear(sel);
+    plain.forEach(j => {
+      const o = el("option", j.label + (j.ready ? "" : " (devre dışı: " + j.reason + ")")); o.value = j.job;
+      o.disabled = !j.ready; sel.appendChild(o);
+    });
+    if (keep) sel.value = keep;
+  }
+  syncActions();
+  const last = d.history.length ? d.history[0] : null;
+  $("jobStart").disabled = !!run;
+  $("jobStop").disabled = !run || run.stop_requested;
+  $("jobResume").disabled = !!run || !last;
+  $("jobResume").textContent = last && !run ? "Devam et: " + last.job : "Devam et";
+  if (d.paused && !run) jobMsg("Duraklatma açık (control.paused = 1): pipeline.run işleri başlamaz. Önce duraklatmayı kaldırın.", "warn");
+  else if ($("jobMsg").className.indexOf("warn") >= 0) jobMsg("");
+  // geçmiş
+  const cols = [{t: "Başlangıç"}, {t: "İş"}, {t: "Durum"}, {t: "Çıkış kodu", n: 1}, {t: "Süre", n: 1}, {t: "Bitiş"}, {t: "Log"}];
+  const tb = head($("tblJobs"), cols);
+  if (!d.history.length) emptyRow(tb, cols.length, "Panelden başlatılmış iş yok");
+  d.history.forEach(j => {
+    const r = el("tr");
+    r.appendChild(el("td", when(j.started_at)));
+    r.appendChild(el("td", txt(j.job)));
+    const s = el("td"), bad = (j.state === "finished" && j.exit_code !== 0) || j.state === "lost";
+    s.appendChild(el("span", jobStateText(j), "badge " + (j.state === "running" ? "ok" : bad ? "bad" : j.state === "stopped" ? "warn" : "off")));
+    r.appendChild(s);
+    r.appendChild(el("td", num(j.exit_code), "n"));
+    r.appendChild(el("td", dur(j.duration_s), "n"));
+    r.appendChild(el("td", when(j.finished_at)));
+    const l = el("td"), b = el("button", "Göster", "link"); b.type = "button";
+    b.addEventListener("click", () => { state.logName = j.log; state.logFollow = true; loadLog(); $("jobLog").scrollIntoView({block: "center"}); });
+    l.appendChild(b); r.appendChild(l);
+    tb.appendChild(r);
+  });
+  $("logsDir").textContent = "Log klasörü: " + d.logs_dir;
+}
+async function loadLog() {
+  const pre = $("jobLog");
+  const name = state.logName;
+  if (!name) { $("logTitle").textContent = "İş çıktısı"; pre.textContent = "Gösterilecek log yok. Bir iş başlatın ya da geçmişten bir log seçin."; return; }
+  try {
+    const d = await api("/api/jobs/log?tail=300&name=" + encodeURIComponent(name));
+    if (state.logName !== name) return;
+    const atEnd = pre.scrollHeight - pre.scrollTop - pre.clientHeight < 30;
+    $("logTitle").textContent = "İş çıktısı: " + d.name + (d.truncated ? " (son " + d.lines.length + " satır)" : "");
+    pre.textContent = d.lines.length ? d.lines.join("\n") : "(log boş)";
+    if (atEnd || state.logFollow) { pre.scrollTop = pre.scrollHeight; state.logFollow = false; }
+  } catch (e) { pre.textContent = "Log okunamadı: " + e.message; }
+}
+async function loadJobs() {
+  clearTimeout(state.jobTimer); state.jobTimer = null;
+  let d = null;
+  try { d = await api("/api/jobs"); } catch (e) { jobMsg("İş durumu okunamadı: " + e.message, "err"); }
+  if (!d) return;
+  renderJobs(d);
+  if (d.running && state.logName !== d.running.log && !state.wasRunning) { state.logName = d.running.log; state.logFollow = true; }
+  if (!state.logName && d.history.length) state.logName = d.history[0].log;
+  const live = !!d.running || !!d.status;
+  if (live || state.wasRunning) await loadLog();
+  if (state.wasRunning && !d.running) { afterJob(d.history[0]); loadAll(); }   // iş bitti: sayıları ve geçmişi tazele
+  state.wasRunning = !!d.running;
+  if (live) state.jobTimer = setTimeout(() => { if (!document.hidden) loadJobs(); else state.jobTimer = setTimeout(loadJobs, 2000); }, 2000);
+}
+async function jobPost(path, body, okText) {
+  jobMsg("İstek gönderiliyor");
+  try {
+    const d = await api(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    if (d.running) { state.logName = d.running.log; state.logFollow = true; }
+    jobMsg(okText, "good");
+    await loadJobs();
+  } catch (e) { jobMsg("Yapılamadı: " + e.message, "err"); loadJobs(); }
+}
+function startJob(job, params) {
+  const info = state.jobs && state.jobs.available_jobs.find(j => j.job === job);
+  if (!info) return;
+  let cmd = info.command;
+  Object.keys(params || {}).forEach(k => { cmd = cmd.replace("<" + k + "-slug>", params[k]); });
+  if (!window.confirm("Bu iş başlatılsın mı?\n\n" + info.label + "\nKomut: python " + cmd)) return;
+  $("is").scrollIntoView();
+  jobPost("/api/jobs/start", Object.assign({job: job}, params || {}), "İş başlatıldı: " + info.label);
+}
+$("jobStart").addEventListener("click", () => startJob($("jobSelect").value));
+$("jobResume").addEventListener("click", () => { const h = state.jobs && state.jobs.history[0]; if (h) startJob(h.job, h.params); });
+$("jobStop").addEventListener("click", () => { if (window.confirm("Çalışan iş durdurulsun mu? (SIGTERM)")) jobPost("/api/jobs/stop", {}, "Durdurma istendi (SIGTERM gönderildi)."); });
+
+// ---- Veri yönetimi: iş düğmeleri (her düğme sunucudaki sabit bir işe bağlıdır)
+state.regions = []; state.cov = null; state.map = null; state.metric = "count"; state.covIl = null;
+state.biz = null; state.bizBase = {};
+function option(sel, text, value) { const o = el("option", text); o.value = value; sel.appendChild(o); return o; }
+function jobParams(job) {
+  if (job === "discover_il") return {il: $("selIl").value};
+  if (job === "discover_ilce") return {il: $("selIl2").value, ilce: $("selIlce").value};
+  return {};
+}
+function syncActions() {
+  const d = state.jobs;
+  if (!d) return;
+  const cat = {}; d.available_jobs.forEach(j => { cat[j.job] = j; });
+  const hasCov = !!(state.cov && state.cov.available);
+  document.querySelectorAll("[data-job]").forEach(b => {
+    const job = b.dataset.job, j = cat[job];
+    let why = "";
+    if (!j) why = "bu iş sunucuda tanımlı değil";
+    else if (!j.ready) why = j.reason || "hazır değil";
+    else if (job === "coverage_fill" && !hasCov) why = "önce kapsam denetimi yapılmalı";
+    const p = jobParams(job), missing = Object.keys(p).some(k => !p[k]);
+    b.disabled = !!d.running || !!why || missing;
+    document.querySelectorAll('[data-why="' + job + '"]').forEach(w => {
+      w.textContent = why ? "Devre dışı: " + why : (d.running ? "Başka bir iş çalışırken başlatılamaz." : "");
+    });
+    document.querySelectorAll('[data-cmd="' + job + '"]').forEach(c => { c.textContent = j ? "python " + j.command : ""; });
+  });
+  $("pubWhy").textContent = d.running ? "İş çalışırken yayın yapılamaz." : "";
+}
+document.querySelectorAll("[data-job]").forEach(b => b.addEventListener("click", () => startJob(b.dataset.job, jobParams(b.dataset.job))));
+function fillDistricts() {
+  const sel = $("selIlce"); clear(sel);
+  const r = state.regions.find(x => x.slug === $("selIl2").value);
+  if (!r || !r.districts.length) option(sel, "İlçe yok", "");
+  else r.districts.slice().sort((a, b) => collator.compare(a.name, b.name)).forEach(x => option(sel, x.name, x.slug));
+  syncActions();
+}
+$("selIl2").addEventListener("change", fillDistricts);
+$("gotoPub").addEventListener("click", () => { $("yayin").scrollIntoView(); $("pubMsg").focus({preventScroll: true}); });
+$("gotoEdit").addEventListener("click", () => { $("duzenle").scrollIntoView(); $("bizQ").focus({preventScroll: true}); });
+function veriMsg(text, kind) { const m = $("veriMsg"); m.textContent = text || ""; m.className = "msg mb" + (kind ? " " + kind : ""); }
+function afterJob(last) {
+  if (!last) return;
+  if (last.job === "export" && last.state === "finished" && last.exit_code === 0)
+    veriMsg("Site verisi yeniden üretildi. Canlı siteye yansıması için \"GitHub'a veri yükle\" adımını tamamlayın (Yayın bölümü).", "good");
+  else if (last.state === "finished" && last.exit_code === 0) veriMsg("Son iş tamamlandı: " + last.job + ".", "good");
+  else veriMsg("Son iş başarıyla bitmedi: " + last.job + " (" + jobStateText(last) + "). Ayrıntı için canlı loga bakın.", "err");
+}
+async function loadStatic() {
+  const [reg, map] = await Promise.all([api("/api/regions").catch(() => null), api("/api/map").catch(() => null)]);
+  state.regions = (reg && reg.available && reg.items) || [];
+  [$("selIl"), $("selIl2")].forEach(sel => {
+    clear(sel);
+    if (!state.regions.length) option(sel, "İl listesi okunamadı", "");
+    state.regions.forEach(r => option(sel, r.name, r.slug));
+  });
+  fillDistricts();
+  state.map = map && map.available ? map : null;
+  renderMap();
+}
+
+// ---- Genel kontrol merkezi: sistem durumu ve son başarılı güncelleme
+const KIND_TR = {businesses: "İşletme verisi", reviews: "Yorumlar", analysis: "Yapay zekâ analizi", published: "Yayın",
+                 discover: "İşletme keşfi", overture: "Overture içe aktarma", coverage: "Kapsam denetimi", analyze: "Yapay zekâ analizi",
+                 update: "Güncelleme", export: "Dışa aktarma", backup: "Yedek", dedupe: "Mükerrer denetimi"};
+function kindTr(k) { return KIND_TR[k] || txt(k); }
+function renderOverview(o) {
+  const t = $("sysTiles"); clear(t);
+  const tb = head($("tblUpdates"), [{t: "Alan"}, {t: "Son başarılı güncelleme"}]);
+  const cols = [{t: "Zaman"}, {t: "Tür"}, {t: "Sonuç"}, {t: "Yeni", n: 1}, {t: "Güncellenen", n: 1}, {t: "Not"}];
+  const hb = head($("tblHist"), cols);
+  if (!o) {
+    tile(t, "Sistem durumu", "Okunamadı", true); emptyRow(tb, 2, "Okunamadı"); emptyRow(hb, cols.length, "Okunamadı");
+    $("sysNote").textContent = ""; return;
+  }
+  const sys = o.system, run = sys.running;
+  const stateText = {running: "Çalışıyor", external: "Panel dışı iş çalışıyor", paused: "Duraklatıldı", idle: "Boşta"}[sys.state] || DASH;
+  tile(t, "Sistem durumu", stateText, true, run ? run.label + (sys.stage ? " · " + sys.stage : "") : sys.stage || "");
+  tile(t, "Son başarılı güncelleme", o.last_success ? when(o.last_success.at) : "veri yok", true, o.last_success ? kindTr(o.last_success.kind) : "");
+  tile(t, "Son hata", o.last_error ? when(o.last_error.at) : "Kayıtlı hata yok", true,
+       o.last_error ? kindTr(o.last_error.kind) + " · " + txt(o.last_error.detail).slice(0, 80) : "");
+  tile(t, "Yerel yapay zekâ (Ollama)", sys.ollama.reachable ? "Erişilebilir" : "Kapalı", true,
+       sys.ollama.reachable ? (sys.ollama.version ? "sürüm " + sys.ollama.version : "") : "Analiz işi yapılamaz");
+  tile(t, "Otomatik güncelleme zamanlayıcısı", sys.scheduler.installed ? "Kurulu" : "Kurulu değil", true);
+  $("sysNote").textContent = "Ollama denetimi yalnız " + sys.ollama_address + " adresine yapılır. Zamanlayıcı dosyası: " + sys.scheduler.path
+    + (o.last_attempt && o.last_attempt.at ? " · Son deneme: " + when(o.last_attempt.at) + " (" + kindTr(o.last_attempt.kind) + ", " + (o.last_attempt.ok === true ? "başarılı" : o.last_attempt.ok === false ? "başarısız" : "sonuç bilinmiyor") + ")" : "");
+  ["businesses", "reviews", "analysis", "published"].forEach(k => {
+    const r = el("tr");
+    r.appendChild(el("td", KIND_TR[k])); r.appendChild(el("td", o.updates[k] ? when(o.updates[k]) : "veri yok"));
+    tb.appendChild(r);
+  });
+  const r = el("tr");
+  r.appendChild(el("td", "Yayın dosyalarının üretimi (manifest)")); r.appendChild(el("td", o.manifest_generated_at ? when(o.manifest_generated_at) : "veri yok"));
+  tb.appendChild(r);
+  if (!o.history.length) emptyRow(hb, cols.length, o.history_available ? "Kayıt yok" : "Veri yok: history.json henüz oluşturulmamış");
+  o.history.forEach(h => {
+    const x = el("tr");
+    x.appendChild(el("td", when(h.at))); x.appendChild(el("td", kindTr(h.kind)));
+    const s = el("td"); s.appendChild(el("span", h.ok === true ? "başarılı" : h.ok === false ? "başarısız" : "bilinmiyor", "badge " + (h.ok === true ? "ok" : h.ok === false ? "bad" : "off")));
+    x.appendChild(s);
+    x.appendChild(el("td", num(h.new), "n")); x.appendChild(el("td", num(h.updated), "n"));
+    x.appendChild(el("td", txt(h.note), "note small"));
+    hb.appendChild(x);
+  });
+}
+function renderBackups(b) {
+  const tb = head($("tblBackups"), [{t: "Yedek dosyası"}, {t: "Boyut", n: 1}, {t: "Oluşturulma"}]);
+  $("bakDir").textContent = b ? "Yedek klasörü: " + b.dir + (b.available && b.items.length ? " · " + num(b.count) + " yedek, toplam " + bytes(b.total_size) : "") : "";
+  const items = (b && b.items) || [];
+  if (!items.length) return emptyRow(tb, 3, !b ? "Okunamadı" : "Henüz yedek yok");
+  items.forEach(x => {
+    const r = el("tr");
+    r.appendChild(el("td", x.name, "mono")); r.appendChild(el("td", bytes(x.size), "n")); r.appendChild(el("td", when(x.modified_at)));
+    tb.appendChild(r);
+  });
+}
+
+// ---- İşletme bilgilerini düzenle
+const BF = ["name", "address", "phone", "website", "opening_hours", "category"];
+function bizMsg(id, text, kind) { const m = $(id); m.textContent = text || ""; m.className = "msg" + (id === "bizSaveMsg" ? " mt8" : "") + (kind ? " " + kind : ""); }
+function fillBizIl() {
+  const sel = $("bizIl"), keep = sel.value; clear(sel);
+  option(sel, "Tüm iller", "");
+  state.prov.map(p => p.il).filter(n => n !== null).sort(collator.compare).forEach(n => option(sel, n, n));
+  sel.value = keep; if (sel.selectedIndex < 0) sel.value = "";
+}
+async function bizSearch() {
+  const q = $("bizQ").value.trim();
+  const cols = [{t: "İşletme"}, {t: "İl / ilçe"}, {t: "Kategori"}, {t: "Adres"}, {t: ""}];
+  if (q.length < 2) return bizMsg("bizMsg", "Aramak için en az 2 karakter yazın.", "warn");
+  bizMsg("bizMsg", "Aranıyor");
+  try {
+    const d = await api("/api/business/search?q=" + encodeURIComponent(q) + "&il=" + encodeURIComponent($("bizIl").value));
+    const tb = head($("tblBiz"), cols);
+    if (!d.available) { emptyRow(tb, cols.length, "Veri yok: veritabanı okunamadı"); return bizMsg("bizMsg", ""); }
+    if (!d.items.length) emptyRow(tb, cols.length, "Eşleşen işletme yok");
+    d.items.forEach(x => {
+      const r = el("tr"), n = el("td");
+      n.appendChild(el("div", x.name)); n.appendChild(el("div", x.yokla_id, "mono muted"));
+      r.appendChild(n);
+      r.appendChild(el("td", [x.il, x.ilce].filter(Boolean).join(" / ") || DASH));
+      r.appendChild(el("td", txt(x.category))); r.appendChild(el("td", txt(x.address), "note small"));
+      const a = el("td"), b = el("button", "Düzenle"); b.type = "button";
+      b.addEventListener("click", () => bizOpen(x.yokla_id));
+      a.appendChild(b); r.appendChild(a); tb.appendChild(r);
+    });
+    bizMsg("bizMsg", d.items.length >= d.limit ? "İlk " + d.limit + " sonuç gösteriliyor; aramayı daraltın." : num(d.items.length) + " sonuç.");
+  } catch (e) { bizMsg("bizMsg", "Arama yapılamadı: " + e.message, "err"); }
+}
+$("bizSearch").addEventListener("click", bizSearch);
+$("bizQ").addEventListener("keydown", e => { if (e.key === "Enter") bizSearch(); });
+async function bizOpen(id) {
+  bizMsg("bizSaveMsg", "");
+  try {
+    const d = await api("/api/business?id=" + encodeURIComponent(id));
+    state.biz = d;
+    const b = d.business, ov = (d.override && d.override.fields) || {};
+    $("bizTitle").textContent = b.name; $("bizId").textContent = b.yokla_id;
+    $("bizMeta").textContent = [b.il, b.ilce, b.mahalle].filter(Boolean).join(" / ") + " · kaynak: " + txt(b.source)
+      + (d.override ? " · kayıtlı düzeltme var (" + when(d.override.edited_at) + ")" : " · kayıtlı düzeltme yok");
+    const sel = $("bf_category"); clear(sel);
+    const cats = (d.categories || []).slice();
+    const curCat = "category" in ov ? ov.category : b.category;
+    if (curCat && !cats.some(c => c.key === curCat)) cats.unshift({key: curCat, label: curCat + " (listede yok)"});
+    cats.forEach(c => option(sel, c.label + " (" + c.key + ")", c.key));
+    state.bizBase = {};
+    BF.forEach(k => {
+      const v = k in ov ? (ov[k] === null ? "" : String(ov[k])) : (b[k] === null || b[k] === undefined ? "" : String(b[k]));
+      state.bizBase[k] = v; $("bf_" + k).value = v;
+      $("bc_" + k).textContent = "Kaynaktaki değer: " + txt(b[k]) + (k in ov ? " · düzeltme: " + (ov[k] === null ? "(boş yayınlanır)" : ov[k]) : "");
+    });
+    $("bizSave").disabled = !d.editable;
+    if (!d.editable) bizMsg("bizSaveMsg", "Düzenleme devre dışı: " + d.edit_reason, "warn");
+    $("bizForm").classList.remove("hide");
+    $("bizForm").scrollIntoView({block: "nearest"});
+  } catch (e) { bizMsg("bizMsg", "İşletme okunamadı: " + e.message, "err"); }
+}
+$("bizCancel").addEventListener("click", () => { $("bizForm").classList.add("hide"); state.biz = null; });
+$("bizSave").addEventListener("click", async () => {
+  if (!state.biz) return;
+  const fields = {};
+  BF.forEach(k => { const v = $("bf_" + k).value.trim(); if (v !== state.bizBase[k]) fields[k] = v; });
+  if (!Object.keys(fields).length) return bizMsg("bizSaveMsg", "Değişiklik yok; kaydedilecek bir şey bulunmuyor.", "warn");
+  $("bizSave").disabled = true; bizMsg("bizSaveMsg", "Kaydediliyor");
+  const id = state.biz.business.yokla_id;
+  try {
+    const d = await api("/api/business/edit", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({id: id, fields: fields})});
+    await bizOpen(id);
+    bizMsg("bizSaveMsg", d.note, "good");
+  } catch (e) { bizMsg("bizSaveMsg", "Kaydedilemedi: " + e.message, "err"); $("bizSave").disabled = false; }
+});
+
+// ---- Türkiye veri kapsamı (yalnız kapsam denetimi dosyasından okunur; panel yüzde hesaplamaz)
+function slugTr(s) {
+  const m = {"ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u", "â": "a", "î": "i", "û": "u"};
+  return String(s).replace(/İ/g, "i").replace(/I/g, "ı").toLowerCase().replace(/[çğıöşüâîû]/g, c => m[c])
+    .replace(/[^a-z0-9]+/g, " ").trim().replace(/ /g, "-");
+}
+function pctv(v) { return typeof v === "number" ? "%" + v.toLocaleString("tr-TR", {maximumFractionDigits: 1}) : "veri yok"; }
+function nv(v) { return typeof v === "number" ? v.toLocaleString("tr-TR", {maximumFractionDigits: 2}) : "veri yok"; }
+function covData() { return state.cov && state.cov.available && state.cov.data ? state.cov.data : null; }
+function arr(v) { return Array.isArray(v) ? v.filter(x => x && typeof x === "object") : []; }
+function covProvRows() {
+  const c = covData();
+  if (c && arr(c.provinces).length) return arr(c.provinces);
+  return state.prov.filter(p => p.il !== null).map(p => ({slug: slugTr(p.il), name: p.il, db: p.count}));
+}
+function simpleTable(id, cols, rows, emptyMsg) {
+  const tb = head($(id), cols.map(c => ({t: c.t, n: c.n})));
+  if (!rows.length) return emptyRow(tb, cols.length, emptyMsg);
+  rows.forEach(x => {
+    const r = el("tr");
+    cols.forEach(c => { const v = c.f(x); r.appendChild(v instanceof Node ? v : el("td", v, c.n ? "n" : c.c || "")); });
+    tb.appendChild(r);
+  });
+}
+function renderCoverage() {
+  const c = covData(), has = !!c;
+  const cov = state.cov;
+  $("covDate").textContent = has && c.generated_at ? when(c.generated_at) : "henüz yapılmadı";
+  $("covEmpty").textContent = has ? "" : !cov ? "Kapsam bilgisi okunamadı."
+    : cov.reason === "dosya_yok" ? "Henüz kapsam denetimi yapılmadı. Aşağıdaki harita ve il tablosu yalnız veritabanındaki işletme sayılarını gösterir; kaynak karşılaştırması için \"Kapsam denetimini başlat\" düğmesini kullanın."
+    : "Kapsam denetimi dosyası okunamadı (" + cov.reason + "). Denetimi yeniden çalıştırın.";
+  const sp = $("covSrcPct"), rp = $("covRealPct");
+  const srcOk = has && typeof c.source_coverage_pct === "number", realOk = has && typeof c.real_coverage_pct === "number";
+  sp.textContent = srcOk ? pctv(c.source_coverage_pct) : "veri yok"; sp.className = "big" + (srcOk ? "" : " na");
+  rp.textContent = realOk ? pctv(c.real_coverage_pct) : "Hesaplanamıyor: güvenilir payda yok"; rp.className = "big" + (realOk ? "" : " na");
+  $("covSrcNote").textContent = has && c.source_coverage_note ? c.source_coverage_note : "Açık kaynaklardaki (OpenStreetMap, Overture Maps) uygun kayıtların ne kadarının veritabanında olduğu.";
+  $("covRealNote").textContent = has && c.real_coverage_note ? c.real_coverage_note : "Türkiye'deki tüm işletmelere oran. Güvenilir bir toplam işletme sayısı yoksa hesaplanmaz.";
+  const t = $("covTiles"); clear(t);
+  const g = (o, k) => (has && o && typeof o === "object" && typeof o[k] === "number") ? num(o[k]) : "veri yok";
+  tile(t, "Veritabanındaki işletme", g(c, "db_total"));
+  tile(t, "Yayınlanan işletme", g(c, "published_total"));
+  tile(t, "Yorumu bulunan işletme", g(has && c.reviews, "with"));
+  tile(t, "Yorumu bulunmayan işletme", g(has && c.reviews, "without"));
+  tile(t, "Mahalle poligonu", g(has && c.neighbourhoods, "total_polygons"));
+  tile(t, "İşletmesi olan mahalle", g(has && c.neighbourhoods, "with_business"));
+  tile(t, "İşletmesi olmayan mahalle", g(has && c.neighbourhoods, "without_business"));
+  tile(t, "Kapanmış olabilir", g(has && c.quality, "closed_suspect"));
+  tile(t, "İl sınırı dışında", g(has && c.quality, "outside_province"));
+  tile(t, "Adres çelişkisi", g(has && c.quality, "address_conflict"));
+  tile(t, "Mükerrer işaretli", g(has && c.quality, "duplicates_marked"));
+  tile(t, "Açık inceleme kuyruğu", g(has && c.quality, "review_queue_open"));
+  const srcs = has && c.sources && typeof c.sources === "object" ? Object.keys(c.sources).map(k => Object.assign({key: k}, c.sources[k])) : [];
+  const N = k => ({t: null, n: 1, f: x => typeof x[k] === "number" ? num(x[k]) : "veri yok"});
+  const col = (t, k) => Object.assign(N(k), {t: t});
+  simpleTable("tblCovSrc", [{t: "Kaynak", f: x => x.key}, {t: "Veri tarihi", f: x => txt(x.snapshot)}, col("Ham kayıt", "raw"),
+    col("Uygun kayıt", "eligible"), col("Veritabanında", "in_db"), col("Aktarılmamış", "not_imported"),
+    {t: "Kapsam dışı bırakılanlar (neden: sayı)", c: "note small", f: x => flat(x.excluded)}], srcs, "Henüz kapsam denetimi yapılmadı");
+  renderCovProv(); renderCovDist(); renderMap();
+  simpleTable("tblCovMissReg", [{t: "İl", f: x => txt(x.il)}, {t: "İlçe", f: x => txt(x.ilce)}, {t: "Neden", c: "note small", f: x => txt(x.reason)}],
+    has ? arr(c.missing_regions) : [], has ? "Eksik bölge kaydı yok" : "Henüz kapsam denetimi yapılmadı");
+  simpleTable("tblCovMissCat", [{t: "Kategori", f: x => txt(x.label || x.key)}, {t: "Neden", c: "note small", f: x => txt(x.reason)}],
+    has ? arr(c.missing_categories) : [], has ? "Eksik kategori kaydı yok" : "Henüz kapsam denetimi yapılmadı");
+  simpleTable("tblCovCat", [{t: "Kategori", f: x => txt(x.label || x.key)}, col("Mevcut", "db"), col("Kaynaklarda uygun", "eligible"),
+    col("Aktarılmamış", "not_imported"), {t: "Kaynak kapsamı", n: 1, f: x => pctv(x.pct)}], has ? arr(c.categories) : [], "Henüz kapsam denetimi yapılmadı");
+  simpleTable("tblCovRef", [{t: "Kaynak", f: x => txt(x.source)}, {t: "Gösterge", c: "note", f: x => {
+      const td = el("td", null, "note");
+      td.appendChild(el("div", txt(x.title)));
+      if (typeof x.url === "string" && /^https?:\/\/[^\s]+$/.test(x.url)) {
+        const a = el("a", "kaynak sayfası", "ext small"); a.href = x.url; a.target = "_blank"; a.rel = "noopener noreferrer"; td.appendChild(a);
+      }
+      return td; }},
+    {t: "Değer", n: 1, f: x => typeof x.value === "number" ? num(x.value) : txt(x.value)}, {t: "Birim", f: x => txt(x.unit)}, {t: "Yıl", f: x => txt(x.year)},
+    {t: "İşletme tanımı", c: "note small", f: x => txt(x.definition)}, {t: "YOKLA kategorisi", f: x => txt(x.yokla_category)},
+    {t: "Karşılaştırılabilir", f: x => { const td = el("td"); td.appendChild(el("span", x.comparable === true ? "evet" : x.comparable === false ? "hayır" : txt(x.comparable), "badge " + (x.comparable === true ? "ok" : x.comparable === false ? "warn" : "off"))); return td; }},
+    {t: "Not", c: "note small", f: x => txt(x.note)}], has ? arr(c.reference_stats) : [], has ? "Resmî istatistik kaydı yok" : "Henüz kapsam denetimi yapılmadı");
+  const f = has && c.fill && typeof c.fill === "object" ? c.fill : null;
+  $("covFill").textContent = !f ? "Tamamlama kaydı yok." : "Son çalıştırma: " + (f.last_run ? when(f.last_run) : "veri yok") + " · Eklenen işletme: " + (typeof f.added === "number" ? num(f.added) : "veri yok")
+    + " · Kaynağa göre: " + flat(f.by_source) + " · Kurallar: " + flat(f.rules);
+}
+function selectCovIl(slug) { state.covIl = state.covIl === slug ? null : slug; renderCovProv(); renderCovDist(); paintMap(); }
+function renderCovProv() {
+  const c = covData(), rows = covProvRows(), full = !!(c && arr(c.provinces).length);
+  const cols = full ? [{t: "İl"}, {t: "Mevcut", n: 1}, {t: "Uygun", n: 1}, {t: "Aktarılmamış", n: 1}, {t: "Kaynak kapsamı", n: 1}, {t: "Yorumlu", n: 1}, {t: "Yorumsuz", n: 1}, {t: "1000 kişi başına", n: 1}, {t: "Durum"}]
+                    : [{t: "İl"}, {t: "Mevcut işletme (veritabanı)", n: 1}];
+  const tb = head($("tblCovProv"), cols);
+  if (!rows.length) return emptyRow(tb, cols.length);
+  rows.slice().sort((a, b) => collator.compare(String(a.name), String(b.name))).forEach(p => {
+    const r = el("tr"); r.className = "click" + (state.covIl === p.slug ? " sel" : "");
+    r.appendChild(el("td", txt(p.name)));
+    r.appendChild(el("td", typeof p.db === "number" ? num(p.db) : "veri yok", "n"));
+    if (full) {
+      ["eligible", "not_imported"].forEach(k => r.appendChild(el("td", typeof p[k] === "number" ? num(p[k]) : "veri yok", "n")));
+      r.appendChild(el("td", pctv(p.pct), "n"));
+      ["with_reviews", "without_reviews"].forEach(k => r.appendChild(el("td", typeof p[k] === "number" ? num(p[k]) : "veri yok", "n")));
+      r.appendChild(el("td", nv(p.per_1000), "n"));
+      const s = el("td"); if (p.low === true) s.appendChild(el("span", "düşük kapsam", "badge warn")); r.appendChild(s);
+    }
+    r.addEventListener("click", () => selectCovIl(p.slug));
+    tb.appendChild(r);
+  });
+}
+async function renderCovDist() {
+  const c = covData(), slug = state.covIl, table = $("tblCovDist");
+  const prov = covProvRows().find(p => p.slug === slug);
+  $("covDistTitle").textContent = prov ? "İlçe bazında: " + prov.name : "İlçe bazında";
+  if (!prov) return emptyRow(head(table, [{t: "İlçe"}, {t: "Mevcut", n: 1}]), 2, "Haritadan ya da tablodan bir il seçin");
+  if (c && arr(c.districts).length) {
+    const rows = arr(c.districts).filter(d => d.il_slug === slug);
+    return simpleTable("tblCovDist", [{t: "İlçe", f: x => txt(x.name)}, {t: "Mevcut", n: 1, f: x => typeof x.db === "number" ? num(x.db) : "veri yok"},
+      {t: "Uygun", n: 1, f: x => typeof x.eligible === "number" ? num(x.eligible) : "veri yok"},
+      {t: "Aktarılmamış", n: 1, f: x => typeof x.not_imported === "number" ? num(x.not_imported) : "veri yok"},
+      {t: "Kaynak kapsamı", n: 1, f: x => pctv(x.pct)},
+      {t: "Durum", f: x => { const td = el("td"); if (x.low === true) td.appendChild(el("span", "düşük kapsam", "badge warn")); return td; }}], rows, "Bu il için ilçe kaydı yok");
+  }
+  try {  // kapsam denetimi yoksa: yalnız veritabanındaki ilçe sayıları
+    const d = await api("/api/districts?il=" + encodeURIComponent(prov.name));
+    if (state.covIl !== slug) return;
+    simpleTable("tblCovDist", [{t: "İlçe", f: x => x.ilce === null || x.ilce === "" ? "(ilçe bilgisi yok)" : x.ilce}, {t: "Mevcut işletme (veritabanı)", n: 1, f: x => num(x.count)}],
+      (d.available && d.items) || [], "Veri yok");
+  } catch (e) { emptyRow(head(table, [{t: "İlçe"}]), 1, "Okunamadı: " + e.message); }
+}
+
+// ---- Türkiye haritası (satır içi SVG; il sınırları © OpenStreetMap katkıcıları, ODbL)
+const RAMP = ["#dce8f7", "#a9c6ea", "#6f9dd6", "#2f6bbf", "#0f2747"];
+const METRICS = {count: {label: "İşletme sayısı", key: "db", fmt: v => num(Math.round(v))},
+                 per_1000: {label: "1000 kişi başına işletme", key: "per_1000", fmt: nv},
+                 pct: {label: "Kaynak kapsamı", key: "pct", fmt: pctv}};
+function mapBreaks(vals, metric) {
+  if (metric === "pct") return [20, 40, 60, 80];
+  const s = vals.slice().sort((a, b) => a - b), out = [];
+  [0.2, 0.4, 0.6, 0.8].forEach(q => { const v = s[Math.min(s.length - 1, Math.floor(q * s.length))]; if (v > s[0] && (!out.length || v > out[out.length - 1])) out.push(v); });
+  return out;
+}
+function mapClass(v, br) { let i = 0; while (i < br.length && v >= br[i]) i++; return i; }
+function rampColor(i, n) { return RAMP[n <= 1 ? 2 : Math.round(i * (RAMP.length - 1) / (n - 1))]; }
+function renderMap() {
+  const svg = $("trMap"); clear(svg);
+  const m = state.map;
+  $("mapAttr").textContent = m ? m.attribution : "";
+  if (!m) { $("mapInfo").textContent = "Harita verisi (admin/tr_provinces.json) bulunamadı; admin/build_map.py betiğiyle üretilir."; clear($("mapLegend")); return; }
+  svg.setAttribute("viewBox", m.viewBox);
+  m.provinces.forEach(p => {
+    const path = document.createElementNS(svg.namespaceURI, "path");
+    path.setAttribute("d", p.d); path.dataset.slug = p.slug;
+    path.addEventListener("mousemove", e => showTip(p, e));
+    path.addEventListener("mouseleave", hideTip);
+    path.addEventListener("click", e => { selectCovIl(p.slug); showTip(p, e); });
+    svg.appendChild(path);
+  });
+  paintMap();
+}
+function paintMap() {
+  const svg = $("trMap"), rows = covProvRows(), by = {};
+  rows.forEach(p => { by[p.slug] = p; });
+  const has = k => rows.some(p => typeof p[METRICS[k].key] === "number");
+  document.querySelectorAll("[data-metric]").forEach(b => { b.disabled = !has(b.dataset.metric); });
+  if (!has(state.metric)) state.metric = "count";
+  document.querySelectorAll("[data-metric]").forEach(b => { const on = b.dataset.metric === state.metric; b.className = on ? "on" : ""; b.setAttribute("aria-pressed", on ? "true" : "false"); });
+  const notes = [];
+  if (!has("per_1000")) notes.push("1000 kişi başına: nüfus verisi yok");
+  if (!has("pct")) notes.push("kaynak kapsamı: kapsam denetimi verisi yok");
+  $("mapMetricNote").textContent = notes.join(" · ");
+  const M = METRICS[state.metric];
+  const vals = rows.map(p => p[M.key]).filter(v => typeof v === "number");
+  const br = mapBreaks(vals, state.metric), n = br.length + 1;
+  const lows = [];
+  svg.querySelectorAll("path").forEach(path => {
+    const p = by[path.dataset.slug], v = p ? p[M.key] : null, ok = typeof v === "number";
+    path.style.fill = ok ? rampColor(mapClass(v, br), n) : "";
+    const low = !!(p && p.low === true);
+    path.setAttribute("class", (ok ? "" : "nodata") + (low ? " low" : "") + (state.covIl === path.dataset.slug ? " sel" : ""));
+    if (low || state.covIl === path.dataset.slug) lows.push(path);
+  });
+  lows.forEach(path => svg.appendChild(path));  // çerçevesi vurgulu iller üstte çizilsin
+  const lg = $("mapLegend"); clear(lg);
+  lg.appendChild(el("strong", M.label + ":"));
+  if (!vals.length) lg.appendChild(el("span", "veri yok"));
+  else for (let i = 0; i < n; i++) {
+    const item = el("span"), sw = el("span", null, "sw"); sw.style.background = rampColor(i, n);
+    item.appendChild(sw);
+    item.appendChild(document.createTextNode(n === 1 ? "tüm iller" : i === 0 ? M.fmt(br[0]) + " altı" : i === n - 1 ? M.fmt(br[i - 1]) + " ve üzeri" : M.fmt(br[i - 1]) + " – " + M.fmt(br[i])));
+    lg.appendChild(item);
+  }
+  const nd = el("span"); nd.appendChild(el("span", null, "sw nodata")); nd.appendChild(document.createTextNode("veri yok")); lg.appendChild(nd);
+  const lw = el("span"); lw.appendChild(el("span", null, "sw low")); lw.appendChild(document.createTextNode("düşük kapsamlı il (turuncu çerçeve)")); lg.appendChild(lw);
+  const lowNames = rows.filter(p => p.low === true).map(p => p.name).sort(collator.compare);
+  $("mapInfo").textContent = (state.metric === "pct" ? "" : "Renk sınıfları illerin beşte birlik dilimlerine göre belirlenir. ")
+    + (covData() ? (lowNames.length ? "Kapsam denetimine göre düşük kapsamlı iller (" + lowNames.length + "): " + lowNames.join(", ") + "." : "Kapsam denetiminde düşük kapsamlı il işaretlenmemiş.")
+                 : "Düşük kapsamlı iller kapsam denetimi yapılınca işaretlenir.");
+}
+function showTip(p, e) {
+  const tip = $("mapTip"), wrap = $("mapWrap"), r = covProvRows().find(x => x.slug === p.slug) || {};
+  clear(tip);
+  tip.appendChild(el("strong", p.name));
+  const line = (l, v) => tip.appendChild(el("div", l + ": " + v));
+  line("İşletme", typeof r.db === "number" ? num(r.db) : "veri yok");
+  if (covData()) {
+    line("Kaynaklarda uygun", typeof r.eligible === "number" ? num(r.eligible) : "veri yok");
+    line("Aktarılmamış", typeof r.not_imported === "number" ? num(r.not_imported) : "veri yok");
+    line("Kaynak kapsamı", pctv(r.pct));
+    line("1000 kişi başına", nv(r.per_1000));
+    if (r.low === true) tip.appendChild(el("div", "Düşük kapsamlı il", "msg warn"));
+  }
+  tip.style.display = "block";
+  const box = wrap.getBoundingClientRect();
+  let x = e.clientX - box.left + 14, y = e.clientY - box.top + 14;
+  if (x + tip.offsetWidth > box.width - 4) x = Math.max(4, e.clientX - box.left - tip.offsetWidth - 14);
+  if (y + tip.offsetHeight > box.height - 4) y = Math.max(4, e.clientY - box.top - tip.offsetHeight - 14);
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+function hideTip() { $("mapTip").style.display = "none"; }
+document.querySelectorAll("[data-metric]").forEach(b => b.addEventListener("click", () => { state.metric = b.dataset.metric; paintMap(); }));
+
+// ---- Hata kayıtları
+function renderErrors(d) {
+  const cols = [{t: "Kaynak"}, {t: "Tür / iş"}, {t: "Zaman"}, {t: "Başarısız", n: 1}, {t: "Çıkış kodu", n: 1}, {t: "Ayrıntı"}];
+  const tb = head($("tblErrors"), cols);
+  if (!d) return emptyRow(tb, cols.length, "Okunamadı");
+  const rows = [];
+  d.runs.forEach(x => rows.push({src: "runs no " + x.id, kind: x.kind, at: x.finished_at || x.started_at, failed: x.failed, code: null, detail: flat(x.errors)}));
+  d.jobs.forEach(j => rows.push({src: "panel işi", kind: j.job, at: j.finished_at || j.started_at, failed: null, code: j.exit_code, detail: jobStateText(j) + " · " + j.log}));
+  rows.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  if (!rows.length) return emptyRow(tb, cols.length, d.runs_available ? "Kayıtlı hata yok" : "Veri yok (runs tablosu okunamadı); panel işlerinde hata kaydı yok");
+  rows.forEach(x => {
+    const r = el("tr");
+    r.appendChild(el("td", x.src)); r.appendChild(el("td", txt(x.kind))); r.appendChild(el("td", when(x.at)));
+    r.appendChild(el("td", num(x.failed), "n")); r.appendChild(el("td", num(x.code), "n"));
+    r.appendChild(el("td", x.detail, "note small"));
+    tb.appendChild(r);
+  });
+}
+
+// ---- Yayın
+function renderGit(g) {
+  const t = $("gitTiles"); clear(t);
+  const a = g && g.available;
+  tile(t, "Dal", a ? txt(g.branch) : DASH, true);
+  tile(t, "Son commit", a && g.commit ? g.commit.short + " · " + when(g.commit.date) : DASH, true);
+  tile(t, "Yayın verisinde değişen dosya", a ? num(g.data_changed) : DASH);
+  tile(t, "Depodaki tüm değişiklikler", a ? num(g.all_changed) : DASH);
+  tile(t, "Gönderilmemiş commit", a ? num(g.ahead) : DASH);
+  tile(t, "Uzaktan geride", a ? num(g.behind) : DASH);
+  $("gitNote").textContent = !g ? "Git durumu okunamadı." : !a ? "Veri yok: proje klasörü bir git deposu değil."
+    : (g.commit ? "Son commit iletisi: " + g.commit.subject + ". " : "") + "Uzak depo: " + txt(g.remote)
+      + ". İleri/geri farkı, son push ya da fetch anındaki origin/main kaydına göredir; panel bu bilgiyi ağdan sorgulamaz.";
+}
+function pubReady() { $("pubBtn").disabled = !($("pubCheck").checked && $("pubConfirm").value === "YAYINLA"); }
+$("pubCheck").addEventListener("change", pubReady);
+$("pubConfirm").addEventListener("input", pubReady);
+function pubOut(text, kind) { const m = $("pubMsgOut"); m.textContent = text || ""; m.className = "msg" + (kind ? " " + kind : ""); }
+$("pubBtn").addEventListener("click", async () => {
+  if (!($("pubCheck").checked && $("pubConfirm").value === "YAYINLA")) return;
+  $("pubBtn").disabled = true;
+  pubOut("Yayın sürüyor: doğrulama ve gönderme tamamlanana kadar bekleyin");
+  const box = $("pubSteps"); clear(box);
+  try {
+    const d = await api("/api/publish", {method: "POST", headers: {"Content-Type": "application/json"},
+                                         body: JSON.stringify({confirm: $("pubConfirm").value, message: $("pubMsg").value})});
+    d.steps.forEach(s => {
+      box.appendChild(el("div", s.name + " · çıkış kodu " + s.code + " · " + s.command, "small mono mt8"));
+      box.appendChild(el("pre", s.output || "(çıktı yok)", "out"));
+    });
+    if (d.ok) pubOut(d.committed ? "Yayınlandı: yeni commit oluşturuldu ve gönderildi." : "Gönderildi: commit edilecek yeni veri değişikliği yoktu.", "good");
+    else pubOut("Yayınlanmadı (" + d.stopped_at + "): " + d.reason, "err");
+  } catch (e) { pubOut("Yayın yapılamadı: " + e.message, "err"); }
+  $("pubCheck").checked = false; $("pubConfirm").value = ""; pubReady();
+  api("/api/git").then(renderGit).catch(() => renderGit(null));
+  loadJobs();
+});
+const LIVE_KEYS = {businesses: "İşletme", provinces: "İl", districts: "İlçe", categories: "Kategori", businesses_with_reviews: "Yorumu olan işletme",
+                   reviews_accessed: "Erişilen yorum", reviews_analyzed: "Analiz edilen yorum"};
+function renderLive(d) {
+  const cols = [{t: "Değer"}, {t: "Yerel (data/)", n: 1}, {t: "Canlı site", n: 1}, {t: "Durum"}];
+  const tb = head($("tblLive"), cols);
+  if (!d) { emptyRow(tb, cols.length, "Okunamadı"); return; }
+  const loc = d.local, live = d.live;
+  if (!loc && !live) { emptyRow(tb, cols.length, d.local_error === "manifest_yok" ? "Veri yok: yerel manifest dosyası bulunamadı" : "Veri yok: yerel manifest okunamadı"); }
+  const keys = d.diff.length ? d.diff.map(x => x.key) : loc ? Object.keys(loc.totals).concat("categories" in loc.totals ? [] : ["categories"]) : [];
+  keys.forEach(k => {
+    const pick = m => !m ? null : (k in m.totals ? m.totals[k] : k === "categories" ? m.categories : null);
+    const l = pick(loc), v = pick(live);
+    const r = el("tr");
+    r.appendChild(el("td", LIVE_KEYS[k] || k));
+    r.appendChild(el("td", num(l), "n")); r.appendChild(el("td", live ? num(v) : DASH, "n"));
+    const s = el("td");
+    if (live) s.appendChild(el("span", l === v ? "aynı" : "farklı", "badge " + (l === v ? "ok" : "bad")));
+    else s.textContent = d.checked ? "canlı değer okunamadı" : "kontrol edilmedi";
+    r.appendChild(s); tb.appendChild(r);
+  });
+  if (loc || live) {
+    const r = el("tr");
+    r.appendChild(el("td", "Üretim zamanı"));
+    r.appendChild(el("td", loc ? when(loc.generated_at) : DASH, "n")); r.appendChild(el("td", live ? when(live.generated_at) : DASH, "n"));
+    r.appendChild(el("td", live && loc ? (d.same_build ? "aynı sürüm" : "farklı sürüm") : d.checked ? "canlı değer okunamadı" : "kontrol edilmedi"));
+    tb.appendChild(r);
+  }
+  $("liveNote").textContent = "Adres: " + d.url + (d.checked_at ? " · Kontrol zamanı: " + when(d.checked_at) : " · Canlı site henüz kontrol edilmedi; kontrol yalnız düğmeyle yapılır.");
+  const m = $("liveMsg");
+  if (!d.checked) { m.textContent = ""; m.className = "msg"; }
+  else if (d.live_error) { m.textContent = "Canlı site okunamadı: " + d.live_error; m.className = "msg err"; }
+  else if (d.match === null) { m.textContent = "Canlı site okundu; yerel manifest olmadığı için karşılaştırılamadı."; m.className = "msg warn"; }
+  else if (d.match) { m.textContent = d.same_build ? "Canlı site yerel veriyle aynı." : "Toplamlar aynı; üretim zamanı farklı."; m.className = "msg good"; }
+  else { m.textContent = "Canlı site yerel veriden farklı: yayın bekliyor ya da GitHub Pages henüz güncellenmedi."; m.className = "msg warn"; }
+}
+$("liveBtn").addEventListener("click", async () => {
+  $("liveBtn").disabled = true; $("liveMsg").textContent = "Canlı site okunuyor"; $("liveMsg").className = "msg";
+  try { renderLive(await api("/api/live?check=1")); state.liveChecked = true; }
+  catch (e) { $("liveMsg").textContent = "Kontrol yapılamadı: " + e.message; $("liveMsg").className = "msg err"; }
+  $("liveBtn").disabled = false;
+});
+
+// ---- Yükleme döngüsü
+let busy = false;
+async function loadAll() {
+  if (busy) return; busy = true;
+  $("status").textContent = "Yükleniyor";
+  const safe = p => api(p).catch(() => null);
+  try {
+    const [sum, prov, cat, src, miss, runs, speed, prog, ctl, stor, errs, git, live, over, cov, bak] = await Promise.all(
+      ["/api/summary", "/api/provinces", "/api/categories", "/api/sources", "/api/missing", "/api/runs?limit=30",
+       "/api/speed", "/api/progress", "/api/control", "/api/storage", "/api/errors", "/api/git", "/api/live",
+       "/api/overview", "/api/coverage", "/api/backups"].map(safe));
+    if (sum === null) { $("status").textContent = "Sunucuya ulaşılamadı (" + new Date().toLocaleTimeString("tr-TR") + ")"; return; }
+    renderSummary(sum, stor, runs);
+    state.prov = (prov && prov.available && prov.items) || [];
+    if (state.selIl && !state.prov.some(p => p.il === state.selIl)) state.selIl = null;
+    renderProvinces();
+    renderDist("tblCat", cat, "Kategori", "(kategori yok)");
+    renderDist("tblSrc", src, "Kaynak", "(kaynak yok)");
+    renderDist("tblCatTop", cat && cat.available ? {available: true, items: cat.items.slice(0, 10), total: cat.items.reduce((n, i) => n + i.count, 0)} : cat, "Kategori", "(kategori yok)");
+    renderOverview(over); renderBackups(bak);
+    state.cov = cov; renderCoverage(); fillBizIl(); syncActions();
+    renderMissing(miss); renderRuns(runs); renderSpeed(speed); renderProgress(prog);
+    renderControl(ctl); renderStorage(stor); renderErrors(errs); renderGit(git);
+    if (!state.liveChecked) renderLive(live);
+    await Promise.all([loadDistricts(), loadQueue()]);
+    $("status").textContent = "Son okuma: " + new Date().toLocaleTimeString("tr-TR");
+  } finally { busy = false; }
+}
+$("refresh").addEventListener("click", () => { loadAll(); loadJobs(); });
+setInterval(() => { if ($("auto").checked && !document.hidden) { loadAll(); if (!state.jobTimer) loadJobs(); } }, 15000);
+loadStatic(); loadAll(); loadJobs(); loadLog();
+</script>
+</body>
+</html>

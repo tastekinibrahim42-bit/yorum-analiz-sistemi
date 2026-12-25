@@ -1,12 +1,13 @@
 """Ortak yardımcılar: yol, slug, normalizasyon, SQLite şeması."""
+import os
 import re
 import sqlite3
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DB_PATH = ROOT / "data_local" / "yokla.db"
+DB_PATH = Path(os.environ.get("YOKLA_DB") or ROOT / "data_local" / "yokla.db")  # test/CI için değiştirilebilir
 PBF_PATH = ROOT / ".cache" / "osm" / "turkey-latest.osm.pbf"
-DATA_DIR = ROOT / "data"
+DATA_DIR = Path(os.environ.get("YOKLA_DATA_DIR") or ROOT / "data")
 
 _TR = str.maketrans("çğıöşüâîû", "cgiosuaiu")
 
@@ -50,18 +51,18 @@ CREATE TABLE IF NOT EXISTS progress(key TEXT PRIMARY KEY, value TEXT);
 
 
 def connect():
-    DB_PATH.parent.mkdir(exist_ok=True)
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(DB_PATH)
     con.executescript("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;" + SCHEMA)
     return con
 
 
-def job_status(con, stage, done=0, total=None, rate=None, ok=0, failed=0, pending=None):
+def job_status(con, stage, done=0, total=None, rate=None, ok=0, failed=0, pending=None, new=None, updated=None):
     """Data Center canlı ilerleme sözleşmesi: progress['job.status'] = JSON."""
     import json
     from datetime import datetime, timezone
     con.execute("INSERT OR REPLACE INTO progress VALUES('job.status', ?)", (json.dumps({
         "stage": stage, "done": done, "total": total, "rate": rate, "ok": ok, "failed": failed,
-        "pending": pending, "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds")},
+        "pending": pending, "new": new, "updated": updated, "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds")},
         ensure_ascii=False),))
     con.commit()

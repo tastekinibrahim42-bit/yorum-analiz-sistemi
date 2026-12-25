@@ -1,33 +1,33 @@
 {
- "url": "http://127.0.0.1:8937/",
- "tarih": "2026-12-22T13:38:16.795Z",
+ "url": "http://127.0.0.1:8811/",
+ "tarih": "2026-12-25T10:14:58.421Z",
  "toplam": 101,
- "gecti": 87,
- "kaldi": 14,
+ "gecti": 101,
+ "kaldi": 0,
  "olcumler": {
   "acilis": {
    "istek_toplam": 8,
    "istek_kendi": 4,
    "istek_harici": 4,
-   "bayt_kendi": 217032,
+   "bayt_kendi": 224198,
    "bayt_harici": 346526,
    "kendi": [
-    "index.html 200 152022B",
-    "data/metadata/manifest.json 200 2508B",
+    "index.html 200 158976B",
+    "data/metadata/manifest.json 200 2720B",
     "data/indexes/provinces.json 200 54717B",
     "reviews_database.json 200 7785B"
    ],
    "harici": [
-    "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.glo 200 287414B",
     "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;40 200 10152B",
-    "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4 200 21688B",
-    "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4 200 27272B"
+    "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.glo 200 287414B",
+    "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4 200 27272B",
+    "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4 200 21688B"
    ],
-   "hazir_ms": 555
+   "hazir_ms": 631
   },
   "il_secimi_ms": {
-   "medyan": 37,
-   "en_yavas": 785
+   "medyan": 35,
+   "en_yavas": 751
   },
   "tarama_81_il": {
    "ilce_dosyasi_istegi": 388,
@@ -36,28 +36,28 @@
   },
   "istanbul_arama": {
    "satir": 129956,
-   "suz_çiçek": 4,
-   "suz_şişli": 5,
-   "suz_eczane": 5.7,
-   "suz_a": 0.6,
-   "suz_kadıköy kahve": 4.7,
+   "suz_çiçek": 3.8,
+   "suz_şişli": 4.7,
+   "suz_eczane": 5.6,
+   "suz_a": 0.5,
+   "suz_kadıköy kahve": 4.5,
    "uctan_uca_ms": [
-    16.1,
-    21.1,
-    302.5
+    13.4,
+    15.9,
+    16
    ],
-   "yazim_ilk_ms": 140.4,
-   "yazim_sonraki_ms": 6.3,
-   "dizin_kurma_ms": 253.1,
+   "yazim_ilk_ms": 89.2,
+   "yazim_sonraki_ms": 21.8,
+   "dizin_kurma_ms": 185.4,
    "olcek_satir": 454845,
-   "olcek_dizin_kurma_ms": 718.8,
-   "olcek_suz_ms": 14.9,
-   "olcek_yazim_ilk_ms": 301.5
+   "olcek_dizin_kurma_ms": 662.2,
+   "olcek_suz_ms": 13.1,
+   "olcek_yazim_ilk_ms": 256.6
   },
   "analiz_dosyasi": 35,
   "konsol": {
-   "beklenmeyen": 50,
-   "beklenen_ag_hatasi": 6
+   "beklenmeyen": 0,
+   "beklenen_ag_hatasi": 2
   }
  },
  "sonuclar": [
@@ -80,7 +80,7 @@
    "area": "Açılış",
    "name": "Ölçüm: istek sayısı ve bayt (yerel sunucu, sıkıştırmasız)",
    "ok": true,
-   "detail": "toplam 8 istek; kendi 4 istek 211.9 KB; harici 4 istek 338.4 KB; hazır 555 ms"
+   "detail": "toplam 8 istek; kendi 4 istek 218.9 KB; harici 4 istek 338.4 KB; hazır 631 ms"
   },
   {
    "no": 4,
@@ -157,7 +157,7 @@
    "area": "Veri yükleme",
    "name": "Her il için yalnız ilk sayfanın gerektirdiği sınırlı ilçe dosyası (tümü indirilmez)",
    "ok": true,
-   "detail": "{\"ilce_dosyasi_istegi\":388,\"toplam_ilce_dosyasi\":998,\"indirilen_MB\":92.82}; il seçimi medyan 37 ms, en yavaş 785 ms"
+   "detail": "{\"ilce_dosyasi_istegi\":388,\"toplam_ilce_dosyasi\":998,\"indirilen_MB\":92.82}; il seçimi medyan 35 ms, en yavaş 751 ms"
   },
   {
    "no": 15,
@@ -353,14 +353,14 @@
    "area": "Performans",
    "name": "Ölçek denemesi (dizin bellekte ~2,5 kat): süzme < 50 ms, dizin kurma < 1000 ms",
    "ok": true,
-   "detail": "satır 454845; süzme 14.9 ms; dizin kurma 718.8 ms; yazım düzeltme ilk 301.5 ms"
+   "detail": "satır 454845; süzme 13.1 ms; dizin kurma 662.2 ms; yazım düzeltme ilk 256.6 ms"
   },
   {
    "no": 43,
    "area": "Performans",
    "name": "İstanbul araması (süzme medyanı < 50 ms, uçtan uca < 200 ms)",
-   "ok": false,
-   "detail": "{\"satir\":129956,\"suz_çiçek\":4,\"suz_şişli\":5,\"suz_eczane\":5.7,\"suz_a\":0.6,\"suz_kadıköy kahve\":4.7,\"uctan_uca_ms\":[16.1,21.1,302.5],\"yazim_ilk_ms\":140.4,\"yazim_sonraki_ms\":6.3,\"dizin_kurma_ms\":253.1,\"olcek_satir\":454845,\"olcek_dizin_kurma_ms\":718.8,\"olcek_suz_ms\":14.9,\"olcek_yazim_ilk_ms\":301.5}"
+   "ok": true,
+   "detail": "{\"satir\":129956,\"suz_çiçek\":3.8,\"suz_şişli\":4.7,\"suz_eczane\":5.6,\"suz_a\":0.5,\"suz_kadıköy kahve\":4.5,\"uctan_uca_ms\":[13.4,15.9,16],\"yazim_ilk_ms\":89.2,\"yazim_sonraki_ms\":21.8,\"dizin_kurma_ms\":185.4,\"olcek_satir\":454845,\"olcek_dizin_kurma_ms\":662.2,\"olcek_suz_ms\":13.1,\"olcek_yazim_ilk_ms\":256.6}"
   },
   {
    "no": 44,
@@ -577,14 +577,14 @@
    "area": "Proje Hakkında",
    "name": "#/hakkinda görünümü: 11 başlık + SVG mimari şeması; liste gizlenir",
    "ok": true,
-   "detail": "Amaç | Çözdüğü problem | Kullanılan teknolojiler | Sistem mimarisi | Veri toplama yöntemi | Yapay zekâ analiz yöntemi | Türkiye kapsamı | Ölçülmüş performans | Veri kaynakları ve lisanslar | Sınırlamalar | Gelecek geliştirmeler"
+   "detail": "Amaç | Çözdüğü problem | Kullanılan teknolojiler | Sistem mimarisi | Veri toplama yöntemi | Yapay zekâ analiz yöntemi | Türkiye kapsamı | Ölçülmüş performans | Otomatik güncelleme ve yönetim | Veri kaynakları ve lisanslar | Sınırlamalar | Gelecek geliştirmeler"
   },
   {
    "no": 75,
    "area": "Proje Hakkında",
    "name": "Sayılar manifest'ten okunur (toplam, il, ilçe, kategori, kaynak dağılımı)",
    "ok": true,
-   "detail": "520.037 İŞLETME KAYDI 81 İL 998 İLÇE 29 KATEGORİ 35 YORUMU OLAN İŞLETME 35 ERİŞİLEN YORUM 32 ANALİZ EDİLEN YORUM 22.12.2026 VERİ TARİHİ"
+   "detail": "V4.0 YOKLA SÜRÜMÜ 520.037 İŞLETME KAYDI 81 İL 998 İLÇE 29 KATEGORİ 35 YORUMU OLAN İŞLETME 35 ERİŞİLEN YORUM 32 ANALİZ EDİLEN YORUM 22.12.2026 KAYNAK VERİ TARİHİ 22.12.2026 16:32 SON VERİ GÜNCELLEME (T"
   },
   {
    "no": 76,
@@ -611,8 +611,8 @@
    "no": 79,
    "area": "Kaynak",
    "name": "Bilinmeyen src anahtarı (sentetik) arayüzü bozmaz: detay açılır, anahtar metin olarak gösterilir, OSM bağlantısı yok",
-   "ok": false,
-   "detail": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED|Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+   "ok": true,
+   "detail": ""
   },
   {
    "no": 80,
@@ -674,64 +674,64 @@
    "no": 88,
    "area": "Eski akış",
    "name": "reviews_database.json bozuksa site çalışır; eski kayıtlar ilçe dosyasından yine listelenir",
-   "ok": false,
-   "detail": "969 İşletme Failed to load resource: net::ERR_INTERNET_DISCONNECTED|Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+   "ok": true,
+   "detail": "969 İşletme "
   },
   {
    "no": 89,
    "area": "Mobil",
    "name": "375px: yatay taşma yok (açılış, İstanbul listesi, boş durum + öneri, karşılaştırma (3), detay açık, detay (telefon/web dolu), detay (yorum analizi), Proje Hakkında)",
-   "ok": false,
-   "detail": "açılış: 20px; İstanbul listesi: 20px; boş durum + öneri: 20px; karşılaştırma (3): 20px; detay açık: 20px; detay (telefon/web dolu): 20px; detay (yorum analizi): 20px; Proje Hakkında: 393px"
+   "ok": true,
+   "detail": "taşma 0 px (8 ekran)"
   },
   {
    "no": 90,
    "area": "Mobil",
    "name": "375px: dokunma hedefleri ≥ 44 px",
-   "ok": false,
-   "detail": "2 öğe küçük: A#navHome.Keşfet 46x18 ; A#navAbout.HakkındaProje Hakk 176x18"
+   "ok": true,
+   "detail": "8 ekranda 44 px altı öğe yok"
   },
   {
    "no": 91,
    "area": "Mobil",
    "name": "375px: kategori sekmeleri kendi içinde yatay kayar",
-   "ok": false,
-   "detail": "{\"sw\":359,\"cw\":359}"
+   "ok": true,
+   "detail": "{\"sw\":5238,\"cw\":343}"
   },
   {
    "no": 92,
    "area": "Konsol",
    "name": "375px: konsol/JS hatası yok",
-   "ok": false,
-   "detail": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+   "ok": true,
+   "detail": ""
   },
   {
    "no": 93,
    "area": "Mobil",
    "name": "390px: yatay taşma yok (açılış, İstanbul listesi, boş durum + öneri, karşılaştırma (3), detay açık, detay (telefon/web dolu), detay (yorum analizi), Proje Hakkında)",
-   "ok": false,
-   "detail": "açılış: 20px; İstanbul listesi: 20px; boş durum + öneri: 20px; karşılaştırma (3): 20px; detay açık: 20px; detay (telefon/web dolu): 20px; detay (yorum analizi): 20px; Proje Hakkında: 378px"
+   "ok": true,
+   "detail": "taşma 0 px (8 ekran)"
   },
   {
    "no": 94,
    "area": "Mobil",
    "name": "390px: dokunma hedefleri ≥ 44 px",
-   "ok": false,
-   "detail": "2 öğe küçük: A#navHome.Keşfet 46x18 ; A#navAbout.HakkındaProje Hakk 176x18"
+   "ok": true,
+   "detail": "8 ekranda 44 px altı öğe yok"
   },
   {
    "no": 95,
    "area": "Mobil",
    "name": "390px: kategori sekmeleri kendi içinde yatay kayar",
-   "ok": false,
-   "detail": "{\"sw\":374,\"cw\":374}"
+   "ok": true,
+   "detail": "{\"sw\":5238,\"cw\":358}"
   },
   {
    "no": 96,
    "area": "Konsol",
    "name": "390px: konsol/JS hatası yok",
-   "ok": false,
-   "detail": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+   "ok": true,
+   "detail": ""
   },
   {
    "no": 97,
@@ -744,8 +744,8 @@
    "no": 98,
    "area": "Konsol",
    "name": "768px: konsol/JS hatası yok",
-   "ok": false,
-   "detail": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+   "ok": true,
+   "detail": ""
   },
   {
    "no": 99,
@@ -758,15 +758,15 @@
    "no": 100,
    "area": "Konsol",
    "name": "1440px: konsol/JS hatası yok",
-   "ok": false,
-   "detail": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED | Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+   "ok": true,
+   "detail": ""
   },
   {
    "no": 101,
    "area": "Konsol",
    "name": "Tüm senaryolarda konsol/JS hatası yok (bilerek kesilen ağ istekleri hariç)",
-   "ok": false,
-   "detail": "[bağlantı] console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED @ https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap || [bağlantı] console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED @ https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.global.js || [bağlantı] console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED @ https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap || [bağlantı] console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED @ "
+   "ok": true,
+   "detail": ""
   }
  ]
 }

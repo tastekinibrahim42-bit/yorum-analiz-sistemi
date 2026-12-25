@@ -19,7 +19,7 @@ from shapely.strtree import STRtree
 
 from . import admin_areas
 from .categories import classify
-from .common import PBF_PATH, connect, fold
+from .common import PBF_PATH, connect, fold, job_status, slug
 
 KEYS = ("amenity", "shop", "tourism", "leisure", "healthcare", "craft", "office")
 COLS = ("yokla_id", "source", "source_id", "name", "name_norm", "il", "ilce", "mahalle", "address", "lat", "lon",
@@ -70,9 +70,19 @@ def poi_row(kind, obj, lat, lon):
             obj.timestamp.date().isoformat(), "kaynak"]
 
 
-def run(pbf):
+def snapshot(pbf):
+    """Veri tarihi: indirilen dosyanın kaynak sunucudaki son değişiklik zamanı (curl -R ile korunur)."""
+    return datetime.fromtimestamp(pbf.stat().st_mtime, timezone.utc).date().isoformat()
+
+
+def run(pbf, only_il=None, only_ilce=None):
+    """only_il / only_ilce (slug): yalnız o il ya da ilçedeki kayıtlar yazılır; kapsam dışı kayıtlara dokunulmaz."""
     t0 = time.time()
     con = connect()
+    scope = "Türkiye" if not only_il else only_il + ("/" + only_ilce if only_ilce else "")
+    job_status(con, f"OSM okunuyor ({scope})")
+    total_hint = con.execute("SELECT COUNT(*) FROM businesses WHERE source='osm'").fetchone()[0] or None
+    seen_obj = 0
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
     idx = f"sparse_file_array,{pbf.parent / 'nodes.idx'}"
     fp = (osmium.FileProcessor(str(pbf)).with_locations(idx)
@@ -80,6 +90,10 @@ def run(pbf):
           .with_filter(osmium.filter.KeyFilter(*KEYS, "boundary")))
     rows, admin, bad = [], {4: [], 6: [], 8: []}, 0
     for o in fp:
+        seen_obj += 1
+        if seen_obj % 250000 == 0:  # canlı ilerleme: toplam, önceki çalıştırmadaki OSM kayıt sayısıdır (yoksa bilinmez)
+            job_status(con, f"OSM okunuyor ({scope})", len(rows), total_hint and max(total_hint, len(rows)),
+                       round(len(rows) / max(time.time() - t0, 0.1)))
         if o.is_node():
             if o.location.valid():
                 r = poi_row("n", o, o.location.lat, o.location.lon)
@@ -126,8 +140,28 @@ def run(pbf):
         r.append(hashlib.sha1(json.dumps(r, ensure_ascii=False).encode()).hexdigest()[:16])
         keep.append(r)
     t_loc = time.time() - t0 - t_read
+    where, args = "source='osm'", []
+    if only_il:
+        keep = [r for r in keep if slug(r[5]) == only_il and (not only_ilce or slug(r[6] or "") == only_ilce)]
+        names = {r[0]: r[0] for r in con.execute("SELECT DISTINCT il FROM businesses WHERE il IS NOT NULL")}
+        il_name = next((n for n in names if slug(n) == only_il), None)
+        if il_name is None and not keep:
+            raise SystemExit(f"Bilinmeyen il: {only_il}")
+        where += " AND il=?"
+        args.append(il_name or keep[0][5])
+        if only_ilce:
+            ilce_name = next((r[0] for r in con.execute("SELECT DISTINCT ilce FROM businesses WHERE il=? AND ilce IS NOT NULL",
+                                                        (args[0],)) if slug(r[0]) == only_ilce), None)
+            if ilce_name is None and not keep:
+                raise SystemExit(f"Bilinmeyen ilçe: {only_il}/{only_ilce}")
+            where += " AND ilce=?"
+            args.append(ilce_name or keep[0][6])
+    job_status(con, f"OSM yazılıyor ({scope})", len(keep), len(keep))
 
-    old = dict(con.execute("SELECT yokla_id, row_hash FROM businesses WHERE source='osm'"))
+    old = dict(con.execute(f"SELECT yokla_id, row_hash FROM businesses WHERE {where}", args))
+    if only_il:  # başka il/ilçeye taşınmış kayıt kapsam dışında zaten varsa yeni sanılmasın
+        elsewhere = {r[0] for r in con.execute("SELECT yokla_id FROM businesses WHERE source='osm'")} - set(old)
+        keep = [r for r in keep if r[0] not in elsewhere]
     new = [r for r in keep if r[0] not in old]
     upd = [r for r in keep if r[0] in old and old[r[0]] != r[-1]]
     gone = set(old) - {r[0] for r in keep}
@@ -136,14 +170,18 @@ def run(pbf):
     con.executemany("UPDATE businesses SET " + ",".join(f"{c}=?" for c in COLS[1:]) + " WHERE yokla_id=?",
                     [r[1:] + [r[0]] for r in upd])
     # OSM'den kalkan kayıt silinmez; durum işaretlenir (silme onay gerektirir)
+    # Kaynağa geri dönen kayıt yeniden yayınlanabilir olur
+    con.executemany("UPDATE businesses SET status=NULL, reliability='kaynak' WHERE yokla_id=? AND status='kaynakta_yok'",
+                    [(r[0],) for r in keep if r[0] in old])
     con.executemany("UPDATE businesses SET status='kaynakta_yok', reliability='supheli' WHERE yokla_id=?",
                     [(g,) for g in gone])
-    con.execute("INSERT OR REPLACE INTO progress VALUES('osm.snapshot', ?)", (date.today().isoformat(),))
+    if not only_il:  # kısmi güncelleme tüm veri setinin tarihini değiştirmez
+        con.execute("INSERT OR REPLACE INTO progress VALUES('osm.snapshot', ?)", (snapshot(pbf),))
     con.execute("INSERT OR REPLACE INTO progress VALUES('osm.admin', ?)",
                 (json.dumps({"il": len({a[0] for a in admin[4]}), "ilce_poligon": len(admin[6]),
                              "mahalle_poligon": len(admin[8]), "bozuk": bad}),))
     stats = {"okunan_poi": len(rows), "turkiye_ici": len(keep), "yeni": len(new), "guncellenen": len(upd),
-             "kaynakta_yok": len(gone), "ilcesiz": sum(1 for r in keep if not r[6]),
+             "kaynakta_yok": len(gone), "kapsam": scope, "ilcesiz": sum(1 for r in keep if not r[6]),
              "il_poligon": len(admin[4]), "ilce_poligon": len(admin[6]), "mahalle_poligon": len(admin[8]),
              "okuma_sn": round(t_read, 1), "konum_sn": round(t_loc, 1), "toplam_sn": round(time.time() - t0, 1),
              "isletme_sn": round(len(keep) / (time.time() - t0)),
@@ -153,6 +191,8 @@ def run(pbf):
                 (started, datetime.now(timezone.utc).isoformat(timespec="seconds"), len(keep), bad, len(new),
                  len(upd), json.dumps(stats, ensure_ascii=False)))
     con.commit()
+    job_status(con, f"OSM tamamlandı ({scope})", len(keep), len(keep), stats["isletme_sn"], len(keep), bad, 0,
+               len(new), len(upd))
     (pbf.parent / 'nodes.idx').unlink(missing_ok=True)  # 1,7 GB geçici dizin
     print(json.dumps(stats, ensure_ascii=False, indent=1))
     return stats

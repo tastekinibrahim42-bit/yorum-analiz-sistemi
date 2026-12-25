@@ -139,6 +139,8 @@
       <p class="text-sm sm:text-base text-slate-500 font-normal leading-relaxed max-w-2xl mx-auto">
         <span id="coverageText">İl seçerek işletmeleri arayın</span>; kayıtlı olmayan işletmeler için canlı Google Haritalar'a yönlendirilir, hiçbir puan veya yorum uydurulmaz.
       </p>
+      <!-- Gerçek güncelleme bilgisi: sayılar ve tarih manifest.json'dan (başarılı işlemlerden) okunur -->
+      <dl id="homeStats" hidden aria-label="YOKLA veri özeti" class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-3 text-center"></dl>
     </div>
 
     <!-- Minimalist Google-Style Floating Search Bar -->
@@ -530,6 +532,18 @@
       </div>
 
       <div class="bg-white p-6 sm:p-7 rounded-3xl diffused-shadow border border-slate-100 space-y-3">
+        <h3>Otomatik güncelleme ve yönetim</h3>
+        <ul>
+          <li><strong>Günlük denetim:</strong> her gün 03.00'te (Türkiye saati) GitHub Actions üzerinde ücretsiz ve izinli kaynaklar (OpenStreetMap, Mangrove Reviews) denetlenir; yalnız yeni ya da değişen kayıtlar işlenir.</li>
+          <li><strong>Yerel yapay zekâ:</strong> yorum analizi yöneticinin bilgisayarındaki yerel modelle yapılır; bilgisayar açıldığında kaldığı yerden sürer. Aynı yorum ikinci kez analiz edilmez.</li>
+          <li><strong>Koruma:</strong> doğrulama başarısız olursa ya da kayıt sayısı beklenmedik biçimde düşerse yayındaki veri değiştirilmez.</li>
+          <li><strong>Gerçek tarihler:</strong> sitedeki güncelleme tarihleri elle yazılmaz; yalnız başarıyla tamamlanan işlemlerden üretilir. Başarısız bir denemede son başarılı tarih aynen kalır.</li>
+          <li><strong>Bağımsız yönetim paneli:</strong> veri toplama, analiz, yedekleme ve yayın yalnız yöneticinin bilgisayarında çalışan ayrı bir panelden yürütülür; bu herkese açık sitede hiçbir yönetim yetkisi yoktur.</li>
+        </ul>
+        <p id="aboutUpdates" class="text-xs text-slate-500"></p>
+      </div>
+
+      <div class="bg-white p-6 sm:p-7 rounded-3xl diffused-shadow border border-slate-100 space-y-3">
         <h3>Veri kaynakları ve lisanslar</h3>
         <div class="overflow-x-auto"><table id="aboutSources" class="w-full border-collapse text-left"></table></div>
         <p>Yorum metinleri: <a href="https://mangrove.reviews" target="_blank" rel="noopener noreferrer" class="tap font-semibold text-slate-900 underline underline-offset-2">Mangrove Reviews</a> (CC BY 4.0). Her yorum yazarı, tarihi ve özgün bağlantısıyla gösterilir.</p>
@@ -540,21 +554,21 @@
           <h3>Sınırlamalar</h3>
           <ul>
             <li>OpenStreetMap'te puan ve yorum bulunmaz; bu kayıtlarda puan gösterilmez.</li>
-            <li>Alan doluluğu sınırlıdır: adres %28, telefon %22, çalışma saati %11, web sitesi %8.</li>
+            <li id="aboutFill">Alan doluluğu sınırlıdır; oranlar veri özetinden okunur.</li>
             <li>Yorum kaynağı yalnız Mangrove Reviews'tur ve Türkiye için yorum sayısı azdır.</li>
             <li>Google, Yelp ve TripAdvisor kullanım koşulları yorum ve puanların saklanmasına izin vermediğinden bu veriler tutulmaz.</li>
-            <li>Kapsam OpenStreetMap'in kapsamı kadardır; %100 kapsam iddiası yoktur.</li>
+            <li>Kapsam, OpenStreetMap ve Overture Maps kaynaklarının kapsamı kadardır; Türkiye'deki bütün işletmeleri içerdiği iddia edilmez. Kaynak kapsamı ile gerçek işletme kapsamı ayrı kavramlardır.</li>
             <li>Sayfadaki işletmeler altlık haritası olmayan bir konum krokisiyle gösterilir; etkileşimli çok işaretli harita yoktur.</li>
           </ul>
         </div>
         <div class="bg-white p-6 sm:p-7 rounded-3xl diffused-shadow border border-slate-100 space-y-3">
           <h3>Gelecek geliştirmeler</h3>
           <ul>
-            <li>Overture Maps Places verisinin doğrulanarak eklenmesi ve mevcut kayıtlarla eşleştirilmesi.</li>
+            <li>Kaynak kapsamının resmî istatistiklerle (TÜİK ve sektör kurumları) düzenli karşılaştırılması.</li>
             <li>Lisansı uygun ek yorum kaynaklarının araştırılması.</li>
             <li>Arama dizinine doluluk ve yorum bilgisinin eklenmesiyle il genelinde daha zengin sıralama.</li>
             <li>Çevrimdışı altlık gerektirmeyen etkileşimli harita görünümü.</li>
-            <li>Verinin zamanlanmış iş akışıyla düzenli güncellenmesi ve değişiklik geçmişi.</li>
+            <li>Kullanıcıların YOKLA üzerinden yorum yazabilmesi (KVKK aydınlatma metniyle).</li>
           </ul>
         </div>
       </div>
@@ -630,6 +644,11 @@
     const clip = (s, n = 80) => { s = String(s ?? ''); return s.length > n ? s.slice(0, n) + '…' : s; };
     const nf = n => Number(n).toLocaleString('tr-TR');
     const $ = id => document.getElementById(id);
+    // Tam zaman damgaları (ISO-8601 UTC) Türkiye saatiyle gösterilir. Geçersiz değer boş döner; tarih uydurulmaz.
+    const sIso = v => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v) && !isNaN(Date.parse(v))) ? v.slice(0, 40) : null;
+    const TR_DT = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const fmtDT = s => sIso(s) ? TR_DT.format(new Date(s)) : '';
+    const lastUpdateISO = () => { if (!manifest) return null; const v = Object.values(manifest.updates).filter(Boolean).sort(); return v.length ? v[v.length - 1] : sIso(manifest.generated_at); };
     const fmtDate = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s ?? '')); return m ? `${m[3]}.${m[2]}.${m[1]}` : ''; };
     const safeHttpUrl = u => { try { const x = new URL(String(u)); return (x.protocol === 'http:' || x.protocol === 'https:') ? x.href : null; } catch (e) { return null; } };
     const telHref = p => { const d = String(p ?? '').replace(/[^\d+]/g, '').replace(/(?!^)\+/g, ''); return d.replace(/\D/g, '').length >= 7 ? 'tel:' + d : null; };
@@ -668,7 +687,9 @@
         key: sStr(s.key, 32), name: sStr(s.name, 120), license: sStr(s.license, 60), attribution: sStr(s.attribution, 120),
         url: safeHttpUrl(s.url), snapshot: sStr(s.snapshot, 40), count: sInt(s.count) })).filter(s => s.key);
       return { version: sStr(m.version, 16), generated_at: sStr(m.generated_at, 40),
-        totals: { businesses: sInt(t.businesses), provinces: sInt(t.provinces), districts: sInt(t.districts), reviews_accessed: sInt(t.reviews_accessed), reviews_analyzed: sInt(t.reviews_analyzed), categories: sInt(t.categories), businesses_with_reviews: sInt(t.businesses_with_reviews) }, sources, categories: cats };
+        totals: { businesses: sInt(t.businesses), provinces: sInt(t.provinces), districts: sInt(t.districts), reviews_accessed: sInt(t.reviews_accessed), reviews_analyzed: sInt(t.reviews_analyzed), categories: sInt(t.categories), businesses_with_reviews: sInt(t.businesses_with_reviews) }, sources, categories: cats,
+        filled: (f => ({ address: sInt(f.address), phone: sInt(f.phone), website: sInt(f.website), opening_hours: sInt(f.opening_hours) }))((m.filled && typeof m.filled === 'object') ? m.filled : {}),
+        updates: (u => ({ businesses: sIso(u.businesses), reviews: sIso(u.reviews), analysis: sIso(u.analysis) }))((m.updates && typeof m.updates === 'object') ? m.updates : {}) };
     }
     function sanitizeProvinces(p) {
       const arr = Array.isArray(p) ? p : (p && Array.isArray(p.provinces) ? p.provinces : null);
@@ -921,8 +942,24 @@
       if (cEl) {
         if (manifest && manifest.totals.businesses !== null) {
           const t = manifest.totals;
-          cEl.textContent = `${nf(t.provinces ?? provinces.length)} il ve ${nf(t.districts ?? 0)} ilçede ${nf(t.businesses)} işletme kaydı (OpenStreetMap). Puan ve yorum analizi yalnız gerçek kaynağı olan işletmelerde gösterilir`;
+          cEl.textContent = `${nf(t.provinces ?? provinces.length)} il ve ${nf(t.districts ?? 0)} ilçede ${nf(t.businesses)} işletme kaydı (${manifest.sources.some(x => x.key === 'overture') ? 'OpenStreetMap ve Overture Maps' : 'OpenStreetMap'}). Puan ve yorum analizi yalnız gerçek kaynağı olan işletmelerde gösterilir`;
         } else cEl.textContent = `Şu an ${Object.keys(curatedDatabase).filter(k => curatedDatabase[k].length).length} ilde ${all.length} işletmenin elle doğrulanmış adres bilgisi var`;
+      }
+      const hs = $('homeStats');
+      if (hs) {
+        if (manifest && manifest.totals.businesses !== null) {
+          const t = manifest.totals, lu = fmtDT(lastUpdateISO());
+          const cell = (v, l) => `<div class="bg-white rounded-2xl border border-slate-100 diffused-shadow px-3 py-3 min-w-0"><dd class="text-base sm:text-lg font-extrabold text-slate-900 tabular-nums leading-tight">${esc(v)}</dd><dt class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mt-1">${esc(l)}</dt></div>`;
+          hs.innerHTML = [
+            cell('YOKLA V' + (manifest.version || '4.0'), 'Sürüm'),
+            cell(nf(t.businesses), 'Kayıtlı işletme'),
+            cell(`${nf(t.provinces ?? provinces.length)} il · ${t.districts !== null ? nf(t.districts) : '—'} ilçe`, 'Kapsam'),
+            cell(t.reviews_accessed !== null ? nf(t.reviews_accessed) : '—', 'Gerçek yorum'),
+            cell(t.reviews_analyzed !== null ? nf(t.reviews_analyzed) : '—', 'Analiz edilen yorum'),
+            cell(lu || 'Kayıtlı değil', 'Son veri güncelleme (TSİ)')
+          ].join('');
+          hs.hidden = false;
+        } else hs.hidden = true;
       }
       const tEl = $('syncText');
       if (tEl) tEl.textContent = (manifest && manifest.totals.businesses !== null) ? `${nf(manifest.totals.businesses)} işletme · veri tarihi ${dataDateText() || 'kayıtlı değil'}` : `Doğrulanmış veri seti · ${all.length} işletme`;
@@ -941,7 +978,11 @@
         return s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-slate-700 underline underline-offset-2">${t}</a>` : `<span class="font-semibold text-slate-700">${t}</span>`;
       }).join(' · ');
       if (!manifest || manifest.totals.businesses === null) { el.textContent = 'Veri özeti yüklenemedi.'; return; }
-      el.textContent = `Veri tarihi: ${dataDateText() || 'kayıtlı değil'} · Toplam ${nf(manifest.totals.businesses)} işletme · ${nf(manifest.totals.provinces ?? provinces.length)} il`;
+      const t = manifest.totals;
+      el.textContent = [`YOKLA V${manifest.version || '4.0'}`, `${nf(t.businesses)} kayıtlı işletme`,
+        `${nf(t.provinces ?? provinces.length)} il${t.districts !== null ? ', ' + nf(t.districts) + ' ilçe' : ''}`,
+        t.reviews_accessed !== null ? `${nf(t.reviews_accessed)} gerçek yorum` : '', t.reviews_analyzed !== null ? `${nf(t.reviews_analyzed)} analiz edilen yorum` : '',
+        `Son veri güncelleme: ${fmtDT(lastUpdateISO()) ? fmtDT(lastUpdateISO()) + ' (TSİ)' : 'kayıtlı değil'}`].filter(Boolean).join(' · ');
     }
 
     // Eski akış: ./reviews_database.json. Geçersiz/bozuk/eksik adresli kayıtlar atılır, aynı id tek kez alınır.
@@ -1415,8 +1456,15 @@
       if (t.businesses_with_reviews !== null) tiles.push([nf(t.businesses_with_reviews), 'Yorumu olan işletme']);
       if (t.reviews_accessed !== null) tiles.push([nf(t.reviews_accessed), 'Erişilen yorum']);
       if (t.reviews_analyzed !== null) tiles.push([nf(t.reviews_analyzed), 'Analiz edilen yorum']);
-      if (dataDateText()) tiles.push([dataDateText(), 'Veri tarihi']);
+      if (dataDateText()) tiles.push([dataDateText(), 'Kaynak veri tarihi']);
+      if (fmtDT(lastUpdateISO())) tiles.push([fmtDT(lastUpdateISO()), 'Son veri güncelleme (TSİ)']);
+      tiles.unshift(['V' + (manifest.version || '4.0'), 'YOKLA sürümü']);
       $('aboutStats').innerHTML = tiles.map(x => tile(x[0], x[1])).join('');
+      const f = manifest.filled, pct = v => (v !== null && t.businesses > 0) ? '%' + Math.round(v * 100 / t.businesses) : null;
+      const fl = [['adres', pct(f.address)], ['telefon', pct(f.phone)], ['çalışma saati', pct(f.opening_hours)], ['web sitesi', pct(f.website)]].filter(x => x[1]);
+      $('aboutFill').textContent = fl.length ? `Alan doluluğu sınırlıdır (yayınlanan kayıtlardan hesaplanır): ${fl.map(x => x[0] + ' ' + x[1]).join(', ')}.` : 'Alan doluluğu kaynakların sınırı kadardır.';
+      const u = manifest.updates, ul = [['İşletme verisi', u.businesses], ['Yorumlar', u.reviews], ['Yapay zekâ analizi', u.analysis]].filter(x => fmtDT(x[1]));
+      $('aboutUpdates').textContent = ul.length ? 'Son başarılı güncellemeler (Türkiye saati): ' + ul.map(x => `${x[0]} ${fmtDT(x[1])}`).join(' · ') : '';
       const big = provinces.slice().sort((a, b) => b.count - a.count).slice(0, 3).map(p => `${p.name} (${nf(p.count)})`).join(', ');
       $('aboutCoverage').textContent = `Yayınlanan veri ${t.provinces !== null ? nf(t.provinces) + ' il' : 'iller'}${t.districts !== null ? ', ' + nf(t.districts) + ' ilçe' : ''} ve ${nf(nCat)} kategoride ${nf(t.businesses)} işletme kaydı içerir.${big ? ' En çok kayıt bulunan iller: ' + big + '.' : ''} İşletme sayısı, erişilen yorum sayısı ve analiz edilen yorum sayısı ayrı ayrı izlenir.`;
       const th = 'p-3 text-[11px] font-bold uppercase tracking-wider text-slate-400', td = 'p-3 text-xs text-slate-700 align-top';
@@ -1554,8 +1602,10 @@
         biz.status ? infoRow('Durum', esc(biz.status)) : '',
         infoRow('Konum', coord ? `<a href="${esc(getGoogleMapsUrl({ ...biz, src: 'koordinat' }))}" target="_blank" rel="noopener noreferrer" class="${linkCls}">${esc(coord)}</a>` : '<span class="text-slate-400">Koordinat yok; kesin konum gösterilmez</span>'),
         (biz.src === 'google-manuel' && /^https:\/\/www\.google\.com\/maps/.test(biz.srcId || '') && safeHttpUrl(biz.srcId)) ? infoRow('Google Haritalar', `<a id="detailGoogleLink" href="${esc(safeHttpUrl(biz.srcId))}" target="_blank" rel="noopener noreferrer" class="${linkCls}">Google Haritalar'da gör</a> <span class="text-xs text-slate-400">(puan ve yorumlar burada saklanmaz)</span>`) : '',
-        infoRow('Kaynak', esc(srcName) + (src && src.license ? ` <span class="text-xs text-slate-400">(${esc(src.license)})</span>` : '') + (src && src.attribution ? ` <span class="text-xs text-slate-500">· ${esc(src.attribution)}</span>` : '')),
-        infoRow('Kaynak güncelleme tarihi', fmtDate(biz.updated) ? esc(fmtDate(biz.updated)) : '<span class="text-slate-400">Kayıtlı değil</span>'),
+        infoRow('Veri kaynağı', esc(srcName) + (src && src.license ? ` <span class="text-xs text-slate-400">(${esc(src.license)})</span>` : '') + (src && src.attribution ? ` <span class="text-xs text-slate-500">· ${esc(src.attribution)}</span>` : '')),
+        infoRow('İşletme bilgisi son güncelleme', (fmtDate(biz.updated) ? esc(fmtDate(biz.updated)) + ' <span class="text-xs text-slate-400">(kaynaktaki kaydın son değişikliği)</span>' : '<span class="text-slate-400">Kayıtlı değil</span>') + (manifest && fmtDT(manifest.updates.businesses) ? ` <span class="text-xs text-slate-500">· son kaynak taraması: ${esc(fmtDT(manifest.updates.businesses))} (TSİ)</span>` : '')),
+        infoRow('Yorumların son güncellemesi', `<span id="detailRevUpd">${biz.accessed > 0 ? 'Yükleniyor…' : '<span class="text-slate-400">Bu işletme için yorum bulunmuyor</span>' + (manifest && fmtDT(manifest.updates.reviews) ? ` <span class="text-xs text-slate-500">· son yorum taraması: ${esc(fmtDT(manifest.updates.reviews))} (TSİ)</span>` : '')}</span>`),
+        infoRow('Yapay zekâ analizi son güncelleme', `<span id="detailAiUpd">${biz.accessed > 0 ? 'Yükleniyor…' : '<span class="text-slate-400">Analiz edilmiş yorum yok; analiz üretilmedi</span>'}</span>`),
         infoRow('Doğrulama tarihi', fmtDate(biz.verified) ? esc(fmtDate(biz.verified)) : '<span class="text-slate-400">Ayrıca doğrulanmadı</span>'),
         infoRow('Güvenilirlik durumu', esc(REL[biz.rel] || 'Belirtilmemiş')),
         infoRow('Yorum analizi örneklemi', sampleText(biz) ? esc(sampleText(biz)) : '<span class="text-slate-400">Bu işletme için analiz edilmiş yorum bulunmuyor</span>')
@@ -1564,7 +1614,8 @@
       const noRev = 'Bu işletme için analiz edilmiş yorum bulunmuyor.';
       const baseSummary = L.summary || (biz.src === 'osm'
         ? `${noRev} Ad, konum ve iletişim bilgileri OpenStreetMap kaydından alınmıştır; puan verisi yoktur.`
-        : `${noRev} Ad, adres ve Google Haritalar bağlantısı elle doğrulanmıştır; puan ve yorum verisi saklanmaz.`);
+        : biz.src === 'google-manuel' ? `${noRev} Ad, adres ve Google Haritalar bağlantısı elle doğrulanmıştır; puan ve yorum verisi saklanmaz.`
+        : `${noRev} Ad, konum ve iletişim bilgileri ${srcName} kaydından alınmıştır; puan verisi yoktur.`);
       $('detailExecutiveSummary').textContent = biz.accessed > 0 ? `${sampleText(biz)}. Yorum ayrıntıları yükleniyor…` : baseSummary;
       $('tipCard').hidden = !L.tip;
       $('detailConsumerTip').textContent = L.tip || '';
@@ -1602,10 +1653,13 @@
           const lst = x => (Array.isArray(x) ? x : []).filter(i => i && typeof i === 'object').slice(0, 12).map(i => ({ title: sStr(i.title, 120) || '', count: cnt(i.count), quotes: (Array.isArray(i.quotes) ? i.quotes : []).map(q => sStr(q, 600)).filter(Boolean).slice(0, 3) })).filter(i => i.title);
           const reviews = (Array.isArray(a.reviews) ? a.reviews : []).filter(r => r && typeof r === 'object').slice(0, 20).map(r => ({ text: sStr(r.text, 2000), author: sStr(r.author, 80), date: fmtDate(r.date), rating: (sNum(r.rating) !== null && r.rating >= 0 && r.rating <= 100) ? Math.round(r.rating) : null, url: /^https:\/\//i.test(String(r.url || '')) ? safeHttpUrl(r.url) : null })).filter(r => r.text);
           const stat = { ...biz, accessed: sInt(a.accessed) ?? biz.accessed, analyzed: sInt(a.analyzed) ?? biz.analyzed };
+          const ru = fmtDT(a.reviews_updated) || fmtDT(a.generated_at), au = stat.analyzed > 0 ? (fmtDT(a.analyzed_at) || fmtDT(a.generated_at)) : '';
+          if ($('detailRevUpd')) $('detailRevUpd').textContent = ru ? ru + ' (TSİ)' : 'Kayıtlı değil';
+          if ($('detailAiUpd')) $('detailAiUpd').textContent = au ? au + ' (TSİ)' : 'Bu işletmenin yorumları henüz analiz edilmedi';
           renderAnalysis(stat, { sent: s ? { pos: cnt(s.pos), neu: cnt(s.neu), neg: cnt(s.neg) } : null, likes: lst(a.likes), complaints: lst(a.complaints), neutral: lst(a.neutral), reviews,
             source: sStr(a.source, 80), license: sStr(a.license, 40), sourceUrl: /^https:\/\//i.test(String(a.source_url || '')) ? safeHttpUrl(a.source_url) : null, basis: sStr(a.sentiment_basis, 200), model: sStr(a.model, 40) });
           $('detailExecutiveSummary').textContent = `${sampleText(stat)}. Aşağıdaki başlıklar, alıntılar ve yorum metinleri yalnız bu gerçek yorum(lar)a dayanır; örneklem küçük olduğundan genelleme yapılmamalıdır. İşletme için ayrıca bir puan verisi yoktur.`;
-        }).catch(() => { if (my === detailSeq) { renderAnalysis(biz, { likes: [], complaints: [], note: 'Yorum analizi dosyası yüklenemedi.' }); $('detailExecutiveSummary').textContent = `${sampleText(biz)}. Yorum analizi dosyası yüklenemedi; daha sonra yeniden deneyin.`; } });
+        }).catch(() => { if (my === detailSeq) { ['detailRevUpd', 'detailAiUpd'].forEach(i => { if ($(i)) $(i).textContent = 'Yüklenemedi'; }); renderAnalysis(biz, { likes: [], complaints: [], note: 'Yorum analizi dosyası yüklenemedi.' }); $('detailExecutiveSummary').textContent = `${sampleText(biz)}. Yorum analizi dosyası yüklenemedi; daha sonra yeniden deneyin.`; } });
       }
     }
     function renderAnalysis(biz, a) {
